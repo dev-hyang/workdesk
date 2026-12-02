@@ -1,5 +1,5 @@
-# Publishes public/ (the static app, no data) to GitHub Pages. MANUAL ONLY: nothing is published until you run it
-# (Actions tab → "Deploy to GitHub Pages" → Run workflow). Requires Settings → Pages → Source: GitHub Actions.
+# OPTIONAL. Pages currently deploys from the main branch (app at /workdesk/public/). Use this workflow only if you switch
+# Settings → Pages → Source to "GitHub Actions": it publishes just public/ at the site root. MANUAL ONLY (Actions tab → Run workflow).
 # public/js/cloud/config.js is committed: it holds only the public project URL and the public anon key (access is enforced by login + MFA + RLS).
 name: Deploy to GitHub Pages
 on:

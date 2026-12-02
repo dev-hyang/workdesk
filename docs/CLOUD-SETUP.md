@@ -28,8 +28,10 @@ Access = your user **and** a login that passed MFA (`aal2`) **and** row-level se
    `SUPABASE_URL=https://<project>.supabase.co SUPABASE_ANON_KEY=<anon-key> node scripts/write-cloud-config.mjs` (it refuses a service_role / secret key).
 5. **First sign-in (on this computer).** `npm start` → open `http://localhost:4780/#/cloud` → sign in → scan the QR code with an authenticator app → enter the code → **Sync now**.
    If you already have a vault here, its salt/check value is uploaded, so the same passphrase works on your phone. If the cloud and this computer ever hold *different* vaults, sync refuses and changes nothing.
-6. **Publish the web app.** Settings → Pages → Source: **GitHub Actions**, then Actions → **Deploy to GitHub Pages** → Run workflow (manual only; it never runs by itself).
-   It publishes only `public/` (no data, no SQL). The free GitHub plan needs a public repository for Pages: that exposes the code and the public URL/anon key, not your data.
+6. **Publish the web app.** Pages is currently set to **Deploy from a branch** (`main`, `/ (root)`): every push to `main` rebuilds the site automatically, and the app is served at
+   **https://dev-hyang.github.io/workdesk/public/** (live since 2026-12-02). Branch mode also serves the other repo files (code only; the SQL is not in the repo).
+   Optional tidy-up: switch Settings → Pages → Source to **GitHub Actions**, then run Actions → *Deploy to GitHub Pages* (manual): it publishes only `public/`, at the site root.
+   The free GitHub plan needs a public repository for Pages: that exposes the code and the public URL/anon key, not your data.
    Open the Pages address on your phone, sign in, complete MFA, and enter your vault passphrase when you reveal a secret.
 
 ## Day to day
