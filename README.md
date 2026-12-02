@@ -1,0 +1,42 @@
+# Workdesk
+
+Personal work desk: a **Today** homepage (a link to today's report + quick links ranked by use) and a **clients/vendors** vault
+(profiles, environments, credentials with client-side encryption). Local-first: Node + SQLite on 127.0.0.1, English / 中文.
+
+## Run
+
+```
+npm start            # http://localhost:4780  (localhost only; override with PORT=…)
+npm test
+npm run backup       # snapshot of data/workdesk.db into data/backups/
+```
+Needs Node ≥ 22.5 (uses the built-in `node:sqlite`). No dependencies to install. Data lives in `data/` (git-ignored).
+Use `localhost` rather than `127.0.0.1` in the browser if your Chrome policy blocks loopback IPs.
+
+## Security model
+
+- Secrets (passwords, API keys, client secrets, tokens) are encrypted **in the browser** (AES-GCM, key from PBKDF2 of your vault passphrase).
+  The server and database only ever hold ciphertext; the server rejects plaintext in `secret_enc`. The passphrase is never stored or recoverable.
+- The server binds to 127.0.0.1 and checks Host, Origin and a custom header, so other web pages cannot call it.
+
+## Today page
+
+- **Today's report**: one saved hyperlink (e.g. your Notion partner report) that opens in a new tab. Nothing is fetched from Notion, so there is no token to manage. Set or change it on the card.
+- **Quick links**: add one by one, or **Import** a list: `Title | URL | Group | tags` per line (tag `vpn` shows a "VPN needed" badge).
+- **Ranking**: every link click and every client opened counts. Score = uses, halving every 30 days (`public/js/core/rank.js`), so recent habits win. Drives "Most used", "Frequently opened" and search tie-breaks.
+
+## Accounts & DBs
+
+Personal test accounts (login URL, tenant, username, password/token) and DB connections (engine, host, port, database, username, password / full connection string).
+Secrets are encrypted like client credentials. These records are **local-only** (`LOCAL_ONLY_TABLES` in `server/schema.js`): the future cloud sync must skip them.
+Search is fuzzy over label, tenant, host, database, username; opening, copying or revealing an item counts toward ranking.
+
+## Layout
+
+`server/` API, SQLite schema · `public/` UI (plain ES modules, no build) · `tests/` · `scripts/backup.mjs`
+`public/shared/ui.css`, `ui-form.*` are copies of the homeworks shared controls (mother copy: `homeworks/home-pantry/shared/`).
+
+## Roadmap
+
+HR / project tasks (on hold: may be fed by the /partner report) · Supabase cloud mode with MFA + GitHub Pages ·
+Jira / service / owner traceability.

@@ -1,0 +1,94 @@
+// SQLite schema + the per-table column whitelist used by the API.
+// Secrets are never plain columns: `credential.secret_enc` holds browser-side AES-GCM ciphertext only.
+
+export const TABLES = {
+  party: ["kind", "name", "short_name", "code", "external_id", "onboarding_date", "live_date", "status", "integration_types", "address", "email", "notes"],
+  contact: ["party_id", "side", "role", "full_name", "email", "phone"],
+  environment: ["party_id", "env", "login_url", "api_url", "notes"],
+  quick_link: ["group_name", "title", "url", "tags", "sort"],
+  vault_item: ["kind", "label", "env", "tenant", "url", "username", "engine", "host", "port", "db_name", "secret_enc", "notes"],
+  credential: ["party_id", "environment_id", "kind", "label", "username", "client_id", "secret_enc", "expires_on", "last_verified", "notes"],
+};
+
+/** Tables that must NEVER be synced to a cloud copy (personal test accounts, DB connections). Read by the future cloud-sync code. */
+export const LOCAL_ONLY_TABLES = ["vault_item"];
+
+/** usage.ref_type is validated in api.js (not a CHECK) so new kinds need no table rebuild. */
+export const USAGE_COLS = "ref_type TEXT NOT NULL, ref_id TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0, last_at TEXT NOT NULL, PRIMARY KEY (ref_type, ref_id)";
+
+/** Columns stored as JSON text but exposed as arrays. */
+export const JSON_COLS = { party: ["integration_types"], quick_link: ["tags"] };
+
+const STAMPS = `created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now'))`;
+
+export const SCHEMA = `
+CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+
+CREATE TABLE IF NOT EXISTS party (
+  id TEXT PRIMARY KEY,
+  kind TEXT NOT NULL CHECK (kind IN ('client','vendor')),
+  name TEXT NOT NULL,
+  short_name TEXT, code TEXT, external_id TEXT,
+  onboarding_date TEXT, live_date TEXT,
+  status TEXT NOT NULL DEFAULT 'activated' CHECK (status IN ('activated','deactivated','suspended')),
+  integration_types TEXT NOT NULL DEFAULT '[]',
+  address TEXT, email TEXT, notes TEXT,
+  ${STAMPS}
+);
+
+CREATE TABLE IF NOT EXISTS contact (
+  id TEXT PRIMARY KEY,
+  party_id TEXT NOT NULL REFERENCES party(id) ON DELETE CASCADE,
+  side TEXT NOT NULL CHECK (side IN ('party','lessen')),
+  role TEXT, full_name TEXT NOT NULL, email TEXT, phone TEXT,
+  ${STAMPS}
+);
+
+CREATE TABLE IF NOT EXISTS environment (
+  id TEXT PRIMARY KEY,
+  party_id TEXT NOT NULL REFERENCES party(id) ON DELETE CASCADE,
+  env TEXT NOT NULL CHECK (env IN ('dev','sandbox','live')),
+  login_url TEXT, api_url TEXT, notes TEXT,
+  ${STAMPS},
+  UNIQUE (party_id, env)
+);
+
+CREATE TABLE IF NOT EXISTS credential (
+  id TEXT PRIMARY KEY,
+  party_id TEXT NOT NULL REFERENCES party(id) ON DELETE CASCADE,
+  environment_id TEXT REFERENCES environment(id) ON DELETE SET NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('basic','oauth','apikey','token')),
+  label TEXT NOT NULL,
+  username TEXT, client_id TEXT,
+  secret_enc TEXT,
+  expires_on TEXT, last_verified TEXT, notes TEXT,
+  ${STAMPS}
+);
+
+CREATE TABLE IF NOT EXISTS quick_link (
+  id TEXT PRIMARY KEY,
+  group_name TEXT, title TEXT NOT NULL, url TEXT NOT NULL,
+  tags TEXT NOT NULL DEFAULT '[]', sort INTEGER NOT NULL DEFAULT 0,
+  ${STAMPS}
+);
+
+-- Click / open counters used to rank frequently used links and clients (see public/js/core/rank.js).
+CREATE TABLE IF NOT EXISTS usage (${USAGE_COLS});
+
+-- Personal test accounts (kind=account) and DB connections (kind=db). Local-only tier: see LOCAL_ONLY_TABLES.
+-- Plain columns are searchable metadata; password / tokens / connection strings live only in secret_enc (ciphertext).
+CREATE TABLE IF NOT EXISTS vault_item (
+  id TEXT PRIMARY KEY,
+  kind TEXT NOT NULL CHECK (kind IN ('account','db')),
+  label TEXT NOT NULL,
+  env TEXT CHECK (env IS NULL OR env IN ('dev','sandbox','live')),
+  tenant TEXT, url TEXT, username TEXT,
+  engine TEXT, host TEXT, port TEXT, db_name TEXT,
+  secret_enc TEXT, notes TEXT,
+  ${STAMPS}
+);
+
+CREATE INDEX IF NOT EXISTS idx_contact_party ON contact(party_id);
+CREATE INDEX IF NOT EXISTS idx_env_party ON environment(party_id);
+CREATE INDEX IF NOT EXISTS idx_cred_party ON credential(party_id);
+`;

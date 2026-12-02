@@ -1,0 +1,21 @@
+// Thin client for the local server (LocalAdapter). A CloudAdapter with the same shape comes in the Supabase phase.
+
+async function call(method, path, body) {
+  const res = await fetch(path, {
+    method,
+    headers: { "content-type": "application/json", "x-workdesk": "1" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
+  return json;
+}
+
+export const loadAll = () => call("GET", "/api/all");
+export const saveRow = (table, id, data) => call("PUT", `/api/${table}/${id}`, data);
+export const deleteRow = (table, id) => call("DELETE", `/api/${table}/${id}`);
+/** Save (or clear, with "") the link to today's report. */
+export const savePlanUrl = (value) => call("PUT", "/api/meta/plan_url", { value });
+/** Fire-and-forget: count one open of a link/party for the "most used" ranking. */
+export const recordUsage = (type, id) => { fetch(`/api/usage/${type}/${encodeURIComponent(id)}`, { method: "POST", headers: { "x-workdesk": "1" }, keepalive: true }).catch(() => {}); };
+export const saveVaultMeta = (value) => call("PUT", "/api/meta/vault", { value });
