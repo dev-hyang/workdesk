@@ -6,6 +6,7 @@ export const TABLES = {
   contact: ["party_id", "side", "role", "full_name", "email", "phone"],
   environment: ["party_id", "env", "login_url", "api_url", "notes"],
   quick_link: ["group_name", "title", "url", "tags", "sort"],
+  trace: ["party_id", "jira_key", "title", "service", "repo_url", "owner", "developer", "doc_url", "status", "notes"],
   vault_item: ["kind", "label", "env", "tenant", "url", "username", "engine", "host", "port", "db_name", "secret_enc", "notes"],
   credential: ["party_id", "environment_id", "kind", "label", "username", "client_id", "secret_enc", "expires_on", "last_verified", "notes"],
 };
@@ -26,7 +27,7 @@ CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 
 CREATE TABLE IF NOT EXISTS party (
   id TEXT PRIMARY KEY,
-  kind TEXT NOT NULL CHECK (kind IN ('client','vendor')),
+  kind TEXT NOT NULL CHECK (kind IN ('client','vendor','internal')),
   name TEXT NOT NULL,
   short_name TEXT, code TEXT, external_id TEXT,
   onboarding_date TEXT, live_date TEXT,
@@ -88,6 +89,17 @@ CREATE TABLE IF NOT EXISTS vault_item (
   ${STAMPS}
 );
 
+-- Development trace: which Jira ticket / service / repo / owner / developer / doc belongs to a client, vendor or internal system.
+CREATE TABLE IF NOT EXISTS trace (
+  id TEXT PRIMARY KEY,
+  party_id TEXT NOT NULL REFERENCES party(id) ON DELETE CASCADE,
+  jira_key TEXT, title TEXT NOT NULL, service TEXT, repo_url TEXT, owner TEXT, developer TEXT, doc_url TEXT,
+  status TEXT NOT NULL DEFAULT 'planned' CHECK (status IN ('planned','in_progress','done')),
+  notes TEXT,
+  ${STAMPS}
+);
+
+CREATE INDEX IF NOT EXISTS idx_trace_party ON trace(party_id);
 CREATE INDEX IF NOT EXISTS idx_contact_party ON contact(party_id);
 CREATE INDEX IF NOT EXISTS idx_env_party ON environment(party_id);
 CREATE INDEX IF NOT EXISTS idx_cred_party ON credential(party_id);

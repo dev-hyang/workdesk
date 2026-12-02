@@ -1,6 +1,8 @@
 import { t } from "../core/i18n.js";
 
-export const KINDS = ["client", "vendor"];
+export const KINDS = ["client", "vendor", "internal"];
+export const TRACE_STATUSES = ["planned", "in_progress", "done"];
+export const TRACE_TONE = { planned: "neutral", in_progress: "accent", done: "ok" };
 export const STATUSES = ["activated", "deactivated", "suspended"];
 export const ITYPES = ["api", "webhook", "portal"];
 export const ENVS = ["live", "sandbox", "dev"];

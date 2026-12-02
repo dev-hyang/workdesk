@@ -41,6 +41,7 @@ function partyFields(p, data) {
     f(p.name, 3, true), f(p.short_name, 3, true), f(p.code, 3, true), f(p.external_id, 3), f(p.email, 2), f(p.address, 1),
     ...contacts.flatMap((c) => [f(c.full_name, 1.5), f(c.email, 1.5)]),
     ...envs.flatMap((e) => [f(e.login_url, 1.5), f(e.api_url, 1.5)]),
+    ...of(data.trace || []).flatMap((x) => [f(x.jira_key, 3), f(x.title, 1.5), f(x.service, 2, true), f(x.owner, 1.5), f(x.developer, 1.5)]),
     ...creds.flatMap((c) => [f(c.label, 1.5), f(c.username, 1.5), f(c.client_id, 1.5)]),
   ];
 }

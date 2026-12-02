@@ -31,6 +31,11 @@ Personal test accounts (login URL, tenant, username, password/token) and DB conn
 Secrets are encrypted like client credentials. These records are **local-only** (`LOCAL_ONLY_TABLES` in `server/schema.js`): the future cloud sync must skip them.
 Search is fuzzy over label, tenant, host, database, username; opening, copying or revealing an item counts toward ranking.
 
+## Development trace
+
+On each client, vendor or **internal** system (e.g. the admin portal) record the Jira ticket, service, repository, service owner, developer, document link and status.
+Set a **Jira link base** once (e.g. `https://your-company.atlassian.net/browse/`) and bare keys like `ABC-123` become links; full URLs also work. Searching a ticket key, service or developer finds the client. Documents are stored as links, not files.
+
 ## Layout
 
 `server/` API, SQLite schema · `public/` UI (plain ES modules, no build) · `tests/` · `scripts/backup.mjs`
@@ -39,4 +44,4 @@ Search is fuzzy over label, tenant, host, database, username; opening, copying o
 ## Roadmap
 
 HR / project tasks (on hold: may be fed by the /partner report) · Supabase cloud mode with MFA + GitHub Pages ·
-Jira / service / owner traceability.
+local file storage for documents.

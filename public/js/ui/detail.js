@@ -7,6 +7,8 @@ import { deleteRow } from "../core/api.js";
 import { refresh } from "../core/state.js";
 import { partyForm, contactForm, envForm, credForm } from "./forms.js";
 import { profileHtml, contactsHtml, envsHtml, badge } from "./detailParts.js";
+import { traceHtml } from "./traceParts.js";
+import { traceForm, jiraBaseForm } from "./traceForms.js";
 import { revealInto, hideBox, copySecret } from "./credView.js";
 import { STATUS_TONE } from "./enums.js";
 
@@ -19,7 +21,7 @@ export function renderDetail(root, id) {
   root.innerHTML = `<a class="back" href="#/clients">‹ ${esc(t("common.back"))}</a>
     <div class="page-head"><div><h1>${esc(p.name)}</h1><div class="badges">${badge("neutral", t(`kind.${p.kind}`))}${p.short_name ? badge("neutral", p.short_name, "data-outline") : ""}</div></div>
     <span class="acts"><button type="button" class="ui-btn" data-tone="primary" data-act="edit-party">${esc(t("common.edit"))}</button>${menu}</span></div>
-    ${profileHtml(p)}${envsHtml(p)}${contactsHtml(p)}`;
+    ${profileHtml(p)}${envsHtml(p)}${traceHtml(p)}${contactsHtml(p)}`;
   root.onclick = (e) => onClick(e, p);
 }
 
@@ -34,6 +36,9 @@ async function onClick(e, p) {
       title: t("common.confirmDelete", { name: p.name }), message: t("common.confirmDeleteMsg"), okLabel: t("common.delete"),
       onOk: async () => { await deleteRow("party", p.id); await refresh(); location.hash = "#/clients"; toast(t("common.deleted")); },
     });
+    case "add-trace": return traceForm(p.id);
+    case "edit-trace": return traceForm(p.id, byId("trace", id));
+    case "jira-base": return jiraBaseForm();
     case "add-contact": return contactForm(p.id, side);
     case "edit-contact": return contactForm(p.id, side, byId("contact", id));
     case "add-env": return envForm(p.id);

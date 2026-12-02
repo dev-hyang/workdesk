@@ -18,4 +18,6 @@ export const deleteRow = (table, id) => call("DELETE", `/api/${table}/${id}`);
 export const savePlanUrl = (value) => call("PUT", "/api/meta/plan_url", { value });
 /** Fire-and-forget: count one open of a link/party for the "most used" ranking. */
 export const recordUsage = (type, id) => { fetch(`/api/usage/${type}/${encodeURIComponent(id)}`, { method: "POST", headers: { "x-workdesk": "1" }, keepalive: true }).catch(() => {}); };
+/** Save (or clear, with "") the Jira base URL used to turn ticket keys into links. */
+export const saveJiraBase = (value) => call("PUT", "/api/meta/jira_base", { value });
 export const saveVaultMeta = (value) => call("PUT", "/api/meta/vault", { value });

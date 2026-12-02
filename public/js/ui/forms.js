@@ -8,7 +8,7 @@ import { openForm } from "./formKit.js";
 import { ensureUnlocked } from "./vaultGate.js";
 import { KINDS, STATUSES, ITYPES, ENVS, CRED_KINDS, SECRET_FIELDS, ROLES, opts } from "./enums.js";
 
-const changed = async (msg) => { await refresh(); window.dispatchEvent(new Event("data-changed")); toast(t(msg)); };
+export const changed = async (msg) => { await refresh(); window.dispatchEvent(new Event("data-changed")); toast(t(msg)); };
 const remover = (table, id, after) => async () => { await deleteRow(table, id); after?.(); await changed("common.deleted"); };
 
 export function partyForm(p = null) {

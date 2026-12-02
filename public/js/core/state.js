@@ -1,7 +1,7 @@
 import { loadAll } from "./api.js";
 
 /** In-memory copy of the whole (small) dataset; the UI reads from here and calls refresh() after writes. */
-export const data = { party: [], contact: [], environment: [], credential: [], quick_link: [], vault_item: [], usage: [], meta: {} };
+export const data = { party: [], contact: [], environment: [], credential: [], quick_link: [], trace: [], vault_item: [], usage: [], meta: {} };
 
 export async function refresh() {
   Object.assign(data, await loadAll());

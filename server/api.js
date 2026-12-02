@@ -8,6 +8,8 @@ const ID_RE = /^[\w-]{1,64}$/;
 // Ciphertext format produced by public/js/core/vault.js: v1.<iv>.<ciphertext> (base64)
 const CIPHER_RE = /^v1\.[A-Za-z0-9+/=]{16}\.[A-Za-z0-9+/=]{16,}$/;
 const HTTP_URL_RE = /^https?:\/\/\S+$/i;
+// Columns that must hold an http(s) URL (required for quick_link.url, optional elsewhere).
+const URL_COLS = { quick_link: ["url"], trace: ["repo_url", "doc_url"] };
 const USAGE_TYPES = ["link", "party", "item"];
 
 function parseJsonCols(table, row) {
@@ -22,7 +24,7 @@ function loadAll(db) {
   const meta = Object.fromEntries(db.prepare("SELECT key, value FROM meta").all().map((r) => [r.key, r.value]));
   return {
     party: rows("party"), contact: rows("contact"), environment: rows("environment"), credential: rows("credential"),
-    quick_link: rows("quick_link"), vault_item: rows("vault_item"), usage: db.prepare("SELECT * FROM usage").all(), meta,
+    quick_link: rows("quick_link"), trace: rows("trace"), vault_item: rows("vault_item"), usage: db.prepare("SELECT * FROM usage").all(), meta,
   };
 }
 
@@ -36,7 +38,7 @@ function cleanBody(table, body) {
     if ((JSON_COLS[table] || []).includes(col)) v = JSON.stringify(Array.isArray(v) ? v.filter((x) => typeof x === "string") : []);
     else if (v !== null && typeof v !== "string" && typeof v !== "number") throw new HttpError(400, `Invalid value for ${col}`);
     if (col === "secret_enc" && v !== null && !CIPHER_RE.test(v)) throw new HttpError(400, "secret_enc must be client-side ciphertext");
-    if (table === "quick_link" && col === "url" && !HTTP_URL_RE.test(v ?? "")) throw new HttpError(400, "url must start with http:// or https://");
+    if ((URL_COLS[table] || []).includes(col) && !(v == null && table !== "quick_link") && !HTTP_URL_RE.test(v ?? "")) throw new HttpError(400, `${col} must start with http:// or https://`);
     out[col] = v;
   }
   return out;
@@ -74,15 +76,15 @@ function putVault(db, body) {
   db.prepare("INSERT INTO meta (key, value) VALUES ('vault', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(body.value);
 }
 
-/** The report link shown on the Today page (e.g. today's Notion partner report). Empty value clears it. */
-function putPlanUrl(db, body) {
+/** Single-URL settings: the report link on the Today page, and the Jira base ("https://…/browse/"). Empty value clears. */
+const putUrlMeta = (key) => (db, body) => {
   const v = typeof body?.value === "string" ? body.value.trim() : "";
-  if (!v) { db.prepare("DELETE FROM meta WHERE key = 'plan_url'").run(); return; }
+  if (!v) { db.prepare("DELETE FROM meta WHERE key = ?").run(key); return; }
   if (!HTTP_URL_RE.test(v)) throw new HttpError(400, "url must start with http:// or https://");
-  db.prepare("INSERT INTO meta (key, value) VALUES ('plan_url', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(v);
-}
+  db.prepare("INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(key, v);
+};
 
-const META_WRITERS = { vault: putVault, plan_url: putPlanUrl };
+const META_WRITERS = { vault: putVault, plan_url: putUrlMeta("plan_url"), jira_base: putUrlMeta("jira_base") };
 
 /** Pure router: (method, "/api/...", parsed JSON body) -> JSON-able result. */
 export function route(db, method, path, body) {
