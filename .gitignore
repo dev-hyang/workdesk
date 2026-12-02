@@ -6,6 +6,5 @@ data/
 *.log
 .DS_Store
 
-# Never pushed: database schemas / migrations and the cloud connection (generated locally or at deploy time)
+# Never pushed: database schemas / migrations. (public/js/cloud/config.js IS committed: public project URL + public anon key only.)
 supabase/**/*.sql
-public/js/cloud/config.js

@@ -22,6 +22,19 @@ test("refuses bad URLs and junk keys", () => {
   assert.throws(() => buildConfig(URL_OK, undefined), /must be the anon JWT/);
 });
 
+test("the committed config.js holds only the project URL and a public anon key", async () => {
+  const { existsSync, readFileSync } = await import("node:fs");
+  const file = new URL("../public/js/cloud/config.js", import.meta.url);
+  if (!existsSync(file)) return;   // a clone may not have it yet
+  const src = readFileSync(file, "utf8");
+  assert.doesNotMatch(src, /service_role|sb_secret_|password|postgres(ql)?:\/\//i);
+  const cfg = await import("../public/js/cloud/config.js");
+  assert.match(cfg.SUPABASE_URL, /^https:\/\/[a-z0-9]+\.supabase\.co$/);
+  const payload = JSON.parse(Buffer.from(cfg.SUPABASE_ANON_KEY.split(".")[1], "base64url").toString());
+  assert.equal(payload.role, "anon");
+  assert.ok(cfg.SUPABASE_URL.includes(payload.ref), "key and URL must belong to the same project");
+});
+
 test("the placeholder config keeps the cloud off", async () => {
   const cfg = await import("../public/js/cloud/config.example.js");
   assert.equal(cfg.CLOUD_CONFIGURED, false);

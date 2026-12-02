@@ -40,7 +40,7 @@ Set a **Jira link base** once (e.g. `https://your-company.atlassian.net/browse/`
 
 Optional. The same app also runs from the web: when it is not served from `localhost` it talks to Supabase instead of the local server, behind login + MFA (TOTP) + row-level security.
 The **Cloud** page (local mode) signs in, enrolls the authenticator and runs **Sync now** (two-way, newest change wins, deletions carried over via tombstones).
-Personal accounts / DB connections never sync. Secrets are only ever uploaded as ciphertext. The SQL (`supabase/migrations/`) and the connection (`public/js/cloud/config.js`) are git-ignored and never pushed. Setup steps, and what you run yourself: **docs/CLOUD-SETUP.md**.
+Personal accounts / DB connections never sync. Secrets are only ever uploaded as ciphertext. The SQL (`supabase/migrations/`, `schema.sql`) is git-ignored and never pushed; `public/js/cloud/config.js` is committed and holds only the public project URL + public anon key. Setup steps, and what you run yourself: **docs/CLOUD-SETUP.md**.
 `npm run build:vendor` rebuilds `public/vendor/supabase.js` (supabase-js bundled locally; no CDN at runtime).
 
 ## Layout
