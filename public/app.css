@@ -124,3 +124,9 @@ ul.items{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
 .local-note{margin:10px 0 0}
 .report-link{width:100%;min-height:48px;font-size:16px;text-decoration:none}
 .report-acts{margin:10px 0 0}
+
+/* Cloud / login */
+.auth-form{display:grid;gap:12px;max-width:420px}
+.auth-form .acts{display:flex;gap:8px;flex-wrap:wrap}
+.qr{display:grid;place-items:center;max-width:240px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);margin:8px 0}
+#cloudcard .acts{display:flex;gap:8px;flex-wrap:wrap}

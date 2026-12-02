@@ -1,4 +1,4 @@
-import { TABLES, JSON_COLS } from "./schema.js";
+import { TABLES, JSON_COLS, LOCAL_ONLY_TABLES, SYNC_TABLES } from "./schema.js";
 
 export class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -11,6 +11,7 @@ const HTTP_URL_RE = /^https?:\/\/\S+$/i;
 // Columns that must hold an http(s) URL (required for quick_link.url, optional elsewhere).
 const URL_COLS = { quick_link: ["url"], trace: ["repo_url", "doc_url"] };
 const USAGE_TYPES = ["link", "party", "item"];
+const STAMP_RE = /^\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d/;
 
 function parseJsonCols(table, row) {
   const out = { ...row };
@@ -24,7 +25,7 @@ function loadAll(db) {
   const meta = Object.fromEntries(db.prepare("SELECT key, value FROM meta").all().map((r) => [r.key, r.value]));
   return {
     party: rows("party"), contact: rows("contact"), environment: rows("environment"), credential: rows("credential"),
-    quick_link: rows("quick_link"), trace: rows("trace"), vault_item: rows("vault_item"), usage: db.prepare("SELECT * FROM usage").all(), meta,
+    quick_link: rows("quick_link"), trace: rows("trace"), vault_item: rows("vault_item"), usage: db.prepare("SELECT * FROM usage").all(), tombstone: db.prepare("SELECT tbl, id, deleted_at FROM tombstone").all(), meta,
   };
 }
 
@@ -44,21 +45,28 @@ function cleanBody(table, body) {
   return out;
 }
 
-function upsert(db, table, id, body) {
+/** stamps = { created_at, updated_at } keeps the given timestamps (sync); otherwise updated_at = now. */
+function upsert(db, table, id, body, stamps = null) {
   const data = cleanBody(table, body);
   const cols = Object.keys(data);
-  const names = ["id", ...cols, "updated_at"].join(", ");
-  const marks = ["?", ...cols.map(() => "?"), "datetime('now')"].join(", ");
+  const stampCols = stamps ? ["created_at", "updated_at"] : ["updated_at"];
+  const names = ["id", ...cols, ...stampCols].join(", ");
+  const marks = ["?", ...cols.map(() => "?"), ...(stamps ? ["?", "?"] : ["datetime('now')"])].join(", ");
   const sets = [...cols, "updated_at"].map((c) => `${c} = excluded.${c}`).join(", ");
   try {
-    db.prepare(`INSERT INTO ${table} (${names}) VALUES (${marks}) ON CONFLICT(id) DO UPDATE SET ${sets}`).run(id, ...cols.map((c) => data[c]));
+    db.prepare(`INSERT INTO ${table} (${names}) VALUES (${marks}) ON CONFLICT(id) DO UPDATE SET ${sets}`)
+      .run(id, ...cols.map((c) => data[c]), ...(stamps ? [stamps.created_at, stamps.updated_at] : []));
   } catch (e) {
     throw new HttpError(400, `Rejected by database: ${e.message}`);
   }
+  db.prepare("DELETE FROM tombstone WHERE tbl = ? AND id = ?").run(table, id);
 }
 
-function remove(db, table, id) {
-  db.prepare(`DELETE FROM ${table} WHERE id = ?`).run(id);
+function remove(db, table, id, deletedAt = null) {
+  const { changes } = db.prepare(`DELETE FROM ${table} WHERE id = ?`).run(id);
+  if (changes && !LOCAL_ONLY_TABLES.includes(table)) {
+    db.prepare("INSERT INTO tombstone (tbl, id, deleted_at) VALUES (?, ?, COALESCE(?, datetime('now'))) ON CONFLICT(tbl, id) DO UPDATE SET deleted_at = excluded.deleted_at").run(table, id, deletedAt);
+  }
   const type = { party: "party", quick_link: "link", vault_item: "item" }[table];
   if (type) db.prepare("DELETE FROM usage WHERE ref_type = ? AND ref_id = ?").run(type, id);
 }
@@ -86,9 +94,26 @@ const putUrlMeta = (key) => (db, body) => {
 
 const META_WRITERS = { vault: putVault, plan_url: putUrlMeta("plan_url"), jira_base: putUrlMeta("jira_base") };
 
+/** Sync endpoints: apply a row from the cloud keeping its timestamps / apply a cloud deletion. Never for local-only tables. */
+function routeSync(db, method, action, table, id, body) {
+  if (!SYNC_TABLES.includes(table) || !ID_RE.test(id || "")) throw new HttpError(404, "Not found");
+  if (method === "PUT" && action === "row") {
+    if (![body?.created_at, body?.updated_at].every((x) => typeof x === "string" && STAMP_RE.test(x))) throw new HttpError(400, "created_at and updated_at required");
+    upsert(db, table, id, body, { created_at: body.created_at, updated_at: body.updated_at });
+    return { ok: true };
+  }
+  if (method === "POST" && action === "delete") {
+    if (typeof body?.deleted_at !== "string" || !STAMP_RE.test(body.deleted_at)) throw new HttpError(400, "deleted_at required");
+    remove(db, table, id, body.deleted_at);
+    return { ok: true };
+  }
+  throw new HttpError(405, "Method not allowed");
+}
+
 /** Pure router: (method, "/api/...", parsed JSON body) -> JSON-able result. */
 export function route(db, method, path, body) {
-  const [, name, a, b] = path.split("/").filter(Boolean); // ["api", name, ...]
+  const [, name, a, b, c] = path.split("/").filter(Boolean); // ["api", name, ...]
+  if (name === "sync") return routeSync(db, method, a, b, c, body);
   if (method === "GET" && name === "all") return loadAll(db);
   if (method === "PUT" && name === "meta" && META_WRITERS[a]) { META_WRITERS[a](db, body); return { ok: true }; }
   if (method === "POST" && name === "usage") { bumpUsage(db, a, b); return { ok: true }; }

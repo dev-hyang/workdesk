@@ -14,6 +14,11 @@ export const TABLES = {
 /** Tables that must NEVER be synced to a cloud copy (personal test accounts, DB connections). Read by the future cloud-sync code. */
 export const LOCAL_ONLY_TABLES = ["vault_item"];
 
+/** Tables mirrored to the cloud, parents before children (apply order). Never includes LOCAL_ONLY_TABLES. */
+export const SYNC_TABLES = ["party", "contact", "environment", "credential", "quick_link", "trace"];
+/** Settings rows (meta) that are synced. The vault entry is write-once: see public/js/cloud/plan.js. */
+export const SYNC_META_KEYS = ["vault", "plan_url", "jira_base"];
+
 /** usage.ref_type is validated in api.js (not a CHECK) so new kinds need no table rebuild. */
 export const USAGE_COLS = "ref_type TEXT NOT NULL, ref_id TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0, last_at TEXT NOT NULL, PRIMARY KEY (ref_type, ref_id)";
 
@@ -97,6 +102,12 @@ CREATE TABLE IF NOT EXISTS trace (
   status TEXT NOT NULL DEFAULT 'planned' CHECK (status IN ('planned','in_progress','done')),
   notes TEXT,
   ${STAMPS}
+);
+
+-- Deletion log ("tombstones") for syncing: tells the sync that a row was deleted rather than simply missing on the other side.
+CREATE TABLE IF NOT EXISTS tombstone (
+  tbl TEXT NOT NULL, id TEXT NOT NULL, deleted_at TEXT NOT NULL,
+  PRIMARY KEY (tbl, id)
 );
 
 CREATE INDEX IF NOT EXISTS idx_trace_party ON trace(party_id);

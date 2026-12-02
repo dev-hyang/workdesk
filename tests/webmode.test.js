@@ -1,0 +1,45 @@
+// Web (GitHub Pages / phone) mode: the facade must talk to Supabase, hide local-only data, and never reach the local server.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { createCloudDb } from "../public/js/cloud/db.js";
+import { setCloudForTests } from "../public/js/cloud/client.js";
+import { createFakeSupabase } from "./helpers/fakeSupabase.js";
+
+const PK = { ws_usage: ["ref_type", "ref_id"], ws_tombstone: ["tbl", "id"], ws_meta: ["key"] };
+let api, sb;
+before(async () => {
+  globalThis.location = { hostname: "someone.github.io" };   // looks like the web, not localhost
+  sb = createFakeSupabase({ pk: PK });
+  setCloudForTests({ db: createCloudDb(sb) });
+  api = await import("../public/js/core/api.js?webmode");
+});
+after(() => { delete globalThis.location; setCloudForTests(null); });
+
+test("mode switch: non-localhost hosts are cloud mode", async () => {
+  const { MODE } = await import("../public/js/core/mode.js?webmode");
+  assert.equal(MODE, "cloud");
+});
+
+test("web mode: save, load, delete go to the cloud tables; personal accounts are refused", async () => {
+  globalThis.fetch = async () => { throw new Error("web mode must never call the local server"); };
+  await api.saveRow("party", "p1", { kind: "client", name: "Acme", integration_types: ["api"] });
+  await api.saveRow("trace", "t1", { party_id: "p1", title: "x" });
+  const d = await api.loadAll();
+  assert.equal(d.party[0].name, "Acme");
+  assert.deepEqual(d.vault_item, []);
+  await assert.rejects(() => api.saveRow("vault_item", "v1", { kind: "db", label: "x" }), /local-only/);
+  await api.deleteRow("party", "p1");
+  assert.equal((await api.loadAll()).party.length, 0);
+  assert.equal(sb.tables.ws_tombstone.get("party|p1").tbl, "party");
+});
+
+test("web mode: settings and usage", async () => {
+  await api.savePlanUrl("https://notion.example.test/r");
+  assert.equal(sb.tables.ws_meta.get("plan_url").value, "https://notion.example.test/r");
+  await api.savePlanUrl("");
+  assert.equal(sb.tables.ws_meta.has("plan_url"), false);
+  await api.saveJiraBase("https://jira.example.test/browse/");
+  api.recordUsage("link", "l1");
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(sb.tables.ws_usage.get("link|l1").count, 1);
+});

@@ -36,12 +36,19 @@ Search is fuzzy over label, tenant, host, database, username; opening, copying o
 On each client, vendor or **internal** system (e.g. the admin portal) record the Jira ticket, service, repository, service owner, developer, document link and status.
 Set a **Jira link base** once (e.g. `https://your-company.atlassian.net/browse/`) and bare keys like `ABC-123` become links; full URLs also work. Searching a ticket key, service or developer finds the client. Documents are stored as links, not files.
 
+## Cloud mode (Supabase + GitHub Pages)
+
+Optional. The same app also runs from the web: when it is not served from `localhost` it talks to Supabase instead of the local server, behind login + MFA (TOTP) + row-level security.
+The **Cloud** page (local mode) signs in, enrolls the authenticator and runs **Sync now** (two-way, newest change wins, deletions carried over via tombstones).
+Personal accounts / DB connections never sync. Secrets are only ever uploaded as ciphertext. Setup steps, and what you run yourself: **docs/CLOUD-SETUP.md**.
+`npm run build:vendor` rebuilds `public/vendor/supabase.js` (supabase-js bundled locally; no CDN at runtime).
+
 ## Layout
 
-`server/` API, SQLite schema · `public/` UI (plain ES modules, no build) · `tests/` · `scripts/backup.mjs`
+`server/` API, SQLite schema · `public/` UI (plain ES modules, no build; `cloud/` = Supabase client, sync planner, MFA) · `tests/` (incl. RLS tests on an in-process Postgres) · `scripts/`
 `public/shared/ui.css`, `ui-form.*` are copies of the homeworks shared controls (mother copy: `homeworks/home-pantry/shared/`).
 
 ## Roadmap
 
-HR / project tasks (on hold: may be fed by the /partner report) · Supabase cloud mode with MFA + GitHub Pages ·
+HR / project tasks (on hold: may be fed by the /partner report) · recovery key for the vault passphrase · automatic sync ·
 local file storage for documents.
