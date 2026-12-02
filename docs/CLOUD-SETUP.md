@@ -1,7 +1,9 @@
 # Cloud setup (Supabase + GitHub Pages)
 
-Nothing here has been run for you. The code, SQL and workflow are written and tested (RLS against a real Postgres engine in `tests/sql.test.js`),
-but **you** run the SQL and decide when to publish.
+Workdesk uses its **own Supabase project** ("side-projects"), not the family apps' project.
+**Status (2026-12-02):** steps 1–4 are DONE for that project: migration `001_workdesk_cloud.sql` was run, your user was added to `ws_owner`, TOTP MFA is enabled,
+and the local git-ignored `config.js` points at it. A live check confirmed: `anon` is denied on every table, the owner without MFA is denied, the owner with MFA works, plaintext secrets are rejected.
+Still yours: the GitHub repository variable/secret (step 6), and enrolling your authenticator at first sign-in (step 5).
 
 ## What is mirrored, and what never is
 
@@ -21,7 +23,7 @@ Access = your user **and** a login that passed MFA (`aal2`) **and** row-level se
 3. **Make yourself the owner.** Authentication → Users: use (or add, with a password) the account for Workdesk and copy its **User UID**
    (a UUID, not a secret). In the SQL Editor run, with your UUID:
    `insert into public.ws_owner (user_id) values ('<your-uuid>') on conflict do nothing;`
-   A dedicated account is cleaner than the one the family apps use. Do **not** turn off sign-ups: that setting is project-wide and affects the family apps.
+   Because this project is dedicated to Workdesk, you can (and should) turn **off public sign-ups** (Authentication → Sign In / Providers → "Allow new users to sign up"): only you need to log in. Row-level security already keeps strangers out; this just closes the door.
 4. **Local connection.** Create the git-ignored `public/js/cloud/config.js` with your project URL and the **anon/publishable** key:
    `SUPABASE_URL=https://<project>.supabase.co SUPABASE_ANON_KEY=<anon-key> node scripts/write-cloud-config.mjs`
    (it refuses a service_role / secret key). Neither the URL nor the key is committed.
