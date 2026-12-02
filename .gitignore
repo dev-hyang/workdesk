@@ -5,3 +5,7 @@ data/
 *.db-shm
 *.log
 .DS_Store
+
+# Never pushed: database schemas / migrations and the cloud connection (generated locally or at deploy time)
+supabase/**/*.sql
+public/js/cloud/config.js

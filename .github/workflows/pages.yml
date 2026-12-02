@@ -1,9 +1,11 @@
-# Publishes public/ (the static app, no data) to GitHub Pages. Nothing runs until this repo is pushed to GitHub
-# and Settings → Pages → Source is set to "GitHub Actions". See docs/CLOUD-SETUP.md.
+# Publishes public/ (the static app, no data) to GitHub Pages. MANUAL ONLY: nothing is published until you run it
+# (Actions tab → "Deploy to GitHub Pages" → Run workflow), after enabling Settings → Pages → Source: GitHub Actions.
+# The cloud connection is NOT in the repository: it is written at deploy time from
+#   repository variable  SUPABASE_URL        (Settings → Secrets and variables → Actions → Variables)
+#   repository secret    SUPABASE_ANON_KEY   (same page → Secrets), the public anon / publishable key only
+# See docs/CLOUD-SETUP.md.
 name: Deploy to GitHub Pages
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,6 +22,14 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Write the cloud connection from repository settings
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: node scripts/write-cloud-config.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

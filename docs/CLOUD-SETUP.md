@@ -15,17 +15,21 @@ Access = your user **and** a login that passed MFA (`aal2`) **and** row-level se
 
 ## Steps
 
-1. **Run the migration.** Supabase → SQL Editor → paste `homeworks/baby-log/supabase/migrations/031_sideworks_workdesk.sql` → Run. Safe to re-run.
+1. **Run the migration.** Supabase → SQL Editor → paste `supabase/migrations/001_workdesk_cloud.sql` (in this project, git-ignored: it is never pushed) → Run. Safe to re-run.
    Until step 3, nobody (including you) can read these tables. That is intentional.
 2. **MFA.** Authentication settings: make sure TOTP multi-factor is enabled (normally on by default).
 3. **Make yourself the owner.** Authentication → Users: use (or add, with a password) the account for Workdesk and copy its **User UID**
    (a UUID, not a secret). In the SQL Editor run, with your UUID:
    `insert into public.ws_owner (user_id) values ('<your-uuid>') on conflict do nothing;`
    A dedicated account is cleaner than the one the family apps use. Do **not** turn off sign-ups: that setting is project-wide and affects the family apps.
-4. **First sign-in (on this computer).** `npm start` → open `http://localhost:4780/#/cloud` → sign in → scan the QR code with an authenticator app → enter the code → **Sync now**.
+4. **Local connection.** Create the git-ignored `public/js/cloud/config.js` with your project URL and the **anon/publishable** key:
+   `SUPABASE_URL=https://<project>.supabase.co SUPABASE_ANON_KEY=<anon-key> node scripts/write-cloud-config.mjs`
+   (it refuses a service_role / secret key). Neither the URL nor the key is committed.
+5. **First sign-in (on this computer).** `npm start` → open `http://localhost:4780/#/cloud` → sign in → scan the QR code with an authenticator app → enter the code → **Sync now**.
    If you already have a vault here, its salt/check value is uploaded, so the same passphrase works on your phone. If the cloud and this computer ever hold *different* vaults, sync refuses and changes nothing.
-5. **Publish the web app (optional, for your phone).** Push this repo to GitHub, Settings → Pages → Source: **GitHub Actions**.
-   The workflow publishes only `public/` (no data). The free GitHub plan needs a public repository for Pages: that exposes the code and the public project URL/anon key, not your data.
+6. **Publish the web app (optional, for your phone).** Settings → Pages → Source: **GitHub Actions**. Add the repository **variable** `SUPABASE_URL` and the repository **secret** `SUPABASE_ANON_KEY`
+   (Settings → Secrets and variables → Actions). Then run the workflow manually (Actions → Deploy to GitHub Pages → Run workflow); it never runs by itself.
+   The workflow writes the connection at deploy time and publishes only `public/` (no data). The free GitHub plan needs a public repository for Pages: that exposes the code only: the connection and the SQL are not in the repository.
    Open the Pages address on your phone, sign in, complete MFA, and enter your vault passphrase when you reveal a secret.
 
 ## Day to day

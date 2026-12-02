@@ -1,4 +1,4 @@
-// Runs the real 031 migration in an in-process Postgres (PGlite) with Supabase's auth functions stubbed,
+// Runs the real 001 migration in an in-process Postgres (PGlite) with Supabase's auth functions stubbed,
 // then checks the row-level security: only the owner, only with MFA (aal2), no plaintext secrets, no anon access.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -6,8 +6,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 
-const MIGRATION = join(import.meta.dirname, "..", "..", "..", "homeworks", "baby-log", "supabase", "migrations", "031_sideworks_workdesk.sql");
-const skip = !existsSync(MIGRATION) && "031 migration not found next to this repo";
+const MIGRATION = join(import.meta.dirname, "..", "supabase", "migrations", "001_workdesk_cloud.sql");
+const skip = !existsSync(MIGRATION) && "supabase/migrations/001_workdesk_cloud.sql not present (git-ignored, local only)";
 const OWNER = "11111111-1111-1111-1111-111111111111", OTHER = "22222222-2222-2222-2222-222222222222";
 const CIPHER = "v1.AAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAA";
 

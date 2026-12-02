@@ -1,5 +1,4 @@
 // Supabase client + login with MFA (TOTP). The supabase-js bundle (public/vendor/supabase.js) is loaded only when the cloud is used.
-import { SUPABASE_URL, SUPABASE_ANON_KEY, AUTH_STORAGE_KEY, CLOUD_CONFIGURED } from "./config.js";
 import { createCloudDb } from "./db.js";
 
 const FRIENDLY = "Workdesk";
@@ -54,11 +53,15 @@ export function createCloud(sb) {
 
 let current = null;
 
+/** config.js is git-ignored (written locally, or by the Pages workflow from repository settings). Without it the app falls back to the placeholder file and the cloud stays off. */
+const loadConfig = () => import("./config.js").catch(() => import("./config.example.js"));
+
 export async function getCloud() {
   if (current) return current;
-  if (!CLOUD_CONFIGURED) throw new Error("Cloud is not configured (public/js/cloud/config.js)");
+  const cfg = await loadConfig();
+  if (!cfg.CLOUD_CONFIGURED) throw new Error("Cloud is not configured: create public/js/cloud/config.js (see docs/CLOUD-SETUP.md)");
   const { createClient } = await import("../../vendor/supabase.js");
-  current = createCloud(createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: AUTH_STORAGE_KEY } }));
+  current = createCloud(createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: cfg.AUTH_STORAGE_KEY } }));
   return current;
 }
 
