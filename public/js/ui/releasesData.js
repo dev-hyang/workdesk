@@ -1,6 +1,9 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.23", title: { zh: "详情页的联系人显示地址和备注", en: "Contacts on the detail page show their address and notes" }, items: [
+    { k: "better", zh: "客户 / 供应商详情页的联系人（包括租户联系人）下面会显示地址和备注，不用点开编辑才能看到。", en: "Contacts on the client / vendor page, tenant contacts included, now show their address and notes without opening Edit." },
+  ] },
   { v: "2026-12-03.22", title: { zh: "顶部栏和页面内容在笔记本上对齐了", en: "The top bar and the page content now line up on a laptop" }, items: [
     { k: "better", zh: "顶部栏、二级菜单和正文用同一个内容宽度（最宽 1100px）并居中，宽屏上左右边线一致；顶部栏的背景和底线仍然铺满。", en: "The top bar, sub-menu and page body share one content width (up to 1100px), centered, so their left and right edges match on wide screens; the bar's background and line still span the full width." },
     { k: "better", zh: "手机上没有变化。", en: "Nothing changes on a phone." },
