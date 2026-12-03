@@ -2,13 +2,15 @@
 // Secrets are never plain columns: `credential.secret_enc` holds browser-side AES-GCM ciphertext only.
 
 export const TABLES = {
-  party: ["kind", "name", "short_name", "code", "external_id", "onboarding_date", "live_date", "status", "stage", "platform_type", "integration_types", "address", "email", "notes"],
+  party: ["kind", "name", "short_name", "code", "external_id", "onboarding_date", "live_date", "status", "stage", "platform_type", "direct_map", "integration_types", "address", "email", "notes"],
   contact: ["party_id", "side", "role", "full_name", "email", "phone"],
   environment: ["party_id", "env", "login_url", "api_url", "notes"],
   link_group: ["name_zh", "name_en", "enabled", "sort"],
   quick_link: ["group_id", "group_name", "title", "url", "tags", "sort"],
   trace: ["party_id", "jira_key", "title", "service", "repo_url", "owner", "developer", "doc_url", "status", "notes"],
   vault_item: ["kind", "label", "env", "tenant", "url", "username", "engine", "host", "port", "db_name", "secret_enc", "notes"],
+  enum_option: ["domain", "base", "name_zh", "name_en", "enabled", "sort"],
+  tenant_map: ["party_id", "src_name", "src_id", "contact_name", "contact_email", "contact_phone", "lessen_name", "lessen_code", "lessen_id", "stage_id", "notes"],
   credential: ["party_id", "environment_id", "kind", "label", "username", "client_id", "secret_enc", "expires_on", "last_verified", "notes"],
 };
 
@@ -16,7 +18,7 @@ export const TABLES = {
 export const LOCAL_ONLY_TABLES = ["vault_item"];
 
 /** Tables mirrored to the cloud, parents before children (apply order). Never includes LOCAL_ONLY_TABLES. */
-export const SYNC_TABLES = ["party", "contact", "environment", "credential", "link_group", "quick_link", "trace"];
+export const SYNC_TABLES = ["party", "contact", "environment", "credential", "link_group", "quick_link", "trace", "enum_option", "tenant_map"];
 /** Settings rows (meta) that are synced. The vault entry is write-once: see public/js/cloud/plan.js. */
 export const SYNC_META_KEYS = ["vault", "plan_url", "jira_base"];
 
@@ -40,6 +42,7 @@ CREATE TABLE IF NOT EXISTS party (
   status TEXT NOT NULL DEFAULT 'activated' CHECK (status IN ('activated','deactivated','suspended')),
   stage TEXT NOT NULL DEFAULT 'initiated' CHECK (stage IN ('initiated','building','released','live')),
   platform_type TEXT CHECK (platform_type IS NULL OR platform_type IN ('single','multi')),
+  direct_map INTEGER CHECK (direct_map IS NULL OR direct_map IN (0,1)),   -- platform maps straight to ONE Lessen client / vendor (1) or to several (0)
   integration_types TEXT NOT NULL DEFAULT '[]',
   address TEXT, email TEXT, notes TEXT,
   ${STAMPS}
@@ -90,6 +93,29 @@ CREATE TABLE IF NOT EXISTS quick_link (
   ${STAMPS}
 );
 
+-- Editable status names (zh + en). domain 'stage' = the platform / party integration stage (the 4 fixed stages can be renamed);
+-- domain 'tenant_stage' = the status of one tenant mapping (custom ones can be added). "base" is the fixed stage a name stands for (colour, stats).
+-- Never deleted, only disabled (like link groups). Names may repeat on purpose: rows are told apart by id.
+CREATE TABLE IF NOT EXISTS enum_option (
+  id TEXT PRIMARY KEY,
+  domain TEXT NOT NULL CHECK (domain IN ('stage','tenant_stage')),
+  base TEXT NOT NULL CHECK (base IN ('initiated','building','released','live')),
+  name_zh TEXT NOT NULL, name_en TEXT NOT NULL,
+  enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0,1)), sort INTEGER NOT NULL DEFAULT 0,
+  ${STAMPS}
+);
+
+-- One tenant of a platform party mapped to a Lessen client / vendor: the source (3rd-party) side, the Lessen side and its own status.
+CREATE TABLE IF NOT EXISTS tenant_map (
+  id TEXT PRIMARY KEY,
+  party_id TEXT NOT NULL REFERENCES party(id) ON DELETE CASCADE,
+  src_name TEXT, src_id TEXT, contact_name TEXT, contact_email TEXT, contact_phone TEXT,
+  lessen_name TEXT, lessen_code TEXT, lessen_id TEXT,
+  stage_id TEXT REFERENCES enum_option(id) ON DELETE SET NULL,
+  notes TEXT,
+  ${STAMPS}
+);
+
 -- Click / open counters used to rank frequently used links and clients (see public/js/core/rank.js).
 CREATE TABLE IF NOT EXISTS usage (${USAGE_COLS});
 
@@ -122,6 +148,7 @@ CREATE TABLE IF NOT EXISTS tombstone (
   PRIMARY KEY (tbl, id)
 );
 
+CREATE INDEX IF NOT EXISTS idx_tmap_party ON tenant_map(party_id);
 CREATE INDEX IF NOT EXISTS idx_trace_party ON trace(party_id);
 CREATE INDEX IF NOT EXISTS idx_contact_party ON contact(party_id);
 CREATE INDEX IF NOT EXISTS idx_env_party ON environment(party_id);

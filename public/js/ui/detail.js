@@ -6,8 +6,11 @@ import { toggleActive } from "./partyActions.js";
 import { partyForm, contactForm, envForm, credForm } from "./forms.js";
 import { profileHtml, contactsHtml, envsHtml, badge } from "./detailParts.js";
 import { traceHtml } from "./traceParts.js";
+import { mapsHtml } from "./detailMaps.js";
+import { mapForm } from "./mapForm.js";
 import { traceForm, jiraBaseForm } from "./traceForms.js";
 import { revealInto, hideBox, copySecret } from "./credView.js";
+import { stageLabel } from "../core/enumLabels.js";
 import { STAGE_TONE, STATUS_TONE } from "./enums.js";
 
 const byId = (table, id) => data[table].find((r) => r.id === id);
@@ -21,13 +24,13 @@ export function renderDetail(root, id) {
     { label: t("party.vaults"), attrs: 'data-act="vaults"' },
     { label: t(on ? "party.deactivate" : "party.reactivate"), attrs: 'data-act="toggle"', tone: on ? "danger" : "" },
   ], { label: t("common.more") });
-  const tags = [badge("neutral", t(`kind.${p.kind}`)), badge(STAGE_TONE[p.stage] || "neutral", t(`stage.${p.stage || "initiated"}`), 'data-icon="dot"'),
+  const tags = [badge("neutral", t(`kind.${p.kind}`)), badge(STAGE_TONE[p.stage] || "neutral", stageLabel(p.stage), 'data-icon="dot"'),
     p.platform_type ? badge("neutral", t(`platform.${p.platform_type}`), "data-outline") : "", on ? "" : badge(STATUS_TONE[p.status] || "neutral", t(`status.${p.status}`), 'data-icon="dot"'),
     p.short_name ? badge("neutral", p.short_name, "data-outline") : ""].join("");
   const backBtn = `<a class="ui-btn" data-tone="ghost" href="${back}" aria-label="${esc(t("common.back"))}">‹ <span>${esc(t("common.back"))}</span></a>`;
   root.innerHTML = `<div class="page-head"><div class="back-title">${backBtn}<div><h1>${esc(p.name)}</h1><div class="badges">${tags}</div></div></div>
     <span class="acts"><button type="button" class="ui-btn" data-tone="primary" data-act="edit-party">${esc(t("common.edit"))}</button>${menu}</span></div>
-    ${profileHtml(p)}${envsHtml(p)}${traceHtml(p)}${contactsHtml(p)}`;
+    ${profileHtml(p)}${mapsHtml(p)}${envsHtml(p)}${traceHtml(p)}${contactsHtml(p)}`;
   root.onclick = (e) => onClick(e, p);
 }
 
@@ -40,6 +43,8 @@ async function onClick(e, p) {
     case "edit-party": return partyForm(p);
     case "toggle": return toggleActive(p);
     case "vaults": location.hash = `#/int/vaults/${encodeURIComponent(p.id)}`; return;
+    case "add-map": return mapForm(p);
+    case "open-map": return mapForm(p, byId("tenant_map", id));
     case "add-trace": return traceForm(p.id);
     case "edit-trace": return traceForm(p.id, byId("trace", id));
     case "jira-base": return jiraBaseForm();

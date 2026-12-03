@@ -29,4 +29,18 @@ export const zhInt = {
   "links.search": "按名称、地址、分组或标签搜索链接", "links.group": "分组", "links.sort": "排序", "links.sortNew": "最新创建在前", "links.sortOld": "最早创建在前", "links.sortName": "按名称 A–Z", "links.noMatch": "没有符合条件的链接。",
   "groups.title": "链接分组", "groups.intro": "快捷链接的分组。禁用后，新建链接时选不到它；只要还有链接在用，筛选里仍然能找到。", "groups.manage": "管理分组", "groups.new": "新建分组", "groups.edit": "编辑分组", "groups.nameZh": "中文名", "groups.nameEn": "英文名", "groups.status": "状态", "groups.enabled": "启用", "groups.disabled": "已禁用", "groups.links": "{n} 个链接", "groups.empty": "还没有分组。", "groups.formHint": "已禁用的分组不能用于新建链接。",
   "form.discardTitle": "放弃修改？", "form.discardMsg": "这一页上输入的内容还没有保存。", "form.discard": "放弃",
+  "enum.title": "状态名称", "enum.hint": "修改集成阶段的名称，管理租户映射的状态", "enum.intro": "中英文名称都可以改。名称可以重复；状态只能禁用，不会被删除。",
+  "enum.stageSet": "平台 / 客户的集成阶段", "enum.stageHint": "四个固定阶段，可以改名；颜色和统计不变。",
+  "enum.tenantSet": "租户映射状态", "enum.tenantHint": "平台上某一个租户的集成状态。可以自己加名称，每个名称对应一个基础阶段。",
+  "enum.new": "新建状态", "enum.edit": "编辑状态", "enum.base": "归入阶段", "enum.baseHint": "决定颜色，以及统计时算在哪个阶段。", "enum.enabledHint": "已禁用的状态不能用于新的映射。",
+  "wiz.platformStage": "平台 / 集成阶段", "wiz.platformStageHint": "平台本身的状态；平台下每个租户的映射还有各自独立的状态。",
+  "wiz.step1": "基本信息与映射", "wiz.step2": "详细信息", "wiz.steps": "步骤", "wiz.stepOf": "第 {n} 步，共 {total} 步", "wiz.next": "下一步", "wiz.back": "上一步", "wiz.create": "创建",
+  "wiz.direct": "这个平台直接映射成 Lessen 里的一个客户 / 供应商", "wiz.directHint": "整个平台在我们这边就是一个客户或供应商时勾选；平台下的租户分别对应不同的 Lessen 客户 / 供应商时不要勾。",
+  "wiz.errBasics": "请先填写必填项（名称）。", "wiz.errNeedMap": "请添加这个平台的映射，或者取消勾选。", "wiz.errOneMap": "直接映射的平台只能有一条映射：请删掉多余的，或者取消勾选。",
+  "wiz.errSrcId": "直接映射的平台必须填写来源租户 ID。", "wiz.errEditing": "请先完成或取消正在编辑的映射。",
+  "map.src": "来源（第三方平台）", "map.lessen": "Lessen", "map.contact": "来源租户联系人", "map.status": "映射状态", "map.statusHint": "每个租户有自己的状态，和平台的状态是两套。名称在 集成 › 设置 › 状态名称 里修改。", "map.noStatus": "未设置状态",
+  "map.srcIdRequired": "必填：该租户在第三方平台上的 ID。", "map.srcIdOptional": "选填：租户已经在平台上存在时再填。",
+  "map.titleOne": "与 Lessen 的映射", "map.titleMany": "租户映射", "map.hintOne": "这个平台在 Lessen 里就是一个客户 / 供应商。点击卡片可以编辑。", "map.hintMany": "平台上的每个租户，以及它对应的 Lessen 客户 / 供应商。点击卡片可以编辑。",
+  "map.add": "添加租户映射", "map.new": "新建映射", "map.edit": "编辑映射", "map.remove": "删除映射", "map.done": "完成", "map.empty": "还没有映射任何租户。", "map.emptyOne": "请添加这个平台唯一的一条映射。",
+  "f.src_name": "来源租户名称", "f.src_id": "来源租户 ID", "f.lessen_name": "Lessen 客户 / 供应商名称", "f.lessen_code": "Lessen 客户 / 供应商代码", "f.lessen_id": "Lessen 客户 / 供应商 ID", "f.map_status": "租户状态"
 };

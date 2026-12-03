@@ -34,7 +34,7 @@ export function itemForm(kind, item = null) {
   const fields = fieldsFor(kind, !!item);
   const keep = fields.filter((f) => !f.name.startsWith("s_")).map((f) => f.name);
   openForm({
-    title: t(kind === "db" ? "title.db" : "title.account"), fields, values: item || { env: "", engine: "postgres" }, deleteName: item?.label,
+    title: t(kind === "db" ? "title.db" : "title.account"), fields, values: item || { env: "", engine: "postgres" }, deleteName: item?.label, rebuild: () => itemForm(kind, item),
     onSave: async (v) => {
       const row = Object.fromEntries(keep.map((k) => [k, v[k]]));
       await saveRow("vault_item", item?.id || uuid(), { ...row, kind, ...(await packSecrets(v, item)) });

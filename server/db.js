@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { SCHEMA, USAGE_COLS } from "./schema.js";
 import { migrateLinkGroups } from "./migrateGroups.js";
+import { addDirectMap, migrateTenants } from "./migrateTenants.js";
 
 /** Databases created before 2026-12-02 had CHECK (ref_type IN ('link','party')) on usage: rebuild it without the CHECK. */
 function migrateUsage(db) {
@@ -28,7 +29,9 @@ export function openDb(path) {
   db.exec("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;");
   migrateUsage(db);   // before SCHEMA so an old usage table is replaced, not skipped by IF NOT EXISTS
   migrateParty(db);   // before SCHEMA: an existing party table must gain the new columns first
+  addDirectMap(db);   // before SCHEMA: an existing party table must gain direct_map first
   db.exec(SCHEMA);
   migrateLinkGroups(db);   // after SCHEMA: quick_link.group_id + default groups + legacy group names
+  migrateTenants(db);   // after SCHEMA: default names for the integration stages and tenant mapping statuses
   return db;
 }

@@ -5,6 +5,7 @@ import { formBar, formMenu } from "../../shared/ui-form.js";
 import { getForm, clearForm, lastReturnHash, groupFields, isDirty, FORM_HASH } from "../core/formState.js";
 import { field, readForm } from "./formFields.js";
 import { openConfirm } from "./confirmDialog.js";
+import { rebuildForm } from "./formKit.js";
 
 const leave = () => { window.onbeforeunload = null; if (location.hash === FORM_HASH) history.back(); };
 
@@ -16,13 +17,20 @@ function html(spec) {
     <form class="formpage" autocomplete="off">${cards}<p class="form-err" role="alert" hidden></p>${bar}</form>`;
 }
 
-export function renderFormPage(root) {
+let baseline = null;   // what the form held when it was first opened (survives a language rebuild)
+
+/** Wizard-style specs draw themselves: spec.render(root, { leave, guard(dirty) }). */
+const hostCtx = { leave, guard: (dirty) => { window.onbeforeunload = (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ""; } }; guardLinks(null, dirty); } };
+
+export function renderFormPage(root, rebuilt = false) {
   const cur = getForm();
   if (!cur) { location.replace(lastReturnHash()); return; }   // refreshed / opened directly: nothing to edit any more
   const { spec } = cur;
+  if (spec.render) return spec.render(root, hostCtx);
   root.innerHTML = html(spec);
   const form = root.querySelector("form"), err = form.querySelector(".form-err");
-  const fields = spec.fields.filter((f) => f.name), snap = readForm(form, fields);
+  const fields = spec.fields.filter((f) => f.name), snap = (rebuilt && baseline) || readForm(form, fields);
+  baseline = snap;
   const dirty = () => isDirty(snap, readForm(form, fields));
   window.onbeforeunload = (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ""; } };
   const cancel = () => (dirty() ? openConfirm({ title: t("form.discardTitle"), message: t("form.discardMsg"), okLabel: t("form.discard"), onOk: leave }) : leave());
@@ -39,7 +47,16 @@ export function renderFormPage(root) {
     catch (ex) { err.textContent = t("err.generic", { msg: ex.message }); err.hidden = false; btn.disabled = false; }
   };
   guardLinks(root, dirty);
-  form.querySelector("input,select,textarea")?.focus();
+  if (!rebuilt) form.querySelector("input,select,textarea")?.focus();
+}
+
+/** The language was switched while a form is open: redraw it in the new language, keeping what was typed. */
+export function rerenderForm(root) {
+  const cur = getForm(), form = root.querySelector("form.formpage");
+  if (cur?.spec.render) return cur.spec.render(root, hostCtx);
+  if (!cur || !form) return;
+  const typed = readForm(form, cur.spec.fields.filter((f) => f.name));
+  if (rebuildForm(typed)) renderFormPage(root, true);
 }
 
 /** In-app links (tabs, menus) while the form has unsaved changes: ask before leaving. */
@@ -48,7 +65,7 @@ function guardLinks(root, dirty) {
   if (linkGuard) document.removeEventListener("click", linkGuard, true);
   linkGuard = (e) => {
     const a = e.target.closest?.("a[href^='#/']");
-    if (!a || root.contains(a) || !dirty()) return;
+    if (!a || root?.contains(a) || !dirty()) return;
     e.preventDefault(); e.stopPropagation();
     openConfirm({ title: t("form.discardTitle"), message: t("form.discardMsg"), okLabel: t("form.discard"), onOk: () => { window.onbeforeunload = null; location.hash = a.getAttribute("href"); } });
   };

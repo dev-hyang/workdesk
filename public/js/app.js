@@ -13,13 +13,14 @@ import { renderLinksPage } from "./ui/linksPage.js";
 import { renderGroupsPage } from "./ui/groupsPage.js";
 import { renderVaults } from "./ui/vaultsPage.js";
 import { renderSettings } from "./ui/settingsPage.js";
+import { renderEnumsPage } from "./ui/enumsPage.js";
 import { renderItems } from "./ui/items.js";
 import { renderDetail } from "./ui/detail.js";
 import { renderReleases } from "./ui/releasesPage.js";
 import { renderProfile, renderMeSettings } from "./ui/mePages.js";
 import { renderCloudPage } from "./ui/cloudPage.js";
 import { renderAuthPanel } from "./ui/authPanel.js";
-import { renderFormPage, dropForm } from "./ui/formPage.js";
+import { renderFormPage, rerenderForm, dropForm } from "./ui/formPage.js";
 import { getForm } from "./core/formState.js";
 
 const main = document.getElementById("main");
@@ -32,6 +33,7 @@ const PAGES = {
   list: (r) => renderPartyList(main, r.kind),
   vaults: (r) => renderVaults(main, r.partyId),
   settings: () => renderSettings(main),
+  "enum-names": () => renderEnumsPage(main),
   accounts: () => renderItems(main),
   cloud: () => renderCloudPage(main),
   "me-profile": () => renderProfile(main),
@@ -59,7 +61,7 @@ onLockChange(chrome);
 
 initI18n();
 watchFormMenus();
-initShell({ onLang: () => { if (route().name !== "form") render(); } });
+initShell({ onLang: () => { if (route().name === "form") { chrome(); rerenderForm(main); } else render(); } });   // a form is redrawn in place, keeping what was typed
 chrome();
 try {
   // On the web the data is behind login + MFA: nothing is requested until the session has passed both.

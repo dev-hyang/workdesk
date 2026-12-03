@@ -15,7 +15,7 @@ export function traceForm(partyId, x = null) {
     { name: "notes", label: t("f.notes"), type: "textarea", full: true },
   ];
   openForm({
-    title: t("title.trace"), fields, values: x || { status: "planned" }, deleteName: x?.title,
+    title: t("title.trace"), fields, values: x || { status: "planned" }, deleteName: x?.title, rebuild: () => traceForm(partyId, x),
     onSave: async (v) => { await saveRow("trace", x?.id || uuid(), { ...v, party_id: partyId }); await changed("common.saved"); },
     onDelete: x && (async () => { await deleteRow("trace", x.id); await changed("common.deleted"); }),
   });
@@ -24,7 +24,7 @@ export function traceForm(partyId, x = null) {
 /** One global setting: turns bare ticket keys (ABC-123) into links. */
 export function jiraBaseForm() {
   openForm({
-    title: t("trace.jiraBase"), values: { jira_base: data.meta.jira_base },
+    title: t("trace.jiraBase"), values: { jira_base: data.meta.jira_base }, rebuild: () => jiraBaseForm(),
     fields: [{ name: "jira_base", label: t("f.jira_base"), type: "url", full: true, placeholder: "https://your-company.atlassian.net/browse/", hint: t("trace.jiraBaseHint") }],
     onSave: async (v) => {
       await saveJiraBase(v.jira_base || "");

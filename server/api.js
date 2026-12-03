@@ -25,7 +25,7 @@ function loadAll(db) {
   const meta = Object.fromEntries(db.prepare("SELECT key, value FROM meta").all().map((r) => [r.key, r.value]));
   return {
     party: rows("party"), contact: rows("contact"), environment: rows("environment"), credential: rows("credential"),
-    link_group: rows("link_group"), quick_link: rows("quick_link"), trace: rows("trace"), vault_item: rows("vault_item"), usage: db.prepare("SELECT * FROM usage").all(), tombstone: db.prepare("SELECT tbl, id, deleted_at FROM tombstone").all(), meta,
+    link_group: rows("link_group"), quick_link: rows("quick_link"), trace: rows("trace"), enum_option: rows("enum_option"), tenant_map: rows("tenant_map"), vault_item: rows("vault_item"), usage: db.prepare("SELECT * FROM usage").all(), tombstone: db.prepare("SELECT tbl, id, deleted_at FROM tombstone").all(), meta,
   };
 }
 
@@ -63,7 +63,7 @@ function upsert(db, table, id, body, stamps = null) {
 }
 
 function remove(db, table, id, deletedAt = null) {
-  if (table === "link_group") throw new HttpError(405, "Groups are disabled, not deleted");
+  if (table === "link_group" || table === "enum_option") throw new HttpError(405, "Groups and status names are disabled, not deleted");
   const { changes } = db.prepare(`DELETE FROM ${table} WHERE id = ?`).run(id);
   if (changes && !LOCAL_ONLY_TABLES.includes(table)) {
     db.prepare("INSERT INTO tombstone (tbl, id, deleted_at) VALUES (?, ?, COALESCE(?, datetime('now'))) ON CONFLICT(tbl, id) DO UPDATE SET deleted_at = excluded.deleted_at").run(table, id, deletedAt);

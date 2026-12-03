@@ -19,7 +19,7 @@ function groupForm(g = null) {
   ];
   const last = Math.max(0, ...data.link_group.map((x) => x.sort ?? 0));
   openForm({
-    title: t(g ? "groups.edit" : "groups.new"), fields, values: g ? { ...g, enabled: g.enabled ? ["1"] : [] } : { enabled: ["1"] },
+    title: t(g ? "groups.edit" : "groups.new"), fields, values: g ? { ...g, enabled: g.enabled ? ["1"] : [] } : { enabled: ["1"] }, rebuild: () => groupForm(g),
     onSave: async (v) => { await saveRow("link_group", g?.id || uuid(), { name_zh: v.name_zh, name_en: v.name_en, enabled: v.enabled.includes("1") ? 1 : 0, sort: g?.sort ?? last + 10 }); await changed("common.saved"); },
   });
 }

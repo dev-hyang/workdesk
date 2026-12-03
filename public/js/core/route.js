@@ -1,7 +1,7 @@
 // Hash routes. Pure (takes the hash string and the mode) so it can be unit-tested.
 //   #/                      Today              #/links                 Quick links
 //   #/int/clients|vendors   party lists        #/int/vaults[/<partyId>]  credentials vault
-//   #/int/settings          settings           #/p/<id>                 party detail
+//   #/int/settings[/names]  settings (status names)           #/p/<id>                 party detail
 //   #/me/profile|settings|releases   "我的" pages
 //   #/links/groups          manage quick-link groups
 //   #/form                  create / edit page (content set by ui/formKit.js openForm)
@@ -18,7 +18,7 @@ export function parseRoute(hash, mode = "local") {
   if (int && INT_TABS.includes(int[1])) {
     const tab = int[1];
     if (tab === "vaults") return { name: "vaults", partyId: int[2] ? decodeURIComponent(int[2]) : "", section: "integrations" };
-    if (tab === "settings") return { name: "settings", section: "integrations" };
+    if (tab === "settings") return int[2] === "names" ? { name: "enum-names", section: "integrations" } : { name: "settings", section: "integrations" };
     return { name: "list", kind: tab === "clients" ? "client" : "vendor", section: "integrations" };
   }
   if (h === "/form") return { name: "form", section: "integrations" };   // create / edit page; the chrome follows the page it came from
@@ -35,6 +35,6 @@ export function subTab(route, party) {
   if (route.name === "list") return route.kind === "vendor" ? "vendors" : "clients";
   if (route.name === "party") return party?.kind === "vendor" ? "vendors" : "clients";
   if (route.name === "vaults") return "vaults";
-  if (["settings", "accounts", "cloud"].includes(route.name)) return "settings";
+  if (["settings", "enum-names", "accounts", "cloud"].includes(route.name)) return "settings";
   return "";
 }

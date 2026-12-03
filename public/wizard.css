@@ -1,0 +1,28 @@
+/* Onboarding wizard (#/form with a render()): stepper, tenant mapping row cards, inline mapping editor. */
+.wiz-steps{display:flex;gap:8px;list-style:none;margin:0 0 4px;padding:0;flex-wrap:wrap}
+.wiz-steps button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:inherit;font:inherit;cursor:pointer}
+.wiz-steps button[aria-current=step]{border-color:var(--accent,#2563eb);font-weight:600}
+.wiz-num{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--surface-2);font-size:13px}
+.wiz-steps button[aria-current=step] .wiz-num{background:var(--accent,#2563eb);color:#fff}
+.wiz-direct{margin-top:10px}
+.wiz-hint{display:block;color:var(--muted);margin:0 0 2px 28px}
+.wiz-err{margin:0;padding-left:20px}
+.map-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.map-card{padding:0!important}
+.map-open{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:var(--radius)}
+.map-open:hover{background:var(--surface-2)}
+.map-side{display:grid;gap:2px;min-width:0}
+.map-side small{color:var(--muted);overflow-wrap:anywhere}
+.map-side strong{overflow-wrap:anywhere}
+.map-mid{display:grid;justify-items:center;gap:4px}
+.map-arrow{font-size:18px;color:var(--muted)}
+.map-editor-li{list-style:none}
+.map-editor{display:grid;gap:10px;padding:12px;border:1px dashed var(--line);border-radius:var(--radius);background:var(--surface-2)}
+.map-editor .fsec{margin:6px 0 0}
+.map-editor-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.map-editor-acts .grow{flex:1}
+@media (max-width:640px){
+  .map-open{grid-template-columns:1fr;gap:6px}
+  .map-mid{justify-items:start;grid-auto-flow:column;justify-content:start;align-items:center;gap:8px}
+  .map-arrow{transform:rotate(90deg)}
+}

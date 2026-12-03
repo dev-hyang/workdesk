@@ -1,6 +1,18 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.11", title: { zh: "新建客户 / 供应商改成分步向导，平台可以映射多个租户", en: "New client / vendor is now a step-by-step wizard; platforms can map many tenants" }, items: [
+    { k: "new", zh: "新建和编辑都改成两步：第一步填类型、名称、简称、平台类型和平台状态；第二步填日期、联系邮箱、备注等。", en: "Create and edit are now two steps: type, name, short name, platform type and platform status first; dates, email and notes second." },
+    { k: "new", zh: "选了平台类型后可以勾选「直接映射成 Lessen 的一个客户 / 供应商」：勾选时只有一条映射（来源租户 ID 必填）；不勾选时可以用「添加租户映射」添加任意多条。", en: "Once a platform type is chosen, tick “maps directly to ONE Lessen client / vendor”: then there is exactly one mapping (source tenant ID required); otherwise add as many tenant mappings as you need." },
+    { k: "new", zh: "每条映射是一张行卡片：来源租户、联系人、Lessen 代码和 ID，以及它自己的状态（和平台状态是两套）；点击卡片就能编辑，详情页里也能看到并编辑。", en: "Each mapping is a row card: source tenant, contact, Lessen code and ID, and its own status (separate from the platform's). Click a card to edit it; the detail page shows them too." },
+  ] },
+  { v: "2026-12-03.10", title: { zh: "状态名称可以自己改（中文 + 英文）", en: "Status names can be edited (Chinese + English)" }, items: [
+    { k: "new", zh: "集成 › 设置 › 状态名称：可以给四个集成阶段改名，也可以为租户映射新增自己的状态；名称可以重复。", en: "Integrations › Settings › Status names: rename the four integration stages and add your own statuses for tenant mappings; names may repeat." },
+    { k: "better", zh: "状态只能禁用，不会被删除；每个状态对应一个基础阶段，颜色和统计保持一致。", en: "Statuses are disabled, never deleted; each one stands for a base stage so colours and counts stay consistent." },
+  ] },
+  { v: "2026-12-03.9", title: { zh: "打开表单时也能切换语言", en: "The language switch works while a form is open" }, items: [
+    { k: "fix", zh: "新建 / 编辑页面打开时点语言开关原来没反应；现在整页立刻换成新语言，已经输入的内容不会丢。", en: "The language switch did nothing on create / edit pages; the page now switches right away and what you typed is kept." },
+  ] },
   { v: "2026-12-03.8", title: { zh: "快捷链接分组：默认分组和分组管理", en: "Quick-link groups: default groups and a management page" }, items: [
     { k: "new", zh: "新增默认分组：运维、人事、项目、知识库、AI；新建链接时从列表里选择分组，原来手写的分组会自动转成正式分组。", en: "New default groups: DevOps, HR, Project, Wikis, AI. Pick a group from a list when adding a link; the group names you typed before were converted into real groups." },
     { k: "new", zh: "快捷链接页的「⋯」菜单里有「管理分组」：可以新建分组、改中英文名，并用复选框启用或禁用。", en: "The ⋯ menu on Quick links has Manage groups: add groups, edit the Chinese and English names, and enable or disable them with a checkbox." },

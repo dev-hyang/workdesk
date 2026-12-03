@@ -19,7 +19,7 @@ export function linkForm(l = null) {
     { name: "tags", label: t("f.tags"), type: "checks", options: KNOWN_TAGS.map((k) => ({ v: k, l: t(`tag.${k}`) })) },
   ];
   openForm({
-    title: t("title.link"), fields, values: l || { tags: [] }, deleteName: l?.title,
+    title: t("title.link"), fields, values: l || { tags: [] }, deleteName: l?.title, rebuild: () => linkForm(l),
     onSave: async (v) => { await saveRow("quick_link", l?.id || uuid(), { title: v.title, url: v.url, group_id: v.group_id, group_name: null, tags: v.tags }); await changed("common.saved"); },
     onDelete: l && (async () => { await deleteRow("quick_link", l.id); await changed("common.deleted"); }),
   });
@@ -38,7 +38,7 @@ async function groupIdFor(name, known) {
 
 export function importForm() {
   openForm({
-    title: t("title.import"), fields: [{ name: "text", label: t("f.text"), type: "textarea", required: true, full: true, hint: t("links.importHint"), rows: 8 }],
+    title: t("title.import"), rebuild: () => importForm(), fields: [{ name: "text", label: t("f.text"), type: "textarea", required: true, full: true, hint: t("links.importHint"), rows: 8 }],
     onSave: async ({ text }) => {
       const { items, errors } = parseLinks(text);
       if (errors.length) throw new Error(t("links.importBad", { lines: errors.join(", ") }));

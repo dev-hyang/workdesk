@@ -11,7 +11,7 @@ export function renderSettings(root) {
   const local = MODE === "local" ? entry("#/accounts", t("items.title"), t("set.accountsHint")) + entry("#/cloud", t("cloud.title"), t("set.cloudHint")) : "";
   root.innerHTML = `<div class="page-head"><h1>${esc(t("int.settings"))}</h1></div>
     <p class="muted">${esc(t("set.intro"))}</p>
-    <ul class="list">${local}
+    <ul class="list">${entry("#/int/settings/names", t("enum.title"), t("enum.hint"))}${local}
       <li class="ui-row"><button type="button" class="party-link set-btn" data-act="jira"><span class="pr-main"><strong>${esc(t("trace.jiraBase"))}</strong><small>${esc(data.meta?.jira_base || t("trace.jiraBaseHint"))}</small></span><span class="ui-chev" aria-hidden="true">›</span></button></li></ul>`;
   root.onclick = (e) => { if (e.target.closest("[data-act=jira]")) jiraBaseForm(); };
 }

@@ -8,6 +8,7 @@ import { toggleActive } from "./partyActions.js";
 import { statsHtml } from "./partyStats.js";
 import { cardHtml } from "./partyCard.js";
 import { filterBarHtml, syncFilterBar } from "./filterBar.js";
+import { stageOpts } from "../core/enumLabels.js";
 import { fabHtml } from "./fab.js";
 import { STATUSES, STAGES, ENVS, PLATFORMS, opts } from "./enums.js";
 
@@ -18,7 +19,7 @@ const KINDS_OF = { client: ["client", "internal"], vendor: ["vendor"] };   // in
 
 /** The dropdowns that live in the filter panel (period belongs to the stats card, q to the search box). */
 const fieldsFor = () => [
-  { name: "stage", label: t("filter.stage"), options: opts("stage", STAGES) },
+  { name: "stage", label: t("filter.stage"), options: stageOpts(STAGES) },
   { name: "env", label: t("filter.env"), options: opts("env", ENVS) },
   { name: "platform", label: t("filter.platform"), options: opts("platform", PLATFORMS) },
   { name: "status", label: t("filter.status"), options: opts("status", STATUSES) },

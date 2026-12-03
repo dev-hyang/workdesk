@@ -6,34 +6,13 @@ import { refresh, childrenOf } from "../core/state.js";
 import { encryptJson, decryptJson } from "../core/vault.js";
 import { openForm } from "./formKit.js";
 import { ensureUnlocked } from "./vaultGate.js";
-import { KINDS, STATUSES, STAGES, PLATFORMS, ITYPES, ENVS, CRED_KINDS, SECRET_FIELDS, ROLES, opts } from "./enums.js";
+import { ENVS, CRED_KINDS, SECRET_FIELDS, ROLES, opts } from "./enums.js";
 
 export const changed = async (msg) => { await refresh(); window.dispatchEvent(new Event("data-changed")); toast(t(msg)); };
 const remover = (table, id, after) => async () => { await deleteRow(table, id); after?.(); await changed("common.deleted"); };
 
-/** defaults: values for a new party (e.g. { kind } from the page it was started on). Parties are deactivated, never deleted. */
-export function partyForm(p = null, defaults = {}) {
-  const fields = [
-    { section: t("sec.basics") },
-    { name: "kind", label: t("f.kind"), type: "select", options: opts("kind", KINDS) },
-    { name: "name", label: t("f.name"), required: true },
-    { name: "short_name", label: t("f.short_name") }, { name: "code", label: t("f.code") },
-    { name: "external_id", label: t("f.external_id") }, { name: "email", label: t("f.email"), type: "email" },
-    { section: t("sec.stageDates") },
-    { name: "onboarding_date", label: t("f.onboarding_date"), type: "date" }, { name: "live_date", label: t("f.live_date"), type: "date" },
-    { name: "stage", label: t("f.stage"), type: "select", options: opts("stage", STAGES) },
-    { name: "platform_type", label: t("f.platform_type"), type: "select", options: [{ v: "", l: "—" }, ...opts("platform", PLATFORMS)], hint: t("platform.hint") },
-    { name: "status", label: t("f.status"), type: "select", options: opts("status", STATUSES) },
-    { name: "integration_types", label: t("f.integration_types"), type: "checks", options: opts("itype", ITYPES) },
-    { section: t("sec.details") },
-    { name: "address", label: t("f.address"), full: true }, { name: "notes", label: t("f.notes"), type: "textarea", full: true },
-  ];
-  const id = p?.id || uuid();
-  openForm({
-    title: t(p ? "title.party.edit" : "title.party.new"), fields, values: p || { kind: "client", status: "activated", stage: "initiated", ...defaults },
-    onSave: async (v) => { await saveRow("party", id, v); await changed("common.saved"); if (!p) location.hash = `#/p/${id}`; },
-  });
-}
+/** Create / edit a client, vendor or internal system: the onboarding wizard (parties are deactivated, never deleted). */
+export { partyWizard as partyForm } from "./wizard.js";
 
 export function contactForm(partyId, side, c = null) {
   const fields = [
@@ -42,7 +21,7 @@ export function contactForm(partyId, side, c = null) {
     { name: "email", label: t("f.email"), type: "email" }, { name: "phone", label: t("f.phone"), type: "tel" },
   ];
   openForm({
-    title: t("title.contact"), fields, values: c || {}, deleteName: c?.full_name,
+    title: t("title.contact"), fields, values: c || {}, deleteName: c?.full_name, rebuild: () => contactForm(partyId, side, c),
     onSave: async (v) => { await saveRow("contact", c?.id || uuid(), { ...v, party_id: partyId, side }); await changed("common.saved"); },
     onDelete: c && remover("contact", c.id),
   });
@@ -58,7 +37,7 @@ export function envForm(partyId, e = null) {
     { name: "notes", label: t("f.notes"), type: "textarea", full: true },
   ];
   openForm({
-    title: t("title.env"), fields, values: e || { env: free[0] }, deleteName: e ? t(`env.${e.env}`) : "",
+    title: t("title.env"), fields, values: e || { env: free[0] }, deleteName: e ? t(`env.${e.env}`) : "", rebuild: () => envForm(partyId, e),
     onSave: async (v) => { await saveRow("environment", e?.id || uuid(), { ...v, party_id: partyId }); await changed("common.saved"); },
     onDelete: e && remover("environment", e.id),
   });
@@ -88,7 +67,7 @@ export function credForm(partyId, envId, c = null) {
     { name: "notes", label: t("f.notesPlain"), type: "textarea", full: true },
   ];
   openForm({
-    title: t("title.cred"), fields, values: { kind: "basic", ...(c || {}), environment_id: c ? c.environment_id : envId }, deleteName: c?.label,
+    title: t("title.cred"), fields, values: { kind: "basic", ...(c || {}), environment_id: c ? c.environment_id : envId }, deleteName: c?.label, rebuild: () => credForm(partyId, envId, c),
     onSave: async (v) => {
       const row = { party_id: partyId, environment_id: v.environment_id, kind: v.kind, label: v.label, username: v.username, client_id: v.client_id, expires_on: v.expires_on, last_verified: v.last_verified, notes: v.notes };
       await saveRow("credential", c?.id || uuid(), { ...row, ...(await packSecrets(v, c)) });

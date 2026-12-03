@@ -3,6 +3,7 @@ import { esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { childrenOf } from "../core/state.js";
 import { formMenu } from "../../shared/ui-form.js";
+import { stageLabel } from "../core/enumLabels.js";
 import { badge } from "./detailParts.js";
 import { ENVS, STATUS_TONE, ENV_TONE, STAGE_TONE } from "./enums.js";
 
@@ -25,7 +26,7 @@ export function cardHtml(p) {
   const platform = p.platform_type ? badge("neutral", t(`platform.${p.platform_type}`), 'data-size="sm" data-outline') : "";
   const active = p.status === "activated";
   const status = active ? "" : badge(STATUS_TONE[p.status] || "neutral", t(`status.${p.status}`), 'data-size="sm" data-icon="dot"');
-  const stage = badge(STAGE_TONE[p.stage] || "neutral", t(`stage.${p.stage || "initiated"}`), 'data-size="sm" data-icon="dot"');
+  const stage = badge(STAGE_TONE[p.stage] || "neutral", stageLabel(p.stage), 'data-size="sm" data-icon="dot"');
   return `<li class="ui-row pcard" data-variant="card"${active ? "" : " data-off"}>
     <a class="pcard-link" href="#/p/${encodeURIComponent(p.id)}"><span class="pr-main"><strong>${esc(p.name)}</strong><small>${sub || "&nbsp;"}</small></span>
     <span class="pr-badges">${stage}${platform}${status}${envs.join("")}</span>
