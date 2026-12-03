@@ -26,5 +26,6 @@ export const enInt = {
   "prof.local": "Local mode", "prof.localHint": "You are using the copy on this computer. There is no account here; sign in on the web version to see account details.",
   "filter.button": "Filters", "vault.menuOpen": "Vault unlocked · lock now", "vault.menuLocked": "Vault locked",
   "sec.basics": "Basics", "sec.stageDates": "Stage & dates", "sec.details": "Details", "sec.access": "Access", "sec.secrets": "Secrets (encrypted)", "sec.datesNotes": "Dates & notes",
+  "links.search": "Search links by name, address, group or tag", "links.group": "Group", "links.sort": "Sort", "links.sortNew": "Newest first", "links.sortOld": "Oldest first", "links.sortName": "Name A–Z", "links.noMatch": "No links match these filters.",
   "form.discardTitle": "Discard changes?", "form.discardMsg": "What you typed on this page has not been saved.", "form.discard": "Discard",
 };

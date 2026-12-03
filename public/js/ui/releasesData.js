@@ -1,6 +1,10 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.7", title: { zh: "快捷链接可以搜索、按分组筛选和排序", en: "Quick links can be searched, filtered by group and sorted" }, items: [
+    { k: "new", zh: "快捷链接页加了搜索框和「筛选」按钮：按分组筛选，按创建时间（最新在前 / 最早在前）或名称排序。", en: "The Quick links page has a search box and a Filters button: filter by group, sort by creation time (newest or oldest first) or by name." },
+    { k: "better", zh: "手机上「添加链接」变成右下角的圆形「＋」。", en: "On a phone, Add link is the round + button at the bottom-right." },
+  ] },
   { v: "2026-12-03.6", title: { zh: "集成概览卡片全部显示；发布日志的视图改成开关", en: "Overview tiles all visible; Release notes view is now a switch" }, items: [
     { k: "better", zh: "手机上客户 / 供应商顶部的统计小卡片不再需要左右滑动，全部排在两行里。", en: "On a phone the statistics tiles on Clients / Vendors no longer scroll sideways; they all fit in two rows." },
     { k: "better", zh: "发布日志里「按天 / 逐条」改成和语言切换一样的开关，不再挤在一起。", en: "\"By day / Just lines\" in Release notes is now a switch like the language one, no longer cramped." },

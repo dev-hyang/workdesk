@@ -26,5 +26,6 @@ export const zhInt = {
   "prof.local": "本机模式", "prof.localHint": "你正在使用这台电脑上的版本，这里没有账号；登录网页版后可以查看账号详情。",
   "filter.button": "筛选", "vault.menuOpen": "保险库已解锁 · 点此上锁", "vault.menuLocked": "保险库已锁",
   "sec.basics": "基本信息", "sec.stageDates": "阶段与日期", "sec.details": "详细信息", "sec.access": "访问信息", "sec.secrets": "密文（已加密）", "sec.datesNotes": "日期与备注",
+  "links.search": "按名称、地址、分组或标签搜索链接", "links.group": "分组", "links.sort": "排序", "links.sortNew": "最新创建在前", "links.sortOld": "最早创建在前", "links.sortName": "按名称 A–Z", "links.noMatch": "没有符合条件的链接。",
   "form.discardTitle": "放弃修改？", "form.discardMsg": "这一页上输入的内容还没有保存。", "form.discard": "放弃",
 };

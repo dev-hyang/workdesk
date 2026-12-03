@@ -6,11 +6,11 @@ import { esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
 
 /** How many of the dropdown filters differ from "All". Pure: exported for tests. */
-export const activeCount = (values, fields) => fields.filter((f) => values[f.name]).length;
+export const activeCount = (values, fields) => fields.filter((f) => !f.noAll && values[f.name]).length;
 
-/** fields: [{ name, label, options: [{ v, l }] }]; each select's first option reads "<label>: All". */
+/** fields: [{ name, label, options: [{ v, l }], noAll? }]; each select's first option reads "<label>: All" (not for a `noAll` field such as a sort order, which also never counts as an active filter). */
 export function filterBarHtml({ placeholder, values, fields, extra = "" }) {
-  const select = (f) => `<select data-f="${f.name}" aria-label="${esc(f.label)}"><option value="">${esc(f.label)}: ${esc(t("common.all"))}</option>${f.options.map((o) => `<option value="${esc(o.v)}"${values[f.name] === o.v ? " selected" : ""}>${esc(o.l)}</option>`).join("")}</select>`;
+  const select = (f) => `<select data-f="${f.name}" aria-label="${esc(f.label)}">${f.noAll ? "" : `<option value="">${esc(f.label)}: ${esc(t("common.all"))}</option>`}${f.options.map((o) => `<option value="${esc(o.v)}"${values[f.name] === o.v ? " selected" : ""}>${esc(o.l)}</option>`).join("")}</select>`;
   const n = activeCount(values, fields);
   return `<div class="fbar"><input class="q" type="search" data-f="q" value="${esc(values.q)}" placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}" autocomplete="off">
     <button type="button" class="ui-btn fbar-toggle" data-act="fbar" aria-expanded="false" aria-controls="fpanel">⚙ ${esc(t("filter.button"))} <span class="ui-badge fbar-count" data-shape="count" data-soft${n ? "" : " hidden"}>${n}</span></button>

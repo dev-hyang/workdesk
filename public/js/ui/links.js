@@ -19,19 +19,26 @@ function chip(l, edit) {
   return `<span class="chip-wrap">${link}${edit ? `<button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-act="edit-link" data-id="${l.id}" aria-label="${esc(t("common.edit"))}: ${esc(l.title)}">✎</button>` : ""}</span>`;
 }
 
-/** HTML of the whole card. */
-export function linksCardHtml(edit) {
-  const links = data.quick_link;
-  const used = topUsed(links, "link", data.usage, MOST_USED);
-  const groups = new Map();
-  for (const l of links) { const g = l.group_name || t("links.other"); (groups.get(g) || groups.set(g, []).get(g)).push(l); }
-  const sorted = [...groups].sort(([a], [b]) => (a === t("links.other")) - (b === t("links.other")) || 0);
-  const body = links.length
-    ? `${used.length ? `<div class="grp"><h4>★ ${esc(t("links.mostUsed"))}</h4><div class="chips">${used.map((l) => chip(l, false)).join("")}</div></div>` : ""}
-       ${sorted.map(([g, ls]) => `<div class="grp"><h4>${esc(g)}</h4><div class="chips">${ls.map((l) => chip(l, edit)).join("")}</div></div>`).join("")}`
-    : `<p class="muted">${esc(t("links.empty"))}</p>`;
-  const b = (act, label, tone = "") => `<button type="button" class="ui-btn" data-size="sm"${tone ? ` data-tone="${tone}"` : ""} data-act="${act}">${esc(label)}</button>`;
-  return `<div class="card-head"><h3>${esc(t("links.title"))}</h3><span class="acts">${b("add-link", t("links.add"))}${b("import-links", t("links.import"), "ghost")}${links.length ? b("toggle-edit", t(edit ? "links.done" : "links.edit"), edit ? "primary" : "ghost") : ""}</span></div>${body}`;
+/** Groups of the given (already filtered and sorted) links; "Other" last. */
+function groupsOf(links) {
+  const other = t("links.other"), groups = new Map();
+  for (const l of links) { const g = l.group_name || other; (groups.get(g) || groups.set(g, []).get(g)).push(l); }
+  return [...groups].sort(([a], [b]) => (a === other) - (b === other));
+}
+
+/** Page header: title + Add / Import / Edit. */
+export function linksHeadHtml(edit) {
+  const b = (act, label, tone = "", cls = "") => `<button type="button" class="ui-btn ${cls}" data-size="sm"${tone ? ` data-tone="${tone}"` : ""} data-act="${act}">${esc(label)}</button>`;
+  return `<div class="page-head"><h1>${esc(t("links.title"))}</h1><span class="acts">${b("add-link", t("links.add"), "", "hide-phone")}${b("import-links", t("links.import"), "ghost")}${data.quick_link.length ? b("toggle-edit", t(edit ? "links.done" : "links.edit"), edit ? "primary" : "ghost") : ""}</span></div>`;
+}
+
+/** The list under the filter bar. `filtering` hides the "most used" row (it would ignore the filters). */
+export function linksBodyHtml(edit, links, filtering) {
+  if (!data.quick_link.length) return `<div class="empty">${esc(t("links.empty"))}</div>`;
+  if (!links.length) return `<div class="empty">${esc(t("links.noMatch"))}</div>`;
+  const used = filtering ? [] : topUsed(links, "link", data.usage, MOST_USED);
+  const grp = (title, ls, e) => `<section class="card grp"><h4>${esc(title)}</h4><div class="chips">${ls.map((l) => chip(l, e)).join("")}</div></section>`;
+  return `${used.length ? grp(`★ ${t("links.mostUsed")}`, used, false) : ""}${groupsOf(links).map(([g, ls]) => grp(g, ls, edit)).join("")}`;
 }
 
 export function linkForm(l = null) {
@@ -69,7 +76,7 @@ export function topLinksHtml() {
   return `<div class="card-head"><h3>★ ${esc(t("links.mostUsed"))}</h3><a href="#/links">${esc(t("nav.links"))} ›</a></div>${body}`;
 }
 
-/** Wire the add / import / edit buttons of linksCardHtml inside `el`; `repaint` redraws the card. */
+/** Wire the add / import / edit buttons inside `el`; `repaint` redraws the page header and list. */
 export function bindLinksCard(el, state, repaint) {
   el.addEventListener("click", (e) => {
     const b = e.target.closest("[data-act]");
