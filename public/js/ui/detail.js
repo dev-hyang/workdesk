@@ -24,8 +24,8 @@ export function renderDetail(root, id) {
   const tags = [badge("neutral", t(`kind.${p.kind}`)), badge(STAGE_TONE[p.stage] || "neutral", t(`stage.${p.stage || "initiated"}`), 'data-icon="dot"'),
     p.platform_type ? badge("neutral", t(`platform.${p.platform_type}`), "data-outline") : "", on ? "" : badge(STATUS_TONE[p.status] || "neutral", t(`status.${p.status}`), 'data-icon="dot"'),
     p.short_name ? badge("neutral", p.short_name, "data-outline") : ""].join("");
-  root.innerHTML = `<a class="back" href="${back}">‹ ${esc(t("common.back"))}</a>
-    <div class="page-head"><div><h1>${esc(p.name)}</h1><div class="badges">${tags}</div></div>
+  const backBtn = `<a class="ui-btn" data-tone="ghost" href="${back}" aria-label="${esc(t("common.back"))}">‹ <span>${esc(t("common.back"))}</span></a>`;
+  root.innerHTML = `<div class="page-head"><div class="back-title">${backBtn}<div><h1>${esc(p.name)}</h1><div class="badges">${tags}</div></div></div>
     <span class="acts"><button type="button" class="ui-btn" data-tone="primary" data-act="edit-party">${esc(t("common.edit"))}</button>${menu}</span></div>
     ${profileHtml(p)}${envsHtml(p)}${traceHtml(p)}${contactsHtml(p)}`;
   root.onclick = (e) => onClick(e, p);

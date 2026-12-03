@@ -1,6 +1,10 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.5", title: { zh: "详情页和表单页统一的「返回」，未保存提醒更完整", en: "One Back button for detail and form pages; fuller unsaved-changes warning" }, items: [
+    { k: "better", zh: "客户和供应商详情页的「返回」改成和表单页一样的按钮，放在标题左边；手机上只显示「‹」，更省地方。", en: "The Back link on client and vendor pages is now the same button as on forms, left of the title; on a phone it shows just ‹ to save space." },
+    { k: "fix", zh: "表单里有未保存的修改时，点顶部菜单或底部标签也会先问一声，不会悄悄丢掉输入。", en: "With unsaved changes in a form, tapping the top menu or the bottom tabs now asks first instead of silently dropping what you typed." },
+  ] },
   { v: "2026-12-03.4", title: { zh: "新建、编辑改成整页；发布日志可搜索和筛选", en: "Create and edit are full pages; Release notes can be searched and filtered" }, items: [
     { k: "better", zh: "新建和编辑不再弹窗，而是整页：顶部「返回」，内容分成几块，手机上「取消 / 保存」固定在底部标签栏上方，电脑上表单更宽。", en: "Create and edit open as full pages instead of pop-ups: a Back button on top, content in sections, and on a phone Cancel / Save stay above the bottom tabs; wider forms on a laptop." },
     { k: "new", zh: "有未保存的修改时，返回或取消会先问一声；刷新页面不会留下半个表单。", en: "Going back with unsaved changes asks first, and refreshing never leaves a half-filled form behind." },

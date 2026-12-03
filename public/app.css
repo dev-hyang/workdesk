@@ -233,12 +233,15 @@ ul.rel{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 @media (max-width:899px){.hide-phone{display:none!important}}
 
 /* Form page: wide = centred column with 2-col cards; phone = Cancel/Save bar fixed above the tab bar */
-.formhead .back-title{display:flex;align-items:center;gap:8px;min-width:0}
+.back-title{display:flex;align-items:center;gap:8px;min-width:0}
 .formhead h1{margin:0;font-size:20px;overflow-wrap:anywhere}
+.back-title h1{overflow-wrap:anywhere}
 .formpage{max-width:760px;display:grid;gap:12px;--fb-pad:16px}
 .formpage .card{margin:0}
 .fsec{margin:0 0 10px;font-size:15px}
 @media (max-width:899px){
   .formpage .ui-formbar{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));margin:0;z-index:24}
 }
-@media (max-width:640px){.formhead .back-title span{display:none}.formhead .back-title .ui-btn{padding-inline:12px;font-size:20px}}
+@media (max-width:640px){.back-title>.ui-btn span{display:none}.back-title>.ui-btn{padding-inline:12px;font-size:20px;flex:none}}
+
+.back-title>.ui-btn{min-height:44px}

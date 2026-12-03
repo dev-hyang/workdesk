@@ -38,8 +38,25 @@ export function renderFormPage(root) {
     try { await spec.onSave(readForm(form, fields)); leave(); }
     catch (ex) { err.textContent = t("err.generic", { msg: ex.message }); err.hidden = false; btn.disabled = false; }
   };
+  guardLinks(root, dirty);
   form.querySelector("input,select,textarea")?.focus();
 }
 
+/** In-app links (tabs, menus) while the form has unsaved changes: ask before leaving. */
+let linkGuard = null;
+function guardLinks(root, dirty) {
+  if (linkGuard) document.removeEventListener("click", linkGuard, true);
+  linkGuard = (e) => {
+    const a = e.target.closest?.("a[href^='#/']");
+    if (!a || root.contains(a) || !dirty()) return;
+    e.preventDefault(); e.stopPropagation();
+    openConfirm({ title: t("form.discardTitle"), message: t("form.discardMsg"), okLabel: t("form.discard"), onOk: () => { window.onbeforeunload = null; location.hash = a.getAttribute("href"); } });
+  };
+  document.addEventListener("click", linkGuard, true);
+}
+
 /** Called by the router when the user is on any other page: forget the form and its warning. */
-export function dropForm() { window.onbeforeunload = null; clearForm(); }
+export function dropForm() {
+  window.onbeforeunload = null; clearForm();
+  if (linkGuard) { document.removeEventListener("click", linkGuard, true); linkGuard = null; }
+}
