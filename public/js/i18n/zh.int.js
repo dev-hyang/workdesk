@@ -20,9 +20,11 @@ export const zhInt = {
   "today.highlight": "{live} 个已上线 · {building} 个开发中 · {initiated} 个启动中",
   "me.title": "我的", "me.profile": "个人资料", "me.settings": "设置", "me.releases": "发布日志", "me.settingsEmpty": "这里暂时没有可设置的内容。",
   "rel.version": "应用版本", "rel.current": "当前", "rel.new": "新功能", "rel.better": "改进", "rel.fix": "修复",
+  "rel.type": "类型", "rel.time": "时间", "rel.d7": "近 7 天", "rel.d30": "近 30 天", "rel.d90": "近 3 个月", "rel.view": "视图", "rel.view.day": "按天", "rel.view.lines": "逐条", "rel.search": "搜索发布日志", "rel.count": "{v} 个版本 · {n} 条", "rel.empty": "这些条件下没有更新。",
   "prof.created": "账号创建时间", "prof.last": "最近登录", "prof.log": "登录记录", "prof.signedIn": "登录成功",
   "prof.logEmpty": "还没有登录记录，之后的登录会显示在这里。", "prof.logOff": "云端还没有建立登录记录表，目前只知道上面的最近登录时间。",
   "prof.local": "本机模式", "prof.localHint": "你正在使用这台电脑上的版本，这里没有账号；登录网页版后可以查看账号详情。",
   "filter.button": "筛选", "vault.menuOpen": "保险库已解锁 · 点此上锁", "vault.menuLocked": "保险库已锁",
+  "sec.basics": "基本信息", "sec.stageDates": "阶段与日期", "sec.details": "详细信息", "sec.access": "访问信息", "sec.secrets": "密文（已加密）", "sec.datesNotes": "日期与备注",
   "form.discardTitle": "放弃修改？", "form.discardMsg": "这一页上输入的内容还没有保存。", "form.discard": "放弃",
 };

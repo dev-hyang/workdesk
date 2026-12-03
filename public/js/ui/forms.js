@@ -14,15 +14,18 @@ const remover = (table, id, after) => async () => { await deleteRow(table, id); 
 /** defaults: values for a new party (e.g. { kind } from the page it was started on). Parties are deactivated, never deleted. */
 export function partyForm(p = null, defaults = {}) {
   const fields = [
+    { section: t("sec.basics") },
     { name: "kind", label: t("f.kind"), type: "select", options: opts("kind", KINDS) },
     { name: "name", label: t("f.name"), required: true },
     { name: "short_name", label: t("f.short_name") }, { name: "code", label: t("f.code") },
     { name: "external_id", label: t("f.external_id") }, { name: "email", label: t("f.email"), type: "email" },
+    { section: t("sec.stageDates") },
     { name: "onboarding_date", label: t("f.onboarding_date"), type: "date" }, { name: "live_date", label: t("f.live_date"), type: "date" },
     { name: "stage", label: t("f.stage"), type: "select", options: opts("stage", STAGES) },
     { name: "platform_type", label: t("f.platform_type"), type: "select", options: [{ v: "", l: "—" }, ...opts("platform", PLATFORMS)], hint: t("platform.hint") },
     { name: "status", label: t("f.status"), type: "select", options: opts("status", STATUSES) },
     { name: "integration_types", label: t("f.integration_types"), type: "checks", options: opts("itype", ITYPES) },
+    { section: t("sec.details") },
     { name: "address", label: t("f.address"), full: true }, { name: "notes", label: t("f.notes"), type: "textarea", full: true },
   ];
   const id = p?.id || uuid();
@@ -73,11 +76,14 @@ export async function packSecrets(v, existing) {
 export function credForm(partyId, envId, c = null) {
   const envs = childrenOf("environment", partyId);
   const fields = [
+    { section: t("sec.access") },
     { name: "label", label: t("f.label"), required: true, full: true },
     { name: "kind", label: t("f.credkind"), type: "select", options: opts("ckind", CRED_KINDS) },
     { name: "environment_id", label: t("f.environment"), type: "select", options: [{ v: "", l: t("env.general") }, ...envs.map((e) => ({ v: e.id, l: t(`env.${e.env}`) }))] },
     { name: "username", label: t("f.username") }, { name: "client_id", label: t("f.client_id") },
+    { section: t("sec.secrets") },
     ...SECRET_FIELDS.map((k) => ({ name: `s_${k}`, label: t(`s.${k}`), type: "secret", full: k === "other", hint: k === "password" ? t(c ? "secret.hint" : "secret.hintNew") : "" })),
+    { section: t("sec.datesNotes") },
     { name: "expires_on", label: t("f.expires_on"), type: "date" }, { name: "last_verified", label: t("f.last_verified"), type: "date" },
     { name: "notes", label: t("f.notesPlain"), type: "textarea", full: true },
   ];

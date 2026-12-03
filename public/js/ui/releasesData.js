@@ -1,6 +1,11 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.4", title: { zh: "新建、编辑改成整页；发布日志可搜索和筛选", en: "Create and edit are full pages; Release notes can be searched and filtered" }, items: [
+    { k: "better", zh: "新建和编辑不再弹窗，而是整页：顶部「返回」，内容分成几块，手机上「取消 / 保存」固定在底部标签栏上方，电脑上表单更宽。", en: "Create and edit open as full pages instead of pop-ups: a Back button on top, content in sections, and on a phone Cancel / Save stay above the bottom tabs; wider forms on a laptop." },
+    { k: "new", zh: "有未保存的修改时，返回或取消会先问一声；刷新页面不会留下半个表单。", en: "Going back with unsaved changes asks first, and refreshing never leaves a half-filled form behind." },
+    { k: "new", zh: "发布日志加了搜索框、类型和时间筛选，可按天分组查看，也可逐条查看。", en: "Release notes got a search box, type and time filters, and two views: grouped by day or just lines." },
+  ] },
   { v: "2026-12-03.3", title: { zh: "手机列表更整洁：一个「筛选」按钮、右下角「＋」", en: "Tidier phone lists: one Filters button and a round + button" }, items: [
     { k: "better", zh: "客户、供应商和保险库的所有筛选合并成「搜索框 + 筛选」一行，点开才展开选项，不再把列表挤到屏幕下方；电脑上仍然直接铺开。", en: "Clients, Vendors and Vaults now share one search + Filters row; the options open on demand instead of pushing the list down, and stay inline on a laptop." },
     { k: "better", zh: "手机上「新建」变成右下角的圆形「＋」；统计数字收成一行，可以左右滑动。", en: "On a phone, New is a round + button at the bottom-right, and the statistics scroll sideways in one row." },

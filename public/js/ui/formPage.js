@@ -1,0 +1,45 @@
+// The create / edit page: ‹ Back + title (+ ⋯ Delete), sections as cards, Cancel · Save fixed above the tab bar on a phone.
+import { esc } from "../core/util.js";
+import { t } from "../core/i18n.js";
+import { formBar, formMenu } from "../../shared/ui-form.js";
+import { getForm, clearForm, lastReturnHash, groupFields, isDirty, FORM_HASH } from "../core/formState.js";
+import { field, readForm } from "./formFields.js";
+import { openConfirm } from "./confirmDialog.js";
+
+const leave = () => { window.onbeforeunload = null; if (location.hash === FORM_HASH) history.back(); };
+
+function html(spec) {
+  const menu = spec.onDelete ? formMenu([{ label: t("common.delete"), attrs: 'data-act="del"', tone: "danger" }], { label: t("common.more") }) : "";
+  const cards = groupFields(spec.fields).map((g) => `<section class="card">${g.title ? `<h2 class="fsec">${esc(g.title)}</h2>` : ""}<div class="grid">${g.fields.map((f) => field(f, spec.values || {})).join("")}</div></section>`).join("");
+  const bar = formBar("edit", [{ role: "cancel", label: t("common.cancel"), attrs: 'data-act="cancel"' }, { role: "save", label: t("common.save"), attrs: 'type="submit"' }]);
+  return `<div class="page-head formhead"><div class="back-title"><button type="button" class="ui-btn" data-tone="ghost" data-act="cancel" aria-label="${esc(t("common.back"))}">‹ <span>${esc(t("common.back"))}</span></button><h1>${esc(spec.title)}</h1></div>${menu}</div>
+    <form class="formpage" autocomplete="off">${cards}<p class="form-err" role="alert" hidden></p>${bar}</form>`;
+}
+
+export function renderFormPage(root) {
+  const cur = getForm();
+  if (!cur) { location.replace(lastReturnHash()); return; }   // refreshed / opened directly: nothing to edit any more
+  const { spec } = cur;
+  root.innerHTML = html(spec);
+  const form = root.querySelector("form"), err = form.querySelector(".form-err");
+  const fields = spec.fields.filter((f) => f.name), snap = readForm(form, fields);
+  const dirty = () => isDirty(snap, readForm(form, fields));
+  window.onbeforeunload = (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ""; } };
+  const cancel = () => (dirty() ? openConfirm({ title: t("form.discardTitle"), message: t("form.discardMsg"), okLabel: t("form.discard"), onOk: leave }) : leave());
+  root.onclick = (e) => {
+    const act = e.target.closest("[data-act]")?.dataset.act;
+    if (act === "cancel") cancel();
+    if (act === "del") openConfirm({ title: t("common.confirmDelete", { name: spec.deleteName || "" }), message: t("common.confirmDeleteMsg"), okLabel: t("common.delete"), onOk: async () => { await spec.onDelete(); leave(); } });
+  };
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    err.hidden = true;
+    const btn = form.querySelector("[type=submit]"); btn.disabled = true;
+    try { await spec.onSave(readForm(form, fields)); leave(); }
+    catch (ex) { err.textContent = t("err.generic", { msg: ex.message }); err.hidden = false; btn.disabled = false; }
+  };
+  form.querySelector("input,select,textarea")?.focus();
+}
+
+/** Called by the router when the user is on any other page: forget the form and its warning. */
+export function dropForm() { window.onbeforeunload = null; clearForm(); }

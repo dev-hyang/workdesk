@@ -18,6 +18,8 @@ import { renderReleases } from "./ui/releasesPage.js";
 import { renderProfile, renderMeSettings } from "./ui/mePages.js";
 import { renderCloudPage } from "./ui/cloudPage.js";
 import { renderAuthPanel } from "./ui/authPanel.js";
+import { renderFormPage, dropForm } from "./ui/formPage.js";
+import { getForm } from "./core/formState.js";
 
 const main = document.getElementById("main");
 const route = () => parseRoute(location.hash, MODE);
@@ -33,25 +35,29 @@ const PAGES = {
   "me-profile": () => renderProfile(main),
   "me-settings": () => renderMeSettings(main),
   "me-releases": () => renderReleases(main),
+  form: () => renderFormPage(main),
   party: (r, navigated) => { renderDetail(main, r.id); if (navigated) track("party", r.id); },
 };
 
-const chrome = () => { const r = route(); renderChrome(r, r.name === "party" ? partyById(r.id) : null); };
+// The form page keeps the menu of the page it was opened from.
+const chromeRoute = () => { const r = route(); return r.name === "form" && getForm() ? parseRoute(getForm().returnHash, MODE) : r; };
+const chrome = () => { const r = chromeRoute(); renderChrome(r, r.name === "party" ? partyById(r.id) : null); };
 
 /** `navigated` is true only when the user moved to a page (not on re-renders after saving). */
 function render(navigated = false) {
   const r = route();
+  if (r.name !== "form") dropForm();
   chrome();
   PAGES[r.name](r, navigated);
 }
 
 window.addEventListener("hashchange", () => { window.scrollTo(0, 0); render(true); });
-window.addEventListener("data-changed", () => render());
+window.addEventListener("data-changed", () => { if (route().name !== "form") render(); });   // never redraw (and wipe) a form being edited
 onLockChange(chrome);
 
 initI18n();
 watchFormMenus();
-initShell({ onLang: () => render() });
+initShell({ onLang: () => { if (route().name !== "form") render(); } });
 chrome();
 try {
   // On the web the data is behind login + MFA: nothing is requested until the session has passed both.

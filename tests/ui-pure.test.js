@@ -24,3 +24,36 @@ test("filterBarHtml: search + button + panel; selected option, badge and escapin
   assert.match(html, /<i>extra<\/i><\/div><\/div>$/);            // extra controls live inside the panel
   assert.match(filterBarHtml({ placeholder: "s", values: { q: "" }, fields }), /fbar-count[^>]*hidden>0</);   // badge hidden at 0
 });
+
+import { filterReleases, groupByDay, toLines } from "../public/js/ui/releasesLogic.js";
+
+const rels = [
+  { v: "2026-12-03.2", title: { en: "Me menu", zh: "我的" }, items: [{ k: "new", en: "Language switch", zh: "语言" }, { k: "fix", en: "Lock icon", zh: "锁" }] },
+  { v: "2026-12-03.10", title: { en: "Lists", zh: "列表" }, items: [{ k: "better", en: "Filters", zh: "筛选" }] },
+  { v: "2026-10-01.1", title: { en: "Old", zh: "旧" }, items: [{ k: "new", en: "First", zh: "第一" }] },
+];
+const today = new Date("2026-12-05T00:00:00Z");
+
+test("filterReleases: type, search, range, ordering by number not text", () => {
+  assert.deepEqual(filterReleases(rels, { k: "fix" }, "en", today).map((r) => r.v), ["2026-12-03.2"]);
+  assert.equal(filterReleases(rels, { k: "fix" }, "en", today)[0].items.length, 1);
+  assert.deepEqual(filterReleases(rels, { q: "lock" }, "en", today).map((r) => r.v), ["2026-12-03.2"]);
+  assert.deepEqual(filterReleases(rels, { q: "我的" }, "zh", today)[0].items.length, 2);   // title hit keeps all bullets
+  assert.deepEqual(filterReleases(rels, { range: "d7" }, "en", today).map((r) => r.v), ["2026-12-03.10", "2026-12-03.2"]);
+});
+
+test("groupByDay and toLines", () => {
+  const list = filterReleases(rels, {}, "en", today);
+  assert.deepEqual(groupByDay(list).map((g) => [g.day, g.releases.length]), [["2026-12-03", 2], ["2026-10-01", 1]]);
+  assert.equal(toLines(list, "en").length, 4);
+});
+
+import { groupFields, isDirty } from "../public/js/core/formState.js";
+
+test("groupFields splits on section markers; isDirty compares snapshots", () => {
+  const g = groupFields([{ name: "a" }, { section: "S1" }, { name: "b" }, { name: "c" }, { section: "S2" }, { name: "d" }]);
+  assert.deepEqual(g.map((x) => [x.title, x.fields.map((f) => f.name).join("")]), [["", "a"], ["S1", "bc"], ["S2", "d"]]);
+  assert.equal(groupFields([{ section: "Only" }]).length, 1);
+  assert.equal(isDirty({ a: "1", t: [] }, { a: "1", t: [] }), false);
+  assert.equal(isDirty({ a: "1" }, { a: "2" }), true);
+});

@@ -20,9 +20,11 @@ export const enInt = {
   "today.highlight": "{live} live · {building} building · {initiated} initiated",
   "me.title": "Me", "me.profile": "Profile", "me.settings": "Settings", "me.releases": "Release notes", "me.settingsEmpty": "Nothing to set here yet.",
   "rel.version": "App version", "rel.current": "current", "rel.new": "New", "rel.better": "Better", "rel.fix": "Fix",
+  "rel.type": "Type", "rel.time": "Time", "rel.d7": "Last 7 days", "rel.d30": "Last 30 days", "rel.d90": "Last 3 months", "rel.view": "View", "rel.view.day": "By day", "rel.view.lines": "Just lines", "rel.search": "Search release notes", "rel.count": "{v} versions · {n} notes", "rel.empty": "No updates match these filters.",
   "prof.created": "Account created", "prof.last": "Last sign-in", "prof.log": "Sign-in log", "prof.signedIn": "Signed in",
   "prof.logEmpty": "No sign-ins recorded yet. New sign-ins appear here.", "prof.logOff": "The sign-in log is not set up on the cloud yet, so only the last sign-in above is known.",
   "prof.local": "Local mode", "prof.localHint": "You are using the copy on this computer. There is no account here; sign in on the web version to see account details.",
   "filter.button": "Filters", "vault.menuOpen": "Vault unlocked · lock now", "vault.menuLocked": "Vault locked",
+  "sec.basics": "Basics", "sec.stageDates": "Stage & dates", "sec.details": "Details", "sec.access": "Access", "sec.secrets": "Secrets (encrypted)", "sec.datesNotes": "Dates & notes",
   "form.discardTitle": "Discard changes?", "form.discardMsg": "What you typed on this page has not been saved.", "form.discard": "Discard",
 };
