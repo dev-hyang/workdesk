@@ -3,13 +3,16 @@ import { esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { data, partyById } from "../core/state.js";
 import { saveRow } from "../core/api.js";
-import { stepsOf, stateChange } from "../core/lifecycle.js";
+import { stepsOf, stateChange, currentStep } from "../core/lifecycle.js";
 import { formMenu } from "../../shared/ui-form.js";
 import { profileHtml, badge } from "./detailParts.js";
 import { mapCardHtml } from "./mapCard.js";
 import { integrationForm, stepForm } from "./integrationForm.js";
 import { stepsListHtml, nowBadge, progressText } from "./integrationParts.js";
 import { changed } from "./forms.js";
+import { itemsOf, itemsOfStep } from "../core/items.js";
+import { stepItemsHtml } from "./stepItems.js";
+import { openItemForm } from "./stepItemForm.js";
 
 const TABS = ["procedure", "profile"];
 
@@ -24,19 +27,22 @@ function profileTab(party, map) {
 export function renderIntegration(root, id, tab = "procedure") {
   const it = data.integration.find((x) => x.id === id), party = it && partyById(it.party_id);
   if (!it || !party) { root.innerHTML = `<a class="ui-btn" data-tone="ghost" href="#/int/clients">‹ ${esc(t("common.back"))}</a><div class="empty"><strong>${esc(t("err.notFound"))}</strong></div>`; return; }
-  const map = it.map_id ? data.tenant_map.find((m) => m.id === it.map_id) : null, steps = stepsOf(data, id);
+  const map = it.map_id ? data.tenant_map.find((m) => m.id === it.map_id) : null, steps = stepsOf(data, id), items = itemsOf(data, id), now = currentStep(steps);
   const menu = formMenu([{ label: t("common.edit"), attrs: 'data-act="edit-int"' }], { label: t("common.more") });
   const sub = [party.name, map && (map.lessen_name || map.src_name)].filter(Boolean).map(esc).join(" · ");
   root.innerHTML = `<div class="page-head"><div class="back-title"><a class="ui-btn" data-tone="ghost" href="#/p/${encodeURIComponent(party.id)}" aria-label="${esc(t("common.back"))}">‹ <span>${esc(t("common.back"))}</span></a>
       <div><h1>${esc(it.name)}</h1><small class="muted">${sub}</small><div class="badges">${nowBadge(steps)}${it.established ? badge("neutral", t("intg.established"), 'data-size="sm" data-outline') : ""}<small class="muted">${esc(progressText(steps))}</small></div></div></div>
       <span class="acts">${menu}</span></div>${tabsHtml(id, tab)}
-    ${tab === "profile" ? profileTab(party, map) : `${it.history_note ? `<section class="card"><small class="muted">${esc(t("intg.history"))}</small><p class="step-sum">${esc(it.history_note).replace(/\n/g, "<br>")}</p></section>` : ""}${stepsListHtml(steps)}`}`;
+    ${tab === "profile" ? profileTab(party, map) : `${it.history_note ? `<section class="card"><small class="muted">${esc(t("intg.history"))}</small><p class="step-sum">${esc(it.history_note).replace(/\n/g, "<br>")}</p></section>` : ""}${stepsListHtml(steps, (s) => stepItemsHtml(itemsOfStep(items, s.step), s.step, s.id === now?.id))}`}`;
   root.onclick = (e) => {
     const b = e.target.closest("[data-act]");
     if (b?.dataset.act === "edit-int") integrationForm(party, map, it);
+    if (b?.dataset.act === "edit-item") openItemForm(it, { item: items.find((x) => x.id === b.dataset.id) });
     if (b?.dataset.act === "edit-step") stepForm(steps.find((s) => s.id === b.dataset.id));
   };
   root.onchange = async (e) => {
+    const add = e.target.closest("[data-act=add-item]");
+    if (add) { const kind = add.value; add.value = ""; if (kind) openItemForm(it, { kind, step: add.dataset.step }); return; }
     const sel = e.target.closest("[data-act=step-state]");
     if (!sel) return;
     const row = steps.find((s) => s.id === sel.dataset.id);

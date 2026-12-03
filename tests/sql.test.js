@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 
 const DIR = join(import.meta.dirname, "..", "supabase", "migrations");
-const MIGRATION = join(DIR, "001_workdesk_cloud.sql"), MIGRATION2 = join(DIR, "002_party_stage_platform.sql"), MIGRATION3 = join(DIR, "003_signin_log.sql"), MIGRATION4 = join(DIR, "004_link_groups.sql"), MIGRATION5 = join(DIR, "005_tenant_mapping.sql"), MIGRATION6 = join(DIR, "006_integrations.sql");
+const MIGRATION = join(DIR, "001_workdesk_cloud.sql"), MIGRATION2 = join(DIR, "002_party_stage_platform.sql"), MIGRATION3 = join(DIR, "003_signin_log.sql"), MIGRATION4 = join(DIR, "004_link_groups.sql"), MIGRATION5 = join(DIR, "005_tenant_mapping.sql"), MIGRATION6 = join(DIR, "006_integrations.sql"), MIGRATION7 = join(DIR, "007_integration_items.sql");
 const skip = !existsSync(MIGRATION) && "supabase/migrations/001_workdesk_cloud.sql not present (git-ignored, local only)";
 const OWNER = "11111111-1111-1111-1111-111111111111", OTHER = "22222222-2222-2222-2222-222222222222";
 const CIPHER = "v1.AAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAA";
@@ -31,6 +31,7 @@ before(async () => {
   if (existsSync(MIGRATION4)) { await db.exec(readFileSync(MIGRATION4, "utf8")); await db.exec(readFileSync(MIGRATION4, "utf8")); }   // 004 must be re-runnable too
   if (existsSync(MIGRATION5)) { await db.exec(readFileSync(MIGRATION5, "utf8")); await db.exec(readFileSync(MIGRATION5, "utf8")); }   // so must 005
   if (existsSync(MIGRATION6)) { await db.exec(readFileSync(MIGRATION6, "utf8")); await db.exec(readFileSync(MIGRATION6, "utf8")); }   // and 006
+  if (existsSync(MIGRATION7)) { await db.exec(readFileSync(MIGRATION7, "utf8")); await db.exec(readFileSync(MIGRATION7, "utf8")); }   // and 007
 });
 after(async () => { await db?.close(); });
 
@@ -175,6 +176,26 @@ test("integrations: owner with MFA only; steps cascade; one row per step; bad va
     await db.query("delete from public.ws_integration where id = 'i1'");
     assert.equal(await count("ws_integration_step"), 0);   // steps go with their integration
     await db.query("delete from public.ws_party where id = 'ip'");
+  });
+});
+
+test("integration items: owner with MFA only; kinds, types and URLs are checked; they go with their integration", { skip: skip || !existsSync(MIGRATION7) }, async () => {
+  await as("authenticated", OWNER, "aal2", async () => {
+    await db.query("insert into public.ws_party (id, kind, name) values ('xp','client','Acme')");
+    await db.query("insert into public.ws_integration (id, party_id, name) values ('xi','xp','Acme integration')");
+    await db.query("insert into public.ws_integration_item (id, integration_id, step, kind, title, url, link_type) values ('x1','xi','design','doc','Spec','https://c.example/s','confluence')");
+    await assert.rejects(() => db.query("insert into public.ws_integration_item (id, integration_id, kind, title, url) values ('x2','xi','link','Bad','javascript:alert(1)')"), /check constraint/);
+    await assert.rejects(() => db.query("insert into public.ws_integration_item (id, integration_id, kind, title) values ('x3','xi','nope','x')"), /check constraint/);
+    await assert.rejects(() => db.query("insert into public.ws_integration_item (id, integration_id, kind, title, step) values ('x4','xi','link','x','nope')"), /check constraint/);
+    assert.equal(await count("ws_integration_item"), 1);
+  });
+  await as("authenticated", OTHER, "aal2", async () => { assert.equal(await count("ws_integration_item"), 0); });
+  await as("authenticated", OWNER, "aal1", async () => assert.equal(await count("ws_integration_item"), 0));
+  await as("anon", null, null, async () => { await assert.rejects(() => db.query("select * from public.ws_integration_item"), /permission denied/); });
+  await as("authenticated", OWNER, "aal2", async () => {
+    await db.query("delete from public.ws_integration where id = 'xi'");
+    assert.equal(await count("ws_integration_item"), 0);
+    await db.query("delete from public.ws_party where id = 'xp'");
   });
 });
 

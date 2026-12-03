@@ -9,7 +9,7 @@ const ID_RE = /^[\w-]{1,64}$/;
 const CIPHER_RE = /^v1\.[A-Za-z0-9+/=]{16}\.[A-Za-z0-9+/=]{16,}$/;
 const HTTP_URL_RE = /^https?:\/\/\S+$/i;
 // Columns that must hold an http(s) URL (required for quick_link.url, optional elsewhere).
-const URL_COLS = { quick_link: ["url"], trace: ["repo_url", "doc_url"] };
+const URL_COLS = { quick_link: ["url"], trace: ["repo_url", "doc_url"], integration_item: ["url"] };
 const USAGE_TYPES = ["link", "party", "item"];
 const STAMP_RE = /^\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d/;
 
@@ -25,7 +25,7 @@ function loadAll(db) {
   const meta = Object.fromEntries(db.prepare("SELECT key, value FROM meta").all().map((r) => [r.key, r.value]));
   return {
     party: rows("party"), contact: rows("contact"), environment: rows("environment"), credential: rows("credential"),
-    link_group: rows("link_group"), quick_link: rows("quick_link"), trace: rows("trace"), enum_option: rows("enum_option"), tenant_map: rows("tenant_map"), integration: rows("integration"), integration_step: rows("integration_step"), vault_item: rows("vault_item"), usage: db.prepare("SELECT * FROM usage").all(), tombstone: db.prepare("SELECT tbl, id, deleted_at FROM tombstone").all(), meta,
+    link_group: rows("link_group"), quick_link: rows("quick_link"), trace: rows("trace"), enum_option: rows("enum_option"), tenant_map: rows("tenant_map"), integration: rows("integration"), integration_step: rows("integration_step"), integration_item: rows("integration_item"), vault_item: rows("vault_item"), usage: db.prepare("SELECT * FROM usage").all(), tombstone: db.prepare("SELECT tbl, id, deleted_at FROM tombstone").all(), meta,
   };
 }
 

@@ -1,6 +1,10 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.14", title: { zh: "集成每一步可以记录干系人、需求、技术支持、文档、会议纪要和链接", en: "Each integration step can hold stakeholders, requirements, tech support, documents, meeting wrap-ups and links" }, items: [
+    { k: "new", zh: "每个步骤下多了「内容」：干系人 / 联系人、需求、技术支持、文档、会议纪要、链接，每一步可以有不同的人和资料；当前步骤默认展开。", en: "Every step now has Items: stakeholders and contacts, requirements, tech support, documents, meeting wrap-ups and links, so each step can have its own people and material; the current step opens by default." },
+    { k: "new", zh: "文档和链接可以标注类型（Jira 工单、Confluence 文档、客户 API、GitLab 仓库、其他），网址必须是 http 或 https。", en: "Documents and links can be typed (Jira ticket, Confluence doc, client API, GitLab repo, other); addresses must start with http or https." },
+  ] },
   { v: "2026-12-03.13", title: { zh: "集成流程：每个集成走同样的八步生命周期", en: "Integration procedure: every integration runs the same eight-step lifecycle" }, items: [
     { k: "new", zh: "客户、供应商、平台和每个租户都可以「开始集成」：发现 → 需求 → 设计 → 开发 → 测试 → 发布 → 上线 → 持续支持，每一步有状态、起止日期和小结。", en: "Clients, vendors, platforms and each tenant can Start integration: Discovery → Requirements → Design → Build → Test → Release → Go-live → Support, each step with a state, dates and a summary." },
     { k: "new", zh: "已经在进行或已上线的集成可以直接从当前步骤开始，之前的步骤标成「此前已完成」，不用从头走一遍；还能写一段历史备注。", en: "An integration that is already under way or live starts at its current step, earlier steps are marked finished before this tool, and you can add a history note." },

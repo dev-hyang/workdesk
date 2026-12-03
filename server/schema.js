@@ -13,6 +13,7 @@ export const TABLES = {
   tenant_map: ["party_id", "src_name", "src_id", "contact_name", "contact_email", "contact_phone", "lessen_name", "lessen_code", "lessen_id", "stage_id", "notes"],
   integration: ["party_id", "map_id", "name", "established", "history_note", "notes"],
   integration_step: ["integration_id", "step", "state", "started_on", "done_on", "summary"],
+  integration_item: ["integration_id", "step", "kind", "title", "url", "body", "role", "email", "phone", "link_type", "happened_on"],
   credential: ["party_id", "environment_id", "kind", "label", "username", "client_id", "secret_enc", "expires_on", "last_verified", "notes"],
 };
 
@@ -20,7 +21,7 @@ export const TABLES = {
 export const LOCAL_ONLY_TABLES = ["vault_item"];
 
 /** Tables mirrored to the cloud, parents before children (apply order). Never includes LOCAL_ONLY_TABLES. */
-export const SYNC_TABLES = ["party", "contact", "environment", "credential", "link_group", "quick_link", "trace", "enum_option", "tenant_map", "integration", "integration_step"];
+export const SYNC_TABLES = ["party", "contact", "environment", "credential", "link_group", "quick_link", "trace", "enum_option", "tenant_map", "integration", "integration_step", "integration_item"];
 /** Settings rows (meta) that are synced. The vault entry is write-once: see public/js/cloud/plan.js. */
 export const SYNC_META_KEYS = ["vault", "plan_url", "jira_base"];
 
@@ -140,6 +141,19 @@ CREATE TABLE IF NOT EXISTS integration_step (
   ${STAMPS},
   UNIQUE (integration_id, step)
 );
+-- What belongs to a step: stakeholders, requirements, tech support notes, docs, meeting wrap-ups and links. step NULL = not tied to one step.
+CREATE TABLE IF NOT EXISTS integration_item (
+  id TEXT PRIMARY KEY,
+  integration_id TEXT NOT NULL REFERENCES integration(id) ON DELETE CASCADE,
+  step TEXT CHECK (step IS NULL OR step IN ('discovery','requirements','design','build','test','release','go_live','support')),
+  kind TEXT NOT NULL CHECK (kind IN ('stakeholder','requirement','support','doc','meeting','link')),
+  title TEXT NOT NULL, url TEXT, body TEXT,
+  role TEXT, email TEXT, phone TEXT,
+  link_type TEXT CHECK (link_type IS NULL OR link_type IN ('jira','confluence','api','repo','other')),
+  happened_on TEXT,
+  ${STAMPS}
+);
+CREATE INDEX IF NOT EXISTS idx_iitem_integration ON integration_item(integration_id);
 CREATE INDEX IF NOT EXISTS idx_integration_party ON integration(party_id);
 CREATE INDEX IF NOT EXISTS idx_istep_integration ON integration_step(integration_id);
 
