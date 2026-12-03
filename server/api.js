@@ -62,8 +62,16 @@ function upsert(db, table, id, body, stamps = null) {
   db.prepare("DELETE FROM tombstone WHERE tbl = ? AND id = ?").run(table, id);
 }
 
+/** A link group can be deleted only when nothing uses it (no links, no sub-groups); otherwise it can only be disabled. */
+function guardGroupDelete(db, id) {
+  const links = db.prepare("SELECT COUNT(*) AS n FROM quick_link WHERE group_id = ?").get(id).n;
+  const subs = db.prepare("SELECT COUNT(*) AS n FROM link_group WHERE parent_id = ?").get(id).n;
+  if (links || subs) throw new HttpError(409, "This group is in use (links or sub-groups): disable it instead");
+}
+
 function remove(db, table, id, deletedAt = null) {
-  if (table === "link_group" || table === "enum_option") throw new HttpError(405, "Groups and status names are disabled, not deleted");
+  if (table === "enum_option") throw new HttpError(405, "Status names are disabled, not deleted");
+  if (table === "link_group") guardGroupDelete(db, id);
   const { changes } = db.prepare(`DELETE FROM ${table} WHERE id = ?`).run(id);
   if (changes && !LOCAL_ONLY_TABLES.includes(table)) {
     db.prepare("INSERT INTO tombstone (tbl, id, deleted_at) VALUES (?, ?, COALESCE(?, datetime('now'))) ON CONFLICT(tbl, id) DO UPDATE SET deleted_at = excluded.deleted_at").run(table, id, deletedAt);

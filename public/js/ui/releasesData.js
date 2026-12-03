@@ -1,6 +1,11 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.20", title: { zh: "快捷链接有了默认的大类 / 小类，没人用的分组可以删除", en: "Quick links get default groups and sub-groups; unused groups can be deleted" }, items: [
+    { k: "new", zh: "默认小类：运维下有日志、CI/CD、监控告警、云与集群；人事下有人事系统、薪酬与股权、报销、福利；项目下有代码仓库、任务、看板。知识库和 AI 不分小类。", en: "Default sub-groups: DevOps has Logs, CI/CD, Monitoring and Cloud & clusters; HR has HR systems, Pay & equity, Expenses and Benefits; Project has Repos, Tasks and Dashboards. Wikis and AI stay flat." },
+    { k: "new", zh: "没有链接、也没有小类的分组可以删除（打开分组，右上角「更多」里选「删除」）；还在使用的只能禁用。", en: "A group with no links and no sub-groups can be deleted (open it, More › Delete); one still in use can only be disabled." },
+    { k: "better", zh: "默认小类只会在第一次添加；改名、禁用或删除它们之后不会被恢复。", en: "The default sub-groups are added only once; after you rename, disable or delete them they are not brought back." },
+  ] },
   { v: "2026-12-03.19", title: { zh: "租户映射可以加租户联系人：来源方联系人和 Lessen 负责人", en: "Tenant mappings can have contacts: a source contact and a Lessen owner" }, items: [
     { k: "new", zh: "新建 / 编辑里，每条租户映射下面可以选填「添加来源方联系人」和「添加 Lessen 负责人」，用同一套联系人表单。", en: "Each tenant mapping can optionally get a source contact and a Lessen owner, using the same contact form." },
     { k: "new", zh: "客户 / 供应商详情页里，每条租户映射下面也能看到并添加这些联系人；确认页会一起列出。", en: "The detail page shows and adds them under each mapping too, and the Review page lists them." },

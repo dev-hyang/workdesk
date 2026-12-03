@@ -1,9 +1,9 @@
-// Quick Links › Manage groups: add, rename (zh + en), enable / disable, and put a group under a top-level group (one level of sub-groups). Groups are never deleted.
+// Quick Links › Manage groups: add, rename (zh + en), enable / disable, and put a group under a top-level group (one level of sub-groups). A group is deleted only when nothing uses it.
 import { esc, uuid } from "../core/util.js";
 import { t, getLang } from "../core/i18n.js";
 import { data } from "../core/state.js";
-import { saveRow } from "../core/api.js";
-import { groupName, countByGroup, orderedGroups, parentOf } from "../core/linkGroups.js";
+import { saveRow, deleteRow } from "../core/api.js";
+import { groupName, countByGroup, orderedGroups, parentOf, groupDeletable } from "../core/linkGroups.js";
 import { openForm } from "./formKit.js";
 import { changed } from "./linkForms.js";
 import { fabHtml } from "./fab.js";
@@ -31,6 +31,8 @@ function groupForm(g = null, parentId = "") {
       await saveRow("link_group", g?.id || uuid(), { name_zh: v.name_zh, name_en: v.name_en, parent_id: parent, enabled: v.enabled.includes("1") ? 1 : 0, sort: g?.sort ?? last + 10 });
       await changed("common.saved");
     },
+    deleteName: g && groupName(g, lang()),
+    onDelete: g && groupDeletable(g, data.link_group, data.quick_link) ? async () => { await deleteRow("link_group", g.id); await changed("common.deleted"); } : undefined,
   });
 }
 

@@ -11,6 +11,21 @@ export const DEFAULT_GROUPS = [
   { id: "grp-ai", name_zh: "AI", name_en: "AI" },
 ];
 
+/** Default sub-groups (one level) under the default groups above; seeded once, ids fixed like the groups. Wikis and AI stay flat: their entries are links. */
+export const DEFAULT_SUBGROUPS = [
+  { id: "grp-devops-logs", parent: "grp-devops", name_zh: "日志", name_en: "Logs" },
+  { id: "grp-devops-cicd", parent: "grp-devops", name_zh: "CI/CD", name_en: "CI/CD" },
+  { id: "grp-devops-monitoring", parent: "grp-devops", name_zh: "监控告警", name_en: "Monitoring" },
+  { id: "grp-devops-cloud", parent: "grp-devops", name_zh: "云与集群", name_en: "Cloud & clusters" },
+  { id: "grp-hr-systems", parent: "grp-hr", name_zh: "人事系统", name_en: "HR systems" },
+  { id: "grp-hr-pay", parent: "grp-hr", name_zh: "薪酬与股权", name_en: "Pay & equity" },
+  { id: "grp-hr-expenses", parent: "grp-hr", name_zh: "报销", name_en: "Expenses" },
+  { id: "grp-hr-benefits", parent: "grp-hr", name_zh: "福利", name_en: "Benefits" },
+  { id: "grp-project-repos", parent: "grp-project", name_zh: "代码仓库", name_en: "Repos" },
+  { id: "grp-project-tasks", parent: "grp-project", name_zh: "任务", name_en: "Tasks" },
+  { id: "grp-project-dashboards", parent: "grp-project", name_zh: "看板", name_en: "Dashboards" },
+];
+
 /** Stable id for a group made from a legacy free-text name, so two devices make the same one. */
 export const customGroupId = (name) => `grp-c-${createHash("sha1").update(name.trim().toLowerCase()).digest("hex").slice(0, 10)}`;
 
@@ -19,6 +34,15 @@ function seedDefaults(db) {
   const ins = db.prepare("INSERT OR IGNORE INTO link_group (id, name_zh, name_en, enabled, sort) VALUES (?, ?, ?, 1, ?)");
   DEFAULT_GROUPS.forEach((g, i) => ins.run(g.id, g.name_zh, g.name_en, (i + 1) * 10));
   db.prepare("INSERT INTO meta (key, value) VALUES ('link_groups_seeded', '1')").run();
+}
+
+/** Once per database: the default sub-groups, only under a default group that still exists (a deleted group stays deleted). */
+function seedSubgroups(db) {
+  if (db.prepare("SELECT 1 FROM meta WHERE key = 'link_subgroups_seeded'").get()) return;
+  const has = db.prepare("SELECT 1 FROM link_group WHERE id = ?");
+  const ins = db.prepare("INSERT OR IGNORE INTO link_group (id, name_zh, name_en, parent_id, enabled, sort) VALUES (?, ?, ?, ?, 1, ?)");
+  DEFAULT_SUBGROUPS.forEach((g, i) => { if (has.get(g.parent)) ins.run(g.id, g.name_zh, g.name_en, g.parent, (i + 1) * 10); });
+  db.prepare("INSERT INTO meta (key, value) VALUES ('link_subgroups_seeded', '1')").run();
 }
 
 function convertLegacyNames(db) {
@@ -41,5 +65,6 @@ export function migrateLinkGroups(db) {
   const gcols = db.prepare("PRAGMA table_info(link_group)").all().map((c) => c.name);
   if (!gcols.includes("parent_id")) db.exec("ALTER TABLE link_group ADD COLUMN parent_id TEXT");   // sub-groups
   seedDefaults(db);
+  seedSubgroups(db);
   convertLegacyNames(db);
 }

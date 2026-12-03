@@ -264,6 +264,7 @@ ul.rows{list-style:none;margin:0;padding:0}
 .grp-main{flex:1 1 160px;min-width:0;display:flex;flex-direction:column}
 .grp-main small{color:var(--muted)}
 .grp-row .chk{margin-right:0}
+.grp-row .ui-btn{min-height:44px}
 .grp-sub{padding-left:22px;border-left:2px solid var(--line)}
 
 /* Platform view: tenants nested in the platform card */

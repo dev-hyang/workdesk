@@ -76,5 +76,8 @@ export function filterGroupOptions(groups, links, lang) {
   return [...known, ...legacy];
 }
 
+/** A group may be deleted only when no link and no sub-group uses it (otherwise it can only be disabled). */
+export const groupDeletable = (g, groups, links) => !links.some((l) => l.group_id === g.id) && !groups.some((x) => x.parent_id === g.id);
+
 /** Number of links per group key (for the management page). */
 export const countByGroup = (links) => links.reduce((m, l) => m.set(groupKeyOf(l), (m.get(groupKeyOf(l)) || 0) + 1), new Map());
