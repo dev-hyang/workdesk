@@ -1,6 +1,11 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.15", title: { zh: "集成的「链接」页：搜索、按步骤和类型筛选、按时间排序", en: "Integration Links tab: search, filter by step and type, sort by time" }, items: [
+    { k: "new", zh: "每个集成多了「链接」标签：汇总它所有的文档和链接（Jira 工单、Confluence 文档、客户 API、GitLab 仓库等），已上线之后也能继续添加。", en: "Each integration has a Links tab that gathers all its documents and links (Jira tickets, Confluence docs, client API, GitLab repos and more); you can keep adding after it is live." },
+    { k: "new", zh: "可以搜索，按所属步骤、类型筛选，按创建时间（最新在前 / 最早在前）或名称排序；手机上「添加」是右下角的圆形「＋」。", en: "Search, filter by step and type, and sort by creation time (newest or oldest first) or name; on a phone Add is the round + button." },
+    { k: "better", zh: "客户 / 供应商 / 平台详情页多了「集成链接」：显示最近的链接，并直达每个集成的链接页。", en: "Client / vendor / platform pages show Integration links: the latest ones, with a shortcut to each integration's Links tab." },
+  ] },
   { v: "2026-12-03.14", title: { zh: "集成每一步可以记录干系人、需求、技术支持、文档、会议纪要和链接", en: "Each integration step can hold stakeholders, requirements, tech support, documents, meeting wrap-ups and links" }, items: [
     { k: "new", zh: "每个步骤下多了「内容」：干系人 / 联系人、需求、技术支持、文档、会议纪要、链接，每一步可以有不同的人和资料；当前步骤默认展开。", en: "Every step now has Items: stakeholders and contacts, requirements, tech support, documents, meeting wrap-ups and links, so each step can have its own people and material; the current step opens by default." },
     { k: "new", zh: "文档和链接可以标注类型（Jira 工单、Confluence 文档、客户 API、GitLab 仓库、其他），网址必须是 http 或 https。", en: "Documents and links can be typed (Jira ticket, Confluence doc, client API, GitLab repo, other); addresses must start with http or https." },

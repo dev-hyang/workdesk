@@ -294,3 +294,11 @@ ul.sitems{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .sitem-body{color:var(--ink)}
 .sitem>.ui-btn{flex:none}
 select.add-item{margin-top:8px;min-height:44px;padding:4px 10px;border:1px dashed var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);max-width:100%}
+
+/* Integration links tab */
+ul.ilinks{background:none;border:0;border-radius:0;overflow:visible;display:grid;gap:8px;margin-top:6px;padding:0;list-style:none}
+.ilink{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line)!important;border-radius:var(--radius);background:var(--surface)}
+.ilink-icon{flex:none;font-size:20px}
+.ilink-main{flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
+.ilink-main small{color:var(--muted)}
+.ilink>.ui-btn,.sitem>.ui-btn{min-height:44px;min-width:44px}

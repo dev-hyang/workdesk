@@ -36,6 +36,7 @@ export const zhInt = {
   "intg.established": "已有集成", "intg.tabs": "集成页面", "intg.tab.procedure": "流程", "intg.tab.profile": "资料", "intg.tab.links": "链接", "intg.progress": "已完成 {done} / {total} 步", "intg.current": "当前：{step}", "intg.finished": "全部完成", "intg.openParty": "打开 {name}",
   "item.stakeholder": "干系人 / 联系人", "item.requirement": "需求", "item.support": "技术支持", "item.doc": "文档", "item.meeting": "会议纪要", "item.link": "链接", "item.stakeholders": "干系人 / 联系人", "item.requirements": "需求", "item.supports": "技术支持", "item.docs": "文档", "item.meetings": "会议纪要", "item.links": "链接", "item.body.stakeholder": "备注", "item.body.requirement": "需求详情", "item.body.support": "技术支持说明", "item.body.doc": "备注", "item.body.meeting": "会议小结", "item.body.link": "备注", "ltype.jira": "Jira 工单", "ltype.confluence": "Confluence 文档", "ltype.api": "客户 API", "ltype.repo": "GitLab 仓库", "ltype.other": "其他",
   "item.title": "内容", "item.add": "添加", "item.empty": "这一步还没有内容。", "item.step": "所属步骤", "item.noStep": "不属于某一步", "item.titleField": "标题", "item.linkType": "类型", "item.happenedOn": "日期",
+  "ilinks.search": "按标题、网址或类型搜索链接", "ilinks.none": "还没有链接", "ilinks.noneHint": "可以添加 Jira 工单、Confluence 文档、客户 API 和代码仓库链接，并标注所属步骤。", "intg.links": "集成链接", "intg.allLinks": "全部链接",
   "form.discardTitle": "放弃修改？", "form.discardMsg": "这一页上输入的内容还没有保存。", "form.discard": "放弃",
   "enum.title": "状态名称", "enum.hint": "修改集成阶段的名称，管理租户映射的状态", "enum.intro": "中英文名称都可以改。名称可以重复；状态只能禁用，不会被删除。",
   "enum.stageSet": "平台 / 客户的集成阶段", "enum.stageHint": "四个固定阶段，可以改名；颜色和统计不变。",

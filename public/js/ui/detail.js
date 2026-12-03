@@ -8,7 +8,7 @@ import { profileHtml, contactsHtml, envsHtml, badge } from "./detailParts.js";
 import { traceHtml } from "./traceParts.js";
 import { mapsHtml } from "./detailMaps.js";
 import { mapForm } from "./mapForm.js";
-import { integrationsHtml } from "./detailIntegrations.js";
+import { integrationsHtml, integrationLinksHtml } from "./detailIntegrations.js";
 import { integrationForm } from "./integrationForm.js";
 import { traceForm, jiraBaseForm } from "./traceForms.js";
 import { revealInto, hideBox, copySecret } from "./credView.js";
@@ -32,7 +32,7 @@ export function renderDetail(root, id) {
   const backBtn = `<a class="ui-btn" data-tone="ghost" href="${back}" aria-label="${esc(t("common.back"))}">‹ <span>${esc(t("common.back"))}</span></a>`;
   root.innerHTML = `<div class="page-head"><div class="back-title">${backBtn}<div><h1>${esc(p.name)}</h1><div class="badges">${tags}</div></div></div>
     <span class="acts"><button type="button" class="ui-btn" data-tone="primary" data-act="edit-party">${esc(t("common.edit"))}</button>${menu}</span></div>
-    ${profileHtml(p)}${integrationsHtml(p)}${mapsHtml(p)}${envsHtml(p)}${traceHtml(p)}${contactsHtml(p)}`;
+    ${profileHtml(p)}${integrationsHtml(p)}${integrationLinksHtml(p)}${mapsHtml(p)}${envsHtml(p)}${traceHtml(p)}${contactsHtml(p)}`;
   root.onclick = (e) => onClick(e, p);
 }
 

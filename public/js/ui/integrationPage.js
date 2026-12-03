@@ -13,8 +13,9 @@ import { changed } from "./forms.js";
 import { itemsOf, itemsOfStep } from "../core/items.js";
 import { stepItemsHtml } from "./stepItems.js";
 import { openItemForm } from "./stepItemForm.js";
+import { renderLinksTab } from "./integrationLinks.js";
 
-const TABS = ["procedure", "profile"];
+const TABS = ["procedure", "links", "profile"];
 
 const tabsHtml = (id, tab) => `<nav class="itabs" aria-label="${esc(t("intg.tabs"))}">${TABS.map((k) => `<a href="#/i/${encodeURIComponent(id)}/${k}"${tab === k ? ' aria-current="page"' : ""}>${esc(t(`intg.tab.${k}`))}</a>`).join("")}</nav>`;
 
@@ -33,7 +34,8 @@ export function renderIntegration(root, id, tab = "procedure") {
   root.innerHTML = `<div class="page-head"><div class="back-title"><a class="ui-btn" data-tone="ghost" href="#/p/${encodeURIComponent(party.id)}" aria-label="${esc(t("common.back"))}">‹ <span>${esc(t("common.back"))}</span></a>
       <div><h1>${esc(it.name)}</h1><small class="muted">${sub}</small><div class="badges">${nowBadge(steps)}${it.established ? badge("neutral", t("intg.established"), 'data-size="sm" data-outline') : ""}<small class="muted">${esc(progressText(steps))}</small></div></div></div>
       <span class="acts">${menu}</span></div>${tabsHtml(id, tab)}
-    ${tab === "profile" ? profileTab(party, map) : `${it.history_note ? `<section class="card"><small class="muted">${esc(t("intg.history"))}</small><p class="step-sum">${esc(it.history_note).replace(/\n/g, "<br>")}</p></section>` : ""}${stepsListHtml(steps, (s) => stepItemsHtml(itemsOfStep(items, s.step), s.step, s.id === now?.id))}`}`;
+    ${tab === "profile" ? profileTab(party, map) : tab === "links" ? '<div id="ilinks"></div>' : `${it.history_note ? `<section class="card"><small class="muted">${esc(t("intg.history"))}</small><p class="step-sum">${esc(it.history_note).replace(/\n/g, "<br>")}</p></section>` : ""}${stepsListHtml(steps, (s) => stepItemsHtml(itemsOfStep(items, s.step), s.step, s.id === now?.id))}`}`;
+  if (tab === "links") renderLinksTab(root.querySelector("#ilinks"), it, items);
   root.onclick = (e) => {
     const b = e.target.closest("[data-act]");
     if (b?.dataset.act === "edit-int") integrationForm(party, map, it);
