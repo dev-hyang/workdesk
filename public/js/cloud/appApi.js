@@ -14,7 +14,7 @@ export const appApi = {
   },
   /** Lazy loading: only these tables (names from SYNC_TABLES, plus "usage" and "meta"), fetched in parallel. */
   async loadTables(names) { return (await db()).fetchTables(names); },
-  async saveRow(table, id, data) { guard(table); await (await db()).upsertRows(table, [{ id, ...data }]); },
+  async saveRow(table, id, data) { guard(table); return (await db()).saveRow(table, { id, ...data }); },   // returns the stored row
   async deleteRow(table, id) { guard(table); await (await db()).deleteRows(table, [{ id, deleted_at: new Date().toISOString() }]); },
   savePlanUrl: (value) => setUrlMeta("plan_url", value),
   saveJiraBase: (value) => setUrlMeta("jira_base", value),

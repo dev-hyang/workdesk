@@ -19,8 +19,8 @@ export function createFakeSupabase({ pk = {}, failOn = null } = {}) {
         return { data: q.single ? out[0] ?? null : out, error: null };
       }
       if (q.op === "upsert") {
-        for (const r of [].concat(q.payload)) rows.set(keyOf(name, r), { ...(rows.get(keyOf(name, r)) || {}), ...r });
-        return { data: null, error: null };
+        const stored = [].concat(q.payload).map((r) => { const m = { ...(rows.get(keyOf(name, r)) || {}), ...r }; rows.set(keyOf(name, r), m); return { ...m }; });
+        return { data: q.returning ? (q.single ? stored[0] : stored) : null, error: null };
       }
       const removed = [];
       for (const [k, r] of [...rows]) if (match(r)) { rows.delete(k); removed.push(r); }
@@ -34,7 +34,8 @@ export function createFakeSupabase({ pk = {}, failOn = null } = {}) {
       return { data: null, error: null };
     };
     const api = {
-      select() { q.op = "select"; return api; },
+      select() { if (q.op === "upsert") q.returning = true; else q.op = "select"; return api; },
+      single() { q.single = true; return api; },
       upsert(p) { q.op = "upsert"; q.payload = p; return api; },
       delete() { q.op = "delete"; return api; },
       eq(c, v) { q.filters.push([c, v, false]); return api; },

@@ -1,5 +1,6 @@
 import { loadAll, loadTables } from "./api.js";
 import { MODE } from "./mode.js";
+import { applyPending, clearPending } from "./pendingWrites.js";
 
 /** In-memory copy of the tables the current page needs; the UI reads from here and calls refresh() after writes.
  *  Local mode loads everything in one call (the server is on this computer); the web loads per page, see core/pageTables.js. */
@@ -19,10 +20,12 @@ export async function ensure(tables = []) {
   want.forEach((t) => loaded.add(t));
 }
 
-/** Reloads what is in memory (after a save or delete). */
+/** After a save or delete. Local: re-read everything. Web: apply what was just written to memory (no request), and re-read
+ *  only tables a delete changed behind our back (cascades). */
 export async function refresh() {
-  if (MODE !== "cloud") { Object.assign(data, await loadAll()); loaded.add("*"); return; }
-  Object.assign(data, await loadTables([...loaded]));
+  if (MODE !== "cloud") { clearPending(); Object.assign(data, await loadAll()); loaded.add("*"); return; }
+  const stale = applyPending(data, loaded);
+  if (stale.length) Object.assign(data, await loadTables(stale));
 }
 
 export const partyById = (id) => data.party.find((p) => p.id === id);

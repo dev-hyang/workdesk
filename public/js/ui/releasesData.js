@@ -1,6 +1,10 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.25", title: { zh: "网页版保存只发一次请求", en: "Saving on the web version is now a single request" }, items: [
+    { k: "better", zh: "保存或删除后，页面直接用刚保存的内容更新，不再把已加载的表重新读一遍；一次保存从十几个请求变成 1 个。", en: "After a save or delete the page updates from what was just saved instead of re-reading every loaded table: one request instead of a dozen or more." },
+    { k: "better", zh: "删除时，删除记录和防止其他设备恢复的标记同时发送。", en: "On delete, the removal and the marker that stops other devices bringing it back are sent at the same time." },
+  ] },
   { v: "2026-12-03.24", title: { zh: "网页版打开更快：按页面加载数据", en: "The web version opens faster: data loads per page" }, items: [
     { k: "better", zh: "网页版只加载当前页面用到的数据，其他页面第一次打开时才加载，不再一开始就把所有表都读进来。", en: "The web version loads only what the current page needs; other pages load their data the first time you open them." },
     { k: "better", zh: "需要的数据现在同时请求，不再一张一张排队等。", en: "The data it needs is now requested at the same time instead of one table after another." },

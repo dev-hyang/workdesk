@@ -30,14 +30,16 @@ export function createCloudDb(sb) {
       }));
       return out;
     },
+    /** One request: write the row and get back what was stored (server-set updated_at etc.), so the page needs no re-read. */
+    async saveRow(table, row) { return unwrap(await T(table).upsert(row).select().single()); },
     async upsertRows(table, rows) {
       for (const part of chunks(rows, BATCH)) unwrap(await T(table).upsert(part));
     },
     /** items: [{ id, deleted_at }]. Deletes the rows and leaves tombstones so other devices do not resurrect them. */
     async deleteRows(table, items) {
       for (const part of chunks(items, BATCH)) {
-        unwrap(await T(table).delete().in("id", part.map((x) => x.id)));
-        unwrap(await T("tombstone").upsert(part.map((x) => ({ tbl: table, id: x.id, deleted_at: x.deleted_at }))));
+        const [del, tomb] = await Promise.all([T(table).delete().in("id", part.map((x) => x.id)), T("tombstone").upsert(part.map((x) => ({ tbl: table, id: x.id, deleted_at: x.deleted_at })))]);
+        unwrap(del); unwrap(tomb);
       }
     },
     async putMeta(key, value) { unwrap(await T("meta").upsert({ key, value })); },
