@@ -1,8 +1,9 @@
 // Quick Links page: search, group filter, sort; links shown by group with add / import / edit.
 import { track } from "../core/track.js";
-import { t } from "../core/i18n.js";
+import { t, getLang } from "../core/i18n.js";
 import { data } from "../core/state.js";
-import { filterLinks, NO_GROUP } from "../core/linkFilter.js";
+import { filterLinks } from "../core/linkFilter.js";
+import { NO_GROUP, filterGroupOptions, groupLabelOf } from "../core/linkGroups.js";
 import { linksHeadHtml, linksBodyHtml, bindLinksCard } from "./links.js";
 import { filterBarHtml, syncFilterBar } from "./filterBar.js";
 import { fabHtml } from "./fab.js";
@@ -10,9 +11,10 @@ import { fabHtml } from "./fab.js";
 // Module-level so edit mode and filters survive re-renders after saving.
 const state = { edit: false, q: "", group: "", sort: "new" };
 
+const lang = () => (getLang() === "zh" ? "zh" : "en");
+
 function fields() {
-  const names = [...new Set(data.quick_link.map((l) => l.group_name).filter(Boolean))].sort();
-  const group = [...names.map((g) => ({ v: g, l: g })), ...(data.quick_link.some((l) => !l.group_name) ? [{ v: NO_GROUP, l: t("links.other") }] : [])];
+  const group = [...filterGroupOptions(data.link_group, data.quick_link, lang()), ...(data.quick_link.some((l) => !l.group_id && !l.group_name) ? [{ v: NO_GROUP, l: t("links.other") }] : [])];
   return [
     { name: "group", label: t("links.group"), options: group },
     { name: "sort", label: t("links.sort"), noAll: true, options: [{ v: "new", l: t("links.sortNew") }, { v: "old", l: t("links.sortOld") }, { v: "name", l: t("links.sortName") }] },
@@ -24,7 +26,7 @@ export function renderLinksPage(root) {
   const page = root.querySelector("#lp"), body = root.querySelector("#linksBody");
   const paint = () => {
     const filtering = !!(state.q.trim() || state.group);
-    body.innerHTML = linksBodyHtml(state.edit, filterLinks(data.quick_link, state), filtering);
+    body.innerHTML = linksBodyHtml(state.edit, filterLinks(data.quick_link.map((l) => ({ ...l, group_label: groupLabelOf(l, data.link_group, lang()) })), state), filtering);
     syncFilterBar(root, state, fields());
   };
   paint();

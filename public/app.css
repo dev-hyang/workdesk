@@ -247,3 +247,10 @@ ul.rel{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .back-title>.ui-btn{min-height:44px}
 
 .sw-wide{min-width:210px;font-size:14px}
+
+/* Link groups page */
+ul.rows{list-style:none;margin:0;padding:0}
+.grp-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0}
+.grp-main{flex:1 1 160px;min-width:0;display:flex;flex-direction:column}
+.grp-main small{color:var(--muted)}
+.grp-row .chk{margin-right:0}

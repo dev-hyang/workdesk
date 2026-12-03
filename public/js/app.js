@@ -10,6 +10,7 @@ import { renderChrome, initShell } from "./ui/shell.js";
 import { renderToday } from "./ui/today.js";
 import { renderPartyList } from "./ui/partyList.js";
 import { renderLinksPage } from "./ui/linksPage.js";
+import { renderGroupsPage } from "./ui/groupsPage.js";
 import { renderVaults } from "./ui/vaultsPage.js";
 import { renderSettings } from "./ui/settingsPage.js";
 import { renderItems } from "./ui/items.js";
@@ -27,6 +28,7 @@ const route = () => parseRoute(location.hash, MODE);
 const PAGES = {
   today: () => renderToday(main),
   links: () => renderLinksPage(main),
+  "link-groups": () => renderGroupsPage(main),
   list: (r) => renderPartyList(main, r.kind),
   vaults: (r) => renderVaults(main, r.partyId),
   settings: () => renderSettings(main),

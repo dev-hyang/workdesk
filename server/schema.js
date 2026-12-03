@@ -5,7 +5,8 @@ export const TABLES = {
   party: ["kind", "name", "short_name", "code", "external_id", "onboarding_date", "live_date", "status", "stage", "platform_type", "integration_types", "address", "email", "notes"],
   contact: ["party_id", "side", "role", "full_name", "email", "phone"],
   environment: ["party_id", "env", "login_url", "api_url", "notes"],
-  quick_link: ["group_name", "title", "url", "tags", "sort"],
+  link_group: ["name_zh", "name_en", "enabled", "sort"],
+  quick_link: ["group_id", "group_name", "title", "url", "tags", "sort"],
   trace: ["party_id", "jira_key", "title", "service", "repo_url", "owner", "developer", "doc_url", "status", "notes"],
   vault_item: ["kind", "label", "env", "tenant", "url", "username", "engine", "host", "port", "db_name", "secret_enc", "notes"],
   credential: ["party_id", "environment_id", "kind", "label", "username", "client_id", "secret_enc", "expires_on", "last_verified", "notes"],
@@ -15,7 +16,7 @@ export const TABLES = {
 export const LOCAL_ONLY_TABLES = ["vault_item"];
 
 /** Tables mirrored to the cloud, parents before children (apply order). Never includes LOCAL_ONLY_TABLES. */
-export const SYNC_TABLES = ["party", "contact", "environment", "credential", "quick_link", "trace"];
+export const SYNC_TABLES = ["party", "contact", "environment", "credential", "link_group", "quick_link", "trace"];
 /** Settings rows (meta) that are synced. The vault entry is write-once: see public/js/cloud/plan.js. */
 export const SYNC_META_KEYS = ["vault", "plan_url", "jira_base"];
 
@@ -73,8 +74,17 @@ CREATE TABLE IF NOT EXISTS credential (
   ${STAMPS}
 );
 
+-- Quick-link groups: never deleted, only disabled (a disabled group is hidden from the link form but still filterable while links use it).
+CREATE TABLE IF NOT EXISTS link_group (
+  id TEXT PRIMARY KEY,
+  name_zh TEXT NOT NULL, name_en TEXT NOT NULL,
+  enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0,1)), sort INTEGER NOT NULL DEFAULT 0,
+  ${STAMPS}
+);
+
 CREATE TABLE IF NOT EXISTS quick_link (
   id TEXT PRIMARY KEY,
+  group_id TEXT REFERENCES link_group(id) ON DELETE SET NULL,
   group_name TEXT, title TEXT NOT NULL, url TEXT NOT NULL,
   tags TEXT NOT NULL DEFAULT '[]', sort INTEGER NOT NULL DEFAULT 0,
   ${STAMPS}

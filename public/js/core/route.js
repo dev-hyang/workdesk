@@ -3,6 +3,7 @@
 //   #/int/clients|vendors   party lists        #/int/vaults[/<partyId>]  credentials vault
 //   #/int/settings          settings           #/p/<id>                 party detail
 //   #/me/profile|settings|releases   "我的" pages
+//   #/links/groups          manage quick-link groups
 //   #/form                  create / edit page (content set by ui/formKit.js openForm)
 //   local mode only: #/accounts (personal accounts & DBs), #/cloud (sync)
 export const INT_TABS = ["clients", "vendors", "vaults", "settings"];
@@ -23,6 +24,7 @@ export function parseRoute(hash, mode = "local") {
   if (h === "/form") return { name: "form", section: "integrations" };   // create / edit page; the chrome follows the page it came from
   const me = h.match(/^\/me\/(profile|settings|releases)$/);
   if (me) return { name: `me-${me[1]}`, section: "me" };
+  if (h === "/links/groups") return { name: "link-groups", section: "links" };
   if (h === "/links") return { name: "links", section: "links" };
   if (mode === "local" && LOCAL_ONLY[h]) return { name: LOCAL_ONLY[h], section: "integrations" };
   return { name: "today", section: "today" };

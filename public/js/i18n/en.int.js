@@ -27,5 +27,6 @@ export const enInt = {
   "filter.button": "Filters", "vault.menuOpen": "Vault unlocked · lock now", "vault.menuLocked": "Vault locked",
   "sec.basics": "Basics", "sec.stageDates": "Stage & dates", "sec.details": "Details", "sec.access": "Access", "sec.secrets": "Secrets (encrypted)", "sec.datesNotes": "Dates & notes",
   "links.search": "Search links by name, address, group or tag", "links.group": "Group", "links.sort": "Sort", "links.sortNew": "Newest first", "links.sortOld": "Oldest first", "links.sortName": "Name A–Z", "links.noMatch": "No links match these filters.",
+  "groups.title": "Link groups", "groups.intro": "Groups for quick links. Disabling a group hides it from the Add link form; it stays in the filter while links still use it.", "groups.manage": "Manage groups", "groups.new": "New group", "groups.edit": "Edit group", "groups.nameZh": "Name (Chinese)", "groups.nameEn": "Name (English)", "groups.status": "Status", "groups.enabled": "Enabled", "groups.disabled": "disabled", "groups.links": "{n} links", "groups.empty": "No groups yet.", "groups.formHint": "A disabled group cannot be picked for new links.",
   "form.discardTitle": "Discard changes?", "form.discardMsg": "What you typed on this page has not been saved.", "form.discard": "Discard",
 };

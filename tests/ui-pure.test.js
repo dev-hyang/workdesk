@@ -71,7 +71,7 @@ test("filterLinks: search, group, 'no group', sort by created", () => {
   assert.equal(ids({ sort: "old" }), "132");
   assert.equal(ids({ sort: "name" }), "132");
   assert.equal(ids({ q: "VPN", sort: "new" }), "2");
-  assert.equal(ids({ group: "Log", sort: "new" }), "1");
+  assert.equal(ids({ group: "name:Log", sort: "new" }), "1");
   assert.equal(ids({ group: NO_GROUP, sort: "new" }), "3");
   assert.equal(activeFilters({ group: "Log" }), 1);
 });

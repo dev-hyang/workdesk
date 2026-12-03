@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 
 const DIR = join(import.meta.dirname, "..", "supabase", "migrations");
-const MIGRATION = join(DIR, "001_workdesk_cloud.sql"), MIGRATION2 = join(DIR, "002_party_stage_platform.sql"), MIGRATION3 = join(DIR, "003_signin_log.sql");
+const MIGRATION = join(DIR, "001_workdesk_cloud.sql"), MIGRATION2 = join(DIR, "002_party_stage_platform.sql"), MIGRATION3 = join(DIR, "003_signin_log.sql"), MIGRATION4 = join(DIR, "004_link_groups.sql");
 const skip = !existsSync(MIGRATION) && "supabase/migrations/001_workdesk_cloud.sql not present (git-ignored, local only)";
 const OWNER = "11111111-1111-1111-1111-111111111111", OTHER = "22222222-2222-2222-2222-222222222222";
 const CIPHER = "v1.AAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAA";
@@ -28,6 +28,7 @@ before(async () => {
   await db.exec(readFileSync(MIGRATION, "utf8"));
   if (existsSync(MIGRATION2)) { await db.exec(readFileSync(MIGRATION2, "utf8")); await db.exec(readFileSync(MIGRATION2, "utf8")); }   // 002 must also be re-runnable
   if (existsSync(MIGRATION3)) { await db.exec(readFileSync(MIGRATION3, "utf8")); await db.exec(readFileSync(MIGRATION3, "utf8")); }
+  if (existsSync(MIGRATION4)) { await db.exec(readFileSync(MIGRATION4, "utf8")); await db.exec(readFileSync(MIGRATION4, "utf8")); }   // 004 must be re-runnable too
 });
 after(async () => { await db?.close(); });
 
@@ -120,6 +121,18 @@ test("deleting a party cascades to its children", { skip }, async () => {
     assert.equal(await count("ws_contact"), 0);
     assert.equal(await count("ws_credential"), 0);
   });
+});
+
+test("link groups: owner with MFA can use them, anon and other users cannot", { skip }, async () => {
+  await as("authenticated", OWNER, "aal2", async () => {
+    await db.query("insert into public.ws_link_group (id, name_zh, name_en) values ('grp-ai','AI','AI')");
+    await db.query("insert into public.ws_quick_link (id, title, url, group_id) values ('lg1','Claude','https://claude.ai','grp-ai')");
+    assert.equal(await count("ws_link_group"), 1);
+  });
+  await as("authenticated", OTHER, "aal2", async () => { assert.equal(await count("ws_link_group"), 0); });
+  await as("authenticated", OWNER, "aal1", async () => { assert.equal(await count("ws_link_group"), 0); });   // no MFA: sees nothing
+  await as("anon", null, null, async () => { await assert.rejects(() => db.query("select * from public.ws_link_group"), /permission denied/); });
+  await as("authenticated", OWNER, "aal2", async () => { await db.query("delete from public.ws_quick_link where id = 'lg1'"); await db.query("delete from public.ws_link_group where id = 'grp-ai'"); });
 });
 
 test("no table exists for local-only data", { skip }, async () => {

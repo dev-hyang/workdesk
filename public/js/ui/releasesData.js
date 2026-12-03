@@ -1,6 +1,11 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.8", title: { zh: "快捷链接分组：默认分组和分组管理", en: "Quick-link groups: default groups and a management page" }, items: [
+    { k: "new", zh: "新增默认分组：运维、人事、项目、知识库、AI；新建链接时从列表里选择分组，原来手写的分组会自动转成正式分组。", en: "New default groups: DevOps, HR, Project, Wikis, AI. Pick a group from a list when adding a link; the group names you typed before were converted into real groups." },
+    { k: "new", zh: "快捷链接页的「⋯」菜单里有「管理分组」：可以新建分组、改中英文名，并用复选框启用或禁用。", en: "The ⋯ menu on Quick links has Manage groups: add groups, edit the Chinese and English names, and enable or disable them with a checkbox." },
+    { k: "better", zh: "已禁用的分组不会出现在新建链接的选项里，但只要还有链接在用，筛选里仍然能找到；分组只能禁用，不会被删除。", en: "A disabled group no longer shows up when adding links, but stays in the filter while links still use it; groups are disabled, never deleted." },
+  ] },
   { v: "2026-12-03.7", title: { zh: "快捷链接可以搜索、按分组筛选和排序", en: "Quick links can be searched, filtered by group and sorted" }, items: [
     { k: "new", zh: "快捷链接页加了搜索框和「筛选」按钮：按分组筛选，按创建时间（最新在前 / 最早在前）或名称排序。", en: "The Quick links page has a search box and a Filters button: filter by group, sort by creation time (newest or oldest first) or by name." },
     { k: "better", zh: "手机上「添加链接」变成右下角的圆形「＋」。", en: "On a phone, Add link is the round + button at the bottom-right." },

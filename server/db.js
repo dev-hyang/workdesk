@@ -2,6 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { SCHEMA, USAGE_COLS } from "./schema.js";
+import { migrateLinkGroups } from "./migrateGroups.js";
 
 /** Databases created before 2026-12-02 had CHECK (ref_type IN ('link','party')) on usage: rebuild it without the CHECK. */
 function migrateUsage(db) {
@@ -28,5 +29,6 @@ export function openDb(path) {
   migrateUsage(db);   // before SCHEMA so an old usage table is replaced, not skipped by IF NOT EXISTS
   migrateParty(db);   // before SCHEMA: an existing party table must gain the new columns first
   db.exec(SCHEMA);
+  migrateLinkGroups(db);   // after SCHEMA: quick_link.group_id + default groups + legacy group names
   return db;
 }
