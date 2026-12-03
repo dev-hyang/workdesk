@@ -1,6 +1,10 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.6", title: { zh: "集成概览卡片全部显示；发布日志的视图改成开关", en: "Overview tiles all visible; Release notes view is now a switch" }, items: [
+    { k: "better", zh: "手机上客户 / 供应商顶部的统计小卡片不再需要左右滑动，全部排在两行里。", en: "On a phone the statistics tiles on Clients / Vendors no longer scroll sideways; they all fit in two rows." },
+    { k: "better", zh: "发布日志里「按天 / 逐条」改成和语言切换一样的开关，不再挤在一起。", en: "\"By day / Just lines\" in Release notes is now a switch like the language one, no longer cramped." },
+  ] },
   { v: "2026-12-03.5", title: { zh: "详情页和表单页统一的「返回」，未保存提醒更完整", en: "One Back button for detail and form pages; fuller unsaved-changes warning" }, items: [
     { k: "better", zh: "客户和供应商详情页的「返回」改成和表单页一样的按钮，放在标题左边；手机上只显示「‹」，更省地方。", en: "The Back link on client and vendor pages is now the same button as on forms, left of the title; on a phone it shows just ‹ to save space." },
     { k: "fix", zh: "表单里有未保存的修改时，点顶部菜单或底部标签也会先问一声，不会悄悄丢掉输入。", en: "With unsaved changes in a form, tapping the top menu or the bottom tabs now asks first instead of silently dropping what you typed." },

@@ -157,7 +157,7 @@ ul.items{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
 
 /* ── Integrations lists ── */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-@media (max-width:640px){.stats{display:flex;overflow-x:auto;gap:8px;scrollbar-width:none;padding-bottom:2px}.stat{flex:none;min-width:88px}}
+@media (max-width:640px){.stats{gap:6px}.stat{min-width:0;padding:8px}.stat b{font-size:20px}.stat small{overflow-wrap:anywhere;line-height:1.25}}
 .stat{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:60px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);text-align:left}
 .stat b{font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}
 button.stat{cursor:pointer}button.stat:hover{border-color:var(--brand)}
@@ -245,3 +245,5 @@ ul.rel{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 @media (max-width:640px){.back-title>.ui-btn span{display:none}.back-title>.ui-btn{padding-inline:12px;font-size:20px;flex:none}}
 
 .back-title>.ui-btn{min-height:44px}
+
+.sw-wide{min-width:210px;font-size:14px}

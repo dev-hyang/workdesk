@@ -27,7 +27,7 @@ const dayView = (list, lang) => groupByDay(list).map((g) => `<section class="car
 const linesView = (list, lang) => `<section class="card"><ul class="rel rel-lines">${toLines(list, lang).map((l) => `<li>${kindBadge(l.k)} <span class="rel-text">${esc(l.text)}</span> <small class="rel-v">v${esc(l.v)}</small></li>`).join("")}</ul></section>`;
 
 function viewToggle() {
-  return `<div class="rel-seg" role="group" aria-label="${esc(t("rel.view"))}">${["day", "lines"].map((v) => `<button type="button" class="ui-btn" data-act="rel-view" data-v="${v}" aria-pressed="${state.view === v}">${esc(t(`rel.view.${v}`))}</button>`).join("")}</div>`;
+  return `<button type="button" class="lang-switch sw-wide" role="switch" aria-checked="${state.view === "lines"}" data-act="rel-view" aria-label="${esc(t("rel.view"))}"><span>${esc(t("rel.view.day"))}</span><span>${esc(t("rel.view.lines"))}</span></button>`;
 }
 
 function paint(root) {
@@ -37,7 +37,7 @@ function paint(root) {
   root.querySelector("#relBody").innerHTML = list.length
     ? `<p class="muted rel-count">${esc(t("rel.count", { v: list.length, n: notes }))}</p>${state.view === "day" ? dayView(list, lang) : linesView(list, lang)}`
     : `<div class="empty">${esc(t("rel.empty"))}</div>`;
-  root.querySelectorAll("[data-act=rel-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === state.view)));
+  root.querySelector("[data-act=rel-view]")?.setAttribute("aria-checked", String(state.view === "lines"));
   syncFilterBar(root, state, fields());
 }
 
@@ -50,6 +50,6 @@ export function renderReleases(root) {
   root.onclick = (e) => {
     const b = e.target.closest("[data-act=rel-view]");
     if (!b) return;
-    state.view = b.dataset.v; localStorage.setItem(KEY, state.view); paint(root);
+    state.view = state.view === "day" ? "lines" : "day"; localStorage.setItem(KEY, state.view); paint(root);
   };
 }
