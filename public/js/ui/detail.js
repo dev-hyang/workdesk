@@ -51,7 +51,7 @@ async function onClick(e, p) {
     case "add-trace": return traceForm(p.id);
     case "edit-trace": return traceForm(p.id, byId("trace", id));
     case "jira-base": return jiraBaseForm();
-    case "add-contact": return contactForm(p.id, side);
+    case "add-contact": return contactForm(p.id, side, null, b.dataset.map || null);
     case "edit-contact": return contactForm(p.id, side, byId("contact", id));
     case "add-env": return envForm(p.id);
     case "edit-env": return envForm(p.id, byId("environment", id));

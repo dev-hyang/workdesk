@@ -1,4 +1,4 @@
-// Field list of ONE tenant mapping (source side · contact · Lessen side · status). Used inline in the wizard and as a page on the detail screen.
+// Field list of ONE tenant mapping (source side · Lessen side · status; its contacts are separate contact rows). Used inline in the wizard and as a page on the detail screen.
 import { t, getLang } from "../core/i18n.js";
 import { data } from "../core/state.js";
 import { selectableOptions, optionName } from "../core/enumOptions.js";
@@ -11,9 +11,6 @@ export function mapFields({ direct = false, keepStage = "" } = {}) {
     { section: t("map.src") },
     { name: "src_name", label: t("f.src_name") },
     { name: "src_id", label: t("f.src_id"), required: direct, hint: t(direct ? "map.srcIdRequired" : "map.srcIdOptional") },
-    { section: t("map.contact") },
-    { name: "contact_name", label: t("f.full_name") }, { name: "contact_email", label: t("f.email"), type: "email" },
-    { name: "contact_phone", label: t("f.phone"), type: "tel" },
     { section: t("map.lessen") },
     { name: "lessen_name", label: t("f.lessen_name"), full: true },
     { name: "lessen_code", label: t("f.lessen_code") }, { name: "lessen_id", label: t("f.lessen_id") },

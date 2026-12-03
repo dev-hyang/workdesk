@@ -1,6 +1,12 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.19", title: { zh: "租户映射可以加租户联系人：来源方联系人和 Lessen 负责人", en: "Tenant mappings can have contacts: a source contact and a Lessen owner" }, items: [
+    { k: "new", zh: "新建 / 编辑里，每条租户映射下面可以选填「添加来源方联系人」和「添加 Lessen 负责人」，用同一套联系人表单。", en: "Each tenant mapping can optionally get a source contact and a Lessen owner, using the same contact form." },
+    { k: "new", zh: "客户 / 供应商详情页里，每条租户映射下面也能看到并添加这些联系人；确认页会一起列出。", en: "The detail page shows and adds them under each mapping too, and the Review page lists them." },
+    { k: "better", zh: "租户联系人不再混进整个客户 / 供应商的联系人里；删掉映射时它的联系人一起删除。", en: "Tenant contacts no longer mix into the client / vendor's own contacts, and deleting a mapping deletes its contacts." },
+    { k: "better", zh: "以前写在映射里的「来源租户联系人」自动变成联系人，不会丢；搜索也能按他们的名字和邮箱找到租户。", en: "The old source-tenant contact written on a mapping becomes a contact automatically, nothing is lost; search also finds a tenant by their name and email." },
+  ] },
   { v: "2026-12-03.18", title: { zh: "新建客户 / 供应商改成 5 步：多了联系人，租户映射放到最后，再加确认页", en: "New client / vendor is now 5 steps: contacts added, tenant mapping last, plus a review page" }, items: [
     { k: "new", zh: "新增「联系人」一步：平台 / 客户 / 供应商一边、Lessen 一边，各自可以添加多位，用同一套表单（姓名、角色、邮箱、电话、地址、备注）。", en: "New Contacts step: the platform / client / vendor side and the Lessen side, any number of each, one shared form (name, role, email, phone, address, notes)." },
     { k: "new", zh: "新增「确认」页：每一步是一个可折叠的区块，默认展开第一个；展开下一个会折叠上一个并标「已核对」，也可以全部展开 / 折叠。", en: "New Review page: one foldable block per step, the first open; opening the next folds the previous and marks it Checked; Open all and Close all are there too." },

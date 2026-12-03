@@ -13,7 +13,7 @@ export const contactFields = (side) => [
 ];
 
 /** Row sent to the API for one contact. */
-export const contactRow = (c, partyId, side) => ({ party_id: partyId, side, ...Object.fromEntries(CONTACT_COLS.map((k) => [k, c[k] === "" ? null : c[k] ?? null])) });
+export const contactRow = (c, partyId, side) => ({ party_id: partyId, map_id: c.map_id || null, side, ...Object.fromEntries(CONTACT_COLS.map((k) => [k, c[k] === "" ? null : c[k] ?? null])) });
 
 /** One line for lists and the review page: name (role) · email · phone. */
 export function contactLine(c) {

@@ -15,11 +15,12 @@ const remover = (table, id, after) => async () => { await deleteRow(table, id); 
 /** Create / edit a client, vendor or internal system: the onboarding wizard (parties are deactivated, never deleted). */
 export { partyWizard as partyForm } from "./wizard.js";
 
-export function contactForm(partyId, side, c = null) {
+/** mapId = a contact of that tenant mapping (source tenant's contact or Lessen owner) instead of the whole party. */
+export function contactForm(partyId, side, c = null, mapId = null) {
   const fields = contactFields(side);
   openForm({
-    title: t("title.contact"), fields, values: c || {}, deleteName: c?.full_name, rebuild: () => contactForm(partyId, side, c),
-    onSave: async (v) => { await saveRow("contact", c?.id || uuid(), { ...v, party_id: partyId, side }); await changed("common.saved"); },
+    title: t("title.contact"), fields, values: c || {}, deleteName: c?.full_name, rebuild: () => contactForm(partyId, side, c, mapId),
+    onSave: async (v) => { await saveRow("contact", c?.id || uuid(), { ...v, party_id: partyId, side, map_id: c ? c.map_id ?? null : mapId }); await changed("common.saved"); },
     onDelete: c && remover("contact", c.id),
   });
 }

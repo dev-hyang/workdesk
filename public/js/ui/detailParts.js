@@ -22,13 +22,14 @@ export function profileHtml(p) {
     ${kv(t("f.address"), esc(p.address))}${kv(t("f.notes"), esc(p.notes).replace(/\n/g, "<br>"))}</dl></section>`;
 }
 
-function personHtml(c) {
+/** tag = optional first word of the small line (e.g. "Source contact" for a tenant contact). */
+export function personHtml(c, tag = "") {
   const contact = [c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : "", c.phone ? `<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>` : ""].filter(Boolean).join(" · ");
-  return `<li class="person"><span class="who"><strong>${esc(c.full_name)}</strong><small>${c.role ? esc(t(`role.${c.role}`)) : ""}${c.role && contact ? " · " : ""}${contact}</small></span>${btn("edit-contact", t("common.edit"), `data-id="${c.id}" data-side="${c.side}"`, "ghost")}</li>`;
+  return `<li class="person"><span class="who"><strong>${esc(c.full_name)}</strong><small>${[tag, c.role && t(`role.${c.role}`)].filter(Boolean).map(esc).join(" · ")}${(tag || c.role) && contact ? " · " : ""}${contact}</small></span>${btn("edit-contact", t("common.edit"), `data-id="${c.id}" data-side="${c.side}"`, "ghost")}</li>`;
 }
 
 export function contactsHtml(p) {
-  const rows = childrenOf("contact", p.id);
+  const rows = childrenOf("contact", p.id).filter((c) => !c.map_id);   // tenant contacts live under their mapping
   const block = (side, title) => {
     const list = rows.filter((c) => c.side === side);
     return `<section class="card"><div class="card-head"><h3>${esc(title)}</h3>${btn("add-contact", t("add.contact"), `data-side="${side}"`)}</div>

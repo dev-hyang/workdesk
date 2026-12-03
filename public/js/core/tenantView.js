@@ -6,7 +6,13 @@ import { norm } from "./search.js";
 /** Tenant mappings of one party, in the order they were created. */
 export const mapsOf = (data, partyId) => (data.tenant_map || []).filter((m) => m.party_id === partyId);
 
-const haystack = (m, p) => norm([m.src_name, m.src_id, m.contact_name, m.contact_email, m.lessen_name, m.lessen_code, m.lessen_id, p.name, p.short_name, p.code].filter(Boolean).join(" "));
+/** Contacts of one tenant mapping, source side first (the source tenant's contact, then the Lessen owner). */
+export const tenantContacts = (data, mapId) => (data.contact || []).filter((c) => c.map_id === mapId).sort((a, b) => (a.side === b.side ? 0 : a.side === "party" ? -1 : 1));
+
+/** Name of the source tenant's contact, for the one-line summaries ("" when there is none). */
+export const sourceContactName = (data, mapId) => tenantContacts(data, mapId).find((c) => c.side === "party")?.full_name || "";
+
+const haystack = (m, p, data) => norm([m.src_name, m.src_id, ...tenantContacts(data, m.id).flatMap((c) => [c.full_name, c.email]), m.lessen_name, m.lessen_code, m.lessen_id, p.name, p.short_name, p.code].filter(Boolean).join(" "));
 
 /**
  * Entries of the Client view.
@@ -21,7 +27,7 @@ export function clientEntries(data, parties, matched, q = "") {
     const maps = mapsOf(data, p.id);
     if (!maps.length) { if (!matched || matched.has(p.id)) out.push({ party: p, map: null }); continue; }
     for (const m of maps) {
-      const hay = tokens.length ? haystack(m, p) : "";
+      const hay = tokens.length ? haystack(m, p, data) : "";
       if (!matched || matched.has(p.id) || tokens.every((tok) => hay.includes(tok))) out.push({ party: p, map: m });
     }
   }

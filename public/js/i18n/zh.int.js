@@ -49,6 +49,8 @@ export const zhInt = {
   "wiz.noPlatform": "只有平台才有租户映射。要添加，请先在“基本信息”里选择平台类型（单租户或多租户）。",
   "wiz.rvEmpty": "未填写。", "wiz.rvNext": "已核对，下一项", "wiz.rvDone": "已核对", "wiz.checked": "已核对", "wiz.unchecked": "尚未核对", "wiz.rvCount": "已核对 {n} / {total}", "wiz.rvAll": "全部核对完，可以保存",
   "wiz.openAll": "全部展开", "wiz.closeAll": "全部折叠",
+  "wiz.tContacts": "租户联系人（选填）", "wiz.tContactsHint": "来源租户那边的联系人，以及 Lessen 这边负责这个租户的人。平台联系人够用就不用填。",
+  "wiz.addSrcContact": "添加来源方联系人", "wiz.addOwner": "添加 Lessen 负责人", "wiz.srcShort": "来源方联系人", "wiz.ownerShort": "Lessen 负责人",
   "wiz.errBasics": "请先填写必填项（名称）。", "wiz.errFields": "请先检查标红的字段。", "wiz.errEditing": "请先完成或取消正在编辑的内容。",
   "map.src": "来源（第三方平台）", "map.lessen": "Lessen", "map.contact": "来源租户联系人", "map.status": "映射状态", "map.statusHint": "每个租户有自己的状态，和平台的状态是两套。名称在 集成 › 设置 › 状态名称 里修改。", "map.noStatus": "未设置状态",
   "map.srcIdRequired": "必填：该租户在第三方平台上的 ID。", "map.srcIdOptional": "选填：租户已经在平台上存在时再填。",

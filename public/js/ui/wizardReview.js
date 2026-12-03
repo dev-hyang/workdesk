@@ -1,7 +1,7 @@
 // Wizard step 5: review. One collapsible section per earlier step; opening the next one folds the previous and marks it checked.
 import { esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
-import { contactsOf, CONTACT_SIDES } from "../core/wizardLogic.js";
+import { contactsOf, tenantContactsOf, CONTACT_SIDES } from "../core/wizardLogic.js";
 import { allChecked } from "../core/reviewLogic.js";
 import { stageLabel, tenantStageLabel } from "../core/enumLabels.js";
 import { contactLine } from "./contactFields.js";
@@ -24,7 +24,8 @@ const contacts = (w) => CONTACT_SIDES.map((s) => `<h4 class="fsec">${esc(t(s ===
 
 function mapping(w) {
   const line = (m) => `${w.values.name || "—"}${m.src_name ? ` : ${m.src_name}` : ""}${m.src_id ? ` (ID ${m.src_id})` : ""}  ⇄  ${[m.lessen_name, m.lessen_code].filter(Boolean).join(" ") || "—"}${m.stage_id ? ` · ${tenantStageLabel(m.stage_id)}` : ""}`;
-  return list(w.maps.map(line));
+  const people = (m) => tenantContactsOf(w.contacts, m.id).map((c) => `${t(c.side === "party" ? "wiz.srcShort" : "wiz.ownerShort")}: ${contactLine(c)}`);
+  return list(w.maps.map((m) => [line(m), ...people(m)].join("\n")));
 }
 
 const BODY = [(w) => basics(w.values), (w) => details(w.values), contacts, mapping];

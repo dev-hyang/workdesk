@@ -4,6 +4,7 @@ import { t } from "../core/i18n.js";
 import { data } from "../core/state.js";
 import { tenantStageLabel } from "../core/enumLabels.js";
 import { tenantOption, baseOf } from "../core/enumOptions.js";
+import { sourceContactName } from "../core/tenantView.js";
 import { badge } from "./detailParts.js";
 import { STAGE_TONE } from "./enums.js";
 
@@ -18,7 +19,7 @@ function statusBadge(m) {
 export function mapCardHtml(m, platformName, open = false) {
   const src = `${platformName || "—"}${m.src_name ? ` : ${m.src_name}` : ""}`;
   return `<li class="ui-row map-card" data-variant="card"><button type="button" class="map-open" data-act="open-map" data-id="${esc(m.id)}" aria-expanded="${open}">
-    <span class="map-side"><small>${esc(t("map.src"))}</small><strong>${esc(src)}</strong><small>${line(m.src_id && `ID ${m.src_id}`, m.contact_name)}</small></span>
+    <span class="map-side"><small>${esc(t("map.src"))}</small><strong>${esc(src)}</strong><small>${line(m.src_id && `ID ${m.src_id}`, sourceContactName(data, m.id))}</small></span>
     <span class="map-mid"><span class="map-arrow" aria-hidden="true">⇄</span>${statusBadge(m)}</span>
     <span class="map-side"><small>${esc(t("map.lessen"))}</small><strong>${esc(m.lessen_name || "—")}</strong><small>${line(m.lessen_code, m.lessen_id && `ID ${m.lessen_id}`)}</small></span></button></li>`;
 }

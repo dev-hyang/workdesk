@@ -37,6 +37,12 @@
 .rv-dl div{display:grid;grid-template-columns:minmax(110px,30%) 1fr;gap:10px}
 .rv-dl dt{color:var(--muted)}
 .rv-dl dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+.rv-list li{white-space:pre-line}
+.map-people{list-style:none;margin:-4px 0 4px;padding:0 6px}
+.map-people .card-head{margin:0 0 4px}
+.map-people .ui-btn{min-height:44px}
+.tcontacts{padding:10px 12px;border:1px dashed var(--line);border-radius:var(--radius)}
+.tcontacts .card-head{margin-bottom:8px}
 .rv-list{margin:0;padding-left:18px;display:grid;gap:4px;overflow-wrap:anywhere}
 .rv-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .rv-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 2px}

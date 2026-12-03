@@ -3,7 +3,7 @@
 
 export const TABLES = {
   party: ["kind", "name", "short_name", "code", "external_id", "onboarding_date", "live_date", "status", "stage", "platform_type", "direct_map", "integration_types", "address", "email", "notes"],
-  contact: ["party_id", "side", "role", "full_name", "email", "phone", "address", "notes"],
+  contact: ["party_id", "map_id", "side", "role", "full_name", "email", "phone", "address", "notes"],
   environment: ["party_id", "env", "login_url", "api_url", "notes"],
   link_group: ["name_zh", "name_en", "parent_id", "enabled", "sort"],
   quick_link: ["group_id", "group_name", "title", "url", "note", "tags", "sort"],
@@ -21,7 +21,7 @@ export const TABLES = {
 export const LOCAL_ONLY_TABLES = ["vault_item"];
 
 /** Tables mirrored to the cloud, parents before children (apply order). Never includes LOCAL_ONLY_TABLES. */
-export const SYNC_TABLES = ["party", "contact", "environment", "credential", "link_group", "quick_link", "trace", "enum_option", "tenant_map", "integration", "integration_step", "integration_item"];
+export const SYNC_TABLES = ["party", "environment", "credential", "link_group", "quick_link", "trace", "enum_option", "tenant_map", "contact", "integration", "integration_step", "integration_item"];
 /** Settings rows (meta) that are synced. The vault entry is write-once: see public/js/cloud/plan.js. */
 export const SYNC_META_KEYS = ["vault", "plan_url", "jira_base"];
 
@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS contact (
   party_id TEXT NOT NULL REFERENCES party(id) ON DELETE CASCADE,
   side TEXT NOT NULL CHECK (side IN ('party','lessen')),
   role TEXT, full_name TEXT NOT NULL, email TEXT, phone TEXT, address TEXT, notes TEXT,
+  map_id TEXT REFERENCES tenant_map(id) ON DELETE CASCADE,   -- set = a contact of one tenant mapping (source side or Lessen owner), not of the whole party
   ${STAMPS}
 );
 

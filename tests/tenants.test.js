@@ -78,7 +78,7 @@ test("helpers: names per language, selectable options, base stage fallback; rout
   assert.equal(parseRoute("#/int/settings").name, "settings");
 });
 
-import { partyRow, mapRow, mapChanges, showMapping, isDirect, blankMap, blankContact, contactsOf, snapshot, STEP_KEYS } from "../public/js/core/wizardLogic.js";
+import { partyRow, mapRow, mapChanges, showMapping, isDirect, blankMap, blankContact, contactsOf, tenantContactsOf, snapshot, STEP_KEYS } from "../public/js/core/wizardLogic.js";
 import { toggleSection, finishSection, openAll, closeAll, allChecked } from "../public/js/core/reviewLogic.js";
 
 test("wizard rows: the old box keeps its value, only known columns are sent, removed mappings are listed", () => {
@@ -86,7 +86,7 @@ test("wizard rows: the old box keeps its value, only known columns are sent, rem
   assert.equal(partyRow({ name: "A", platform_type: "multi", direct_map: 0 }).direct_map, 0);
   assert.equal(partyRow({ name: "A", platform_type: null, direct_map: 1 }).direct_map, null);
   assert.equal("junk" in partyRow({ name: "A", junk: 1 }), false);
-  assert.deepEqual(mapRow({ id: "m", src_id: "", lessen_code: "W" }, "p"), { party_id: "p", src_name: null, src_id: null, contact_name: null, contact_email: null, contact_phone: null, lessen_name: null, lessen_code: "W", lessen_id: null, stage_id: null, notes: null });
+  assert.deepEqual(mapRow({ id: "m", src_id: "", lessen_code: "W" }, "p"), { party_id: "p", src_name: null, src_id: null, lessen_name: null, lessen_code: "W", lessen_id: null, stage_id: null, notes: null });
   const a = blankMap("a"), b = blankMap("b");
   assert.deepEqual(mapChanges([a, b], [b]).remove, ["a"]);
   assert.equal(showMapping({ platform_type: null }, []), false);
@@ -131,6 +131,36 @@ test("contacts keep an address and a note; an older database gains the columns",
   for (let run = 0; run < 2; run++) {
     const d = openDb(file);
     assert.ok(d.prepare("PRAGMA table_info(contact)").all().some((x) => x.name === "address"));
+    d.close();
+  }
+  rmSync(dir, { recursive: true, force: true });
+});
+test("tenant contacts: kept apart from the party's own, source side first, and a change to them counts", () => {
+  const a = blankContact("a", "lessen", "m1"), b = blankContact("b", "party", "m1"), c = blankContact("c", "party"), d = blankContact("d", "party", "m2");
+  assert.deepEqual(tenantContactsOf([a, b, c, d], "m1").map((x) => x.id), ["b", "a"]);
+  assert.deepEqual(contactsOf([a, b, c, d], "party").map((x) => x.id), ["c"], "tenant contacts are not party contacts");
+  assert.notEqual(snapshot({}, [], [c]), snapshot({}, [], [{ ...c, map_id: "m1" }]));
+});
+
+test("database: a contact can belong to a mapping and goes with it; old source-tenant contacts become contact rows once", () => {
+  const db = openDb(":memory:");
+  route(db, "PUT", "/api/party/p1", { kind: "vendor", name: "Plat", platform_type: "multi" });
+  route(db, "PUT", "/api/tenant_map/m1", { party_id: "p1", src_name: "Walgreens" });
+  route(db, "PUT", "/api/contact/c1", { party_id: "p1", map_id: "m1", side: "lessen", full_name: "Sam" });
+  route(db, "PUT", "/api/contact/c2", { party_id: "p1", side: "party", full_name: "Dana" });
+  assert.equal(route(db, "GET", "/api/all").contact.find((c) => c.id === "c1").map_id, "m1");
+  assert.ok(SYNC_TABLES.indexOf("tenant_map") < SYNC_TABLES.indexOf("contact"), "mappings sync before the contacts that point at them");
+  route(db, "DELETE", "/api/tenant_map/m1");
+  assert.deepEqual(route(db, "GET", "/api/all").contact.map((c) => c.id), ["c2"]);
+  db.close();
+  const dir = mkdtempSync(join(tmpdir(), "wd-tcontact-")), file = join(dir, "old.db");
+  const old = openDb(file);
+  old.exec(`INSERT INTO party (id, kind, name) VALUES ('p','vendor','Plat'); INSERT INTO tenant_map (id, party_id, src_name, contact_name, contact_email) VALUES ('m','p','W','Dana','d@example.test'), ('n','p','X',NULL,NULL);
+    DELETE FROM meta WHERE key = 'tenant_contacts_moved';`);
+  old.close();
+  for (let run = 0; run < 2; run++) {
+    const d = openDb(file), cs = route(d, "GET", "/api/all").contact;
+    assert.equal(cs.length, 1); assert.deepEqual([cs[0].id, cs[0].map_id, cs[0].side, cs[0].full_name, cs[0].email], ["tc-m", "m", "party", "Dana", "d@example.test"]);
     d.close();
   }
   rmSync(dir, { recursive: true, force: true });

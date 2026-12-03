@@ -39,7 +39,8 @@ function draw(root, host, w) {
   host.guard(() => isDirty(w));
   const again = (focus = "") => { w.focus = focus; draw(root, host, w); };
   if (w.focus) root.querySelector(`[name="${w.focus}"]`)?.focus();
-  else if (w.edit || w.cedit) root.querySelector(".map-editor input,.map-editor select")?.focus();
+  else if (w.cedit) root.querySelector(".contact-editor input")?.focus();
+  else if (w.edit) root.querySelector(".map-editor input,.map-editor select")?.focus();
   w.focus = "";
   const cur = root.querySelector(".wiz-steps [aria-current]");   // on a phone the stepper scrolls sideways: keep the current step in view
   if (cur) { const ol = cur.closest(".wiz-steps"); ol.scrollLeft += cur.getBoundingClientRect().left - ol.getBoundingClientRect().left - 8; }
@@ -100,13 +101,15 @@ function reviewAct(act, b, w) {
   if (act === "review-close-all") w.review = closeAll(w.review);
 }
 
+const dropTenantContacts = (w, mapId) => { w.contacts = w.contacts.filter((c) => c.map_id !== mapId); w.cedit = null; };
+
 function editorAct(act, b, w) {
   const id = b?.dataset.id;
   if (act === "add-map") { const nid = uuid(); w.edit = { id: nid, isNew: true, draft: blankMap(nid, defaultStageId()) }; }
   if (act === "open-map") { const m = w.maps.find((x) => x.id === id); w.edit = w.edit?.id === id ? null : { id, isNew: false, draft: { ...m } }; }
-  if (act === "map-cancel") w.edit = null;
-  if (act === "map-remove") { w.maps = w.maps.filter((m) => m.id !== w.edit.draft.id); w.edit = null; }
-  if (act === "add-contact") openContactEditor(w, { side: b.dataset.side, uuid: uuid() });
+  if (act === "map-cancel") { if (w.edit.isNew) dropTenantContacts(w, w.edit.id); w.edit = null; }   // a mapping that was never added keeps no contacts
+  if (act === "map-remove") { dropTenantContacts(w, w.edit.draft.id); w.maps = w.maps.filter((m) => m.id !== w.edit.draft.id); w.edit = null; }
+  if (act === "add-contact") openContactEditor(w, { side: b.dataset.side, uuid: uuid(), mapId: b.dataset.map || null });
   if (act === "open-contact") openContactEditor(w, { id });
   if (act === "contact-cancel") w.cedit = null;
   if (act === "contact-remove") removeContact(w);

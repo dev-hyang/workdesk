@@ -4,6 +4,7 @@ import { t } from "../core/i18n.js";
 import { data } from "../core/state.js";
 import { tenantStageLabel } from "../core/enumLabels.js";
 import { tenantOption, baseOf } from "../core/enumOptions.js";
+import { sourceContactName } from "../core/tenantView.js";
 import { badge } from "./detailParts.js";
 import { STAGE_TONE } from "./enums.js";
 
@@ -27,5 +28,5 @@ export function tenantCardHtml(m, party) {
   return `<li class="ui-row pcard" data-variant="card"><a class="pcard-link" href="#/p/${encodeURIComponent(party.id)}">
     <span class="pr-main"><strong>${esc(m.lessen_name || m.src_name || "—")}</strong><small>${sub(m.lessen_code, m.lessen_id && `ID ${m.lessen_id}`) || "&nbsp;"}</small></span>
     <span class="pr-badges">${statusBadge(m)}${platform}${type}</span>
-    <small class="pcard-meta">${esc(t("map.src"))}: ${sub(party.name, m.src_name, m.src_id && `ID ${m.src_id}`, m.contact_name)}</small></a></li>`;
+    <small class="pcard-meta">${esc(t("map.src"))}: ${sub(party.name, m.src_name, m.src_id && `ID ${m.src_id}`, sourceContactName(data, m.id))}</small></a></li>`;
 }

@@ -49,6 +49,8 @@ export const enInt = {
   "wiz.noPlatform": "Only platforms have tenant mappings. Pick a platform type (single or multi) on the Basics step to add some.",
   "wiz.rvEmpty": "Nothing entered.", "wiz.rvNext": "Checked, next", "wiz.rvDone": "Checked", "wiz.checked": "Checked", "wiz.unchecked": "Not checked yet", "wiz.rvCount": "{n} of {total} checked", "wiz.rvAll": "all checked, ready to save",
   "wiz.openAll": "Open all", "wiz.closeAll": "Close all",
+  "wiz.tContacts": "Tenant contacts (optional)", "wiz.tContactsHint": "Someone at the source tenant, and who owns it at Lessen. Leave empty if the platform contacts are enough.",
+  "wiz.addSrcContact": "Add source contact", "wiz.addOwner": "Add Lessen owner", "wiz.srcShort": "Source contact", "wiz.ownerShort": "Lessen owner",
   "wiz.errBasics": "Fill in the required fields first (the name).", "wiz.errFields": "Check the highlighted fields first.", "wiz.errEditing": "Finish or cancel the open editor first.",
   "map.src": "Source (3rd-party platform)", "map.lessen": "Lessen", "map.contact": "Source tenant contact", "map.status": "Mapping status", "map.statusHint": "Each tenant has its own status, separate from the platform's. Names are edited under Integrations › Settings › Status names.", "map.noStatus": "No status",
   "map.srcIdRequired": "Required: the tenant's ID on the 3rd-party platform.", "map.srcIdOptional": "Optional: fill it in if the tenant already exists on the platform.",

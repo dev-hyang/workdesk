@@ -6,6 +6,7 @@ import { showMapping } from "../core/wizardLogic.js";
 import { field } from "./formFields.js";
 import { mapFields } from "./mapFields.js";
 import { mapCardHtml } from "./mapCard.js";
+import { tenantContactsHtml } from "./wizardContacts.js";
 
 const grid = (fields, values) => `<div class="grid">${fields.map((f) => field(f, values)).join("")}</div>`;
 
@@ -14,7 +15,7 @@ function editorHtml(w) {
   const secs = groupFields(mapFields({ keepStage: draft.stage_id || "" })).map((g) => `<h4 class="fsec">${esc(g.title)}</h4>${grid(g.fields, draft)}`).join("");
   const remove = isNew ? "" : `<button type="button" class="ui-btn" data-tone="danger" data-act="map-remove">${esc(t("map.remove"))}</button>`;
   return `<li class="map-editor-li"><form class="map-editor" autocomplete="off" aria-label="${esc(t(isNew ? "map.new" : "map.edit"))}">${secs}
-    <div class="map-editor-acts">${remove}<span class="grow"></span><button type="button" class="ui-btn" data-tone="ghost" data-act="map-cancel">${esc(t("common.cancel"))}</button><button type="submit" class="ui-btn" data-tone="primary">${esc(t("map.done"))}</button></div></form></li>`;
+    <div class="map-editor-acts">${remove}<span class="grow"></span><button type="button" class="ui-btn" data-tone="ghost" data-act="map-cancel">${esc(t("common.cancel"))}</button><button type="submit" class="ui-btn" data-tone="primary">${esc(t("map.done"))}</button></div></form></li>${tenantContactsHtml(w, draft.id)}`;
 }
 
 export function mappingStepHtml(w) {

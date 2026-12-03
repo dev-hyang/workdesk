@@ -27,6 +27,6 @@ export async function saveWizard(w) {
   const m = mapChanges(w.original, w.maps), c = mapChanges(w.originalContacts, w.contacts);
   for (const x of m.upsert) await saveRow("tenant_map", x.id, mapRow(x, w.id));
   for (const x of c.upsert) await saveRow("contact", x.id, contactRow(x, w.id, x.side));
+  for (const id of c.remove) await deleteRow("contact", id);   // before the mappings: a mapping takes its contacts with it
   for (const id of m.remove) await deleteRow("tenant_map", id);
-  for (const id of c.remove) await deleteRow("contact", id);
 }
