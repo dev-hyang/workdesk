@@ -1,6 +1,10 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.22", title: { zh: "顶部栏和页面内容在笔记本上对齐了", en: "The top bar and the page content now line up on a laptop" }, items: [
+    { k: "better", zh: "顶部栏、二级菜单和正文用同一个内容宽度（最宽 1100px）并居中，宽屏上左右边线一致；顶部栏的背景和底线仍然铺满。", en: "The top bar, sub-menu and page body share one content width (up to 1100px), centered, so their left and right edges match on wide screens; the bar's background and line still span the full width." },
+    { k: "better", zh: "手机上没有变化。", en: "Nothing changes on a phone." },
+  ] },
   { v: "2026-12-03.21", title: { zh: "集成状态有了更全的默认值，没人用的状态可以删除", en: "A fuller set of default integration statuses; unused statuses can be deleted" }, items: [
     { k: "new", zh: "租户状态默认多了「需求确认」「测试中」「暂停」，按生命周期顺序排列：启动中 → 需求确认 → 开发中 → 测试中 → 已发布 → 已上线，「暂停」放最后。", en: "Tenant statuses now also include Requirements, Testing and On hold, in lifecycle order: Initiated → Requirements → Building → Testing → Released → Live, with On hold last." },
     { k: "new", zh: "没有映射在用的租户状态可以删除（打开它，「更多」里选「删除」）；在用的只能禁用。四个固定阶段只能改名。", en: "A tenant status no mapping uses can be deleted (open it, More › Delete); one in use can only be disabled. The four fixed stages can only be renamed." },
