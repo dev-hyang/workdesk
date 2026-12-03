@@ -18,7 +18,7 @@ test("a new database gets the default status names once, for both sets", () => {
   assert.deepEqual(all.enum_option.map((o) => o.id).sort(), [...DEFAULT_ENUMS, ...EXTRA_TENANT_ENUMS].map((o) => o.id).sort());
   assert.equal(optionsOf(all.enum_option, "stage").length, 4);
   assert.equal(optionsOf(all.enum_option, "tenant_stage").length, 4 + EXTRA_TENANT_ENUMS.length);
-  assert.deepEqual(optionsOf(all.enum_option, "tenant_stage").map((o) => o.id), ["ts-initiated", "ts-requirements", "ts-building", "ts-testing", "ts-released", "ts-live", "ts-hold"], "in lifecycle order");
+  assert.deepEqual(optionsOf(all.enum_option, "tenant_stage").map((o) => o.id), ["ts-initiated", "ts-requirements", "ts-building", "ts-testing", "ts-released", "ts-live", "ts-hold", "ts-retired"], "in lifecycle order");
   assert.ok(SYNC_TABLES.indexOf("enum_option") < SYNC_TABLES.indexOf("tenant_map"), "statuses sync before the mappings that point at them");
   db.close();
 });

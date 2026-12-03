@@ -1,6 +1,10 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.28", title: { zh: "集成 › 设置：补上默认的状态名称", en: "Integrations › Settings: default status names added" }, items: [
+    { k: "fix", zh: "网页版「平台 / 客户的集成阶段」和「租户映射状态」原来是空的、点不了，现在已有默认值：4 个集成阶段，8 个租户状态（启动中、需求确认、开发中、测试中、待上线、已上线、暂停、已完成/下线），都可以改名。", en: "On the web version the integration stages and tenant mapping statuses were empty and not clickable; they now have defaults: 4 stages and 8 tenant statuses, all renamable." },
+    { k: "better", zh: "租户状态里的「已发布」改叫「待上线」；你自己改过的名字不会被覆盖。", en: "The tenant status Released is now called Ready to go live; names you changed yourself are kept." },
+  ] },
   { v: "2026-12-03.27", title: { zh: "常用入口：分组数量一目了然，详情页更紧凑", en: "Quick links: group counts at a glance, a tidier detail page" }, items: [
     { k: "new", zh: "常用入口页顶部多了「各分组链接数」，点一个分组就直接筛选并跳到下面的列表，再点一次取消。", en: "The Quick links page has a Links by group card on top; tap a group to filter and jump down to the list, tap again to clear." },
     { k: "better", zh: "分组和子分组名字后面的数量改成小圆点。", en: "The number behind each group and sub-group name is now a small circle." },

@@ -48,7 +48,7 @@ test("sync end to end: push, pull newer, local delete is not resurrected, then i
   await call("PUT", "/api/meta/plan_url", { value: "https://notion.example.test/report" });
 
   let s = await runSync({ local, cloudDb });
-  assert.equal(s.toCloud, 4 + 5 + 11 + 8 + 3);   // party + contact + credential + plan_url + the 5 default link groups + their 11 default sub-groups + the 8 default status names + 3 more default tenant statuses
+  assert.equal(s.toCloud, 4 + 5 + 11 + 8 + 4);   // party + contact + credential + plan_url + the 5 default link groups + their 11 default sub-groups + the 8 default status names + 4 more default tenant statuses
   assert.deepEqual(idsOf(sb, "party"), ["p1"]);
   assert.equal(idsOf(sb, "credential").length, 1);
   assert.equal(Object.keys(sb.tables).some((t) => t.includes("vault_item")), false, "personal accounts / DB connections must never reach the cloud");
