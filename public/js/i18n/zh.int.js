@@ -28,6 +28,7 @@ export const zhInt = {
   "sec.basics": "基本信息", "sec.stageDates": "阶段与日期", "sec.details": "详细信息", "sec.access": "访问信息", "sec.secrets": "密文（已加密）", "sec.datesNotes": "日期与备注",
   "links.search": "按名称、地址、分组或标签搜索链接", "links.group": "分组", "links.sort": "排序", "links.sortNew": "最新创建在前", "links.sortOld": "最早创建在前", "links.sortName": "按名称 A–Z", "links.noMatch": "没有符合条件的链接。",
   "groups.title": "链接分组", "groups.intro": "快捷链接的分组。禁用后，新建链接时选不到它；只要还有链接在用，筛选里仍然能找到。", "groups.manage": "管理分组", "groups.new": "新建分组", "groups.edit": "编辑分组", "groups.nameZh": "中文名", "groups.nameEn": "英文名", "groups.status": "状态", "groups.enabled": "启用", "groups.disabled": "已禁用", "groups.links": "{n} 个链接", "groups.empty": "还没有分组。", "groups.formHint": "已禁用的分组不能用于新建链接。",
+  "view.title": "视图", "view.platform": "按平台", "view.client": "按客户", "view.tenants": "{n} 个租户",
   "form.discardTitle": "放弃修改？", "form.discardMsg": "这一页上输入的内容还没有保存。", "form.discard": "放弃",
   "enum.title": "状态名称", "enum.hint": "修改集成阶段的名称，管理租户映射的状态", "enum.intro": "中英文名称都可以改。名称可以重复；状态只能禁用，不会被删除。",
   "enum.stageSet": "平台 / 客户的集成阶段", "enum.stageHint": "四个固定阶段，可以改名；颜色和统计不变。",

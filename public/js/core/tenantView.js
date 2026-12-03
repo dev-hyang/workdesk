@@ -1,0 +1,29 @@
+// Pure: the two ways to read the same tenant mappings on the Clients / Vendors lists.
+//   Platform view: party cards with their tenants nested inside.
+//   Client view:   one card per tenant mapping (platform shown as a tag); parties without any mapping stay as their own card.
+import { norm } from "./search.js";
+
+/** Tenant mappings of one party, in the order they were created. */
+export const mapsOf = (data, partyId) => (data.tenant_map || []).filter((m) => m.party_id === partyId);
+
+const haystack = (m, p) => norm([m.src_name, m.src_id, m.contact_name, m.contact_email, m.lessen_name, m.lessen_code, m.lessen_id, p.name, p.short_name, p.code].filter(Boolean).join(" "));
+
+/**
+ * Entries of the Client view.
+ * parties = parties passing the dropdown filters (no text query); matched = Set of party ids matching the text query, or null when there is none.
+ * A tenant is kept when its party matches the query (then all its tenants show) or the tenant itself contains every query word.
+ * Returns [{ party, map }] where map is null for a party that has no tenant mappings.
+ */
+export function clientEntries(data, parties, matched, q = "") {
+  const tokens = norm(q).split(/\s+/).filter(Boolean);
+  const out = [];
+  for (const p of parties) {
+    const maps = mapsOf(data, p.id);
+    if (!maps.length) { if (!matched || matched.has(p.id)) out.push({ party: p, map: null }); continue; }
+    for (const m of maps) {
+      const hay = tokens.length ? haystack(m, p) : "";
+      if (!matched || matched.has(p.id) || tokens.every((tok) => hay.includes(tok))) out.push({ party: p, map: m });
+    }
+  }
+  return out;
+}

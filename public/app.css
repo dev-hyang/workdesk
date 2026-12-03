@@ -254,3 +254,11 @@ ul.rows{list-style:none;margin:0;padding:0}
 .grp-main{flex:1 1 160px;min-width:0;display:flex;flex-direction:column}
 .grp-main small{color:var(--muted)}
 .grp-row .chk{margin-right:0}
+
+/* Platform view: tenants nested in the platform card */
+.pcard{flex-wrap:wrap}
+.tenants{flex:0 0 100%;list-style:none;margin:0;padding:0 12px 12px 14px;display:grid;gap:6px}
+.tenant{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;min-height:44px;padding:6px 10px;border-radius:8px;background:var(--surface-2);color:inherit;text-decoration:none}
+.tenant:hover{outline:1px solid var(--brand)}
+.tenant-src{color:var(--muted);font-size:13px}
+.tenant .ui-badge{margin-left:auto}

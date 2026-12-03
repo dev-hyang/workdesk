@@ -1,7 +1,9 @@
 // One row card on the Clients / Vendors lists: profile summary, click = open details, ⋯ = actions.
 import { esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
-import { childrenOf } from "../core/state.js";
+import { childrenOf, data } from "../core/state.js";
+import { mapsOf } from "../core/tenantView.js";
+import { nestedTenantHtml } from "./tenantCard.js";
 import { formMenu } from "../../shared/ui-form.js";
 import { stageLabel } from "../core/enumLabels.js";
 import { badge } from "./detailParts.js";
@@ -20,7 +22,13 @@ function metaLine(p) {
   return bits.filter(Boolean).map(esc).join(" · ");
 }
 
-export function cardHtml(p) {
+/** nested = list the platform's tenants inside the card (Platform view). */
+const tenantsHtml = (p, nested) => {
+  const maps = nested ? mapsOf(data, p.id) : [];
+  return maps.length ? `<ul class="tenants" aria-label="${esc(t("view.tenants", { n: maps.length }))}">${maps.map((m) => nestedTenantHtml(m, p)).join("")}</ul>` : "";
+};
+
+export function cardHtml(p, nested = false) {
   const sub = [p.short_name, p.code, p.external_id].filter(Boolean).map(esc).join(" · ");
   const envs = ENVS.filter((k) => childrenOf("environment", p.id).some((e) => e.env === k)).map((k) => badge(ENV_TONE[k], t(`env.${k}`), 'data-size="sm" data-outline'));
   const platform = p.platform_type ? badge("neutral", t(`platform.${p.platform_type}`), 'data-size="sm" data-outline') : "";
@@ -30,5 +38,5 @@ export function cardHtml(p) {
   return `<li class="ui-row pcard" data-variant="card"${active ? "" : " data-off"}>
     <a class="pcard-link" href="#/p/${encodeURIComponent(p.id)}"><span class="pr-main"><strong>${esc(p.name)}</strong><small>${sub || "&nbsp;"}</small></span>
     <span class="pr-badges">${stage}${platform}${status}${envs.join("")}</span>
-    <small class="pcard-meta">${metaLine(p)}</small></a>${menuFor(p)}</li>`;
+    <small class="pcard-meta">${metaLine(p)}</small></a>${menuFor(p)}${tenantsHtml(p, nested)}</li>`;
 }

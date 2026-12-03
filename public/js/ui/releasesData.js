@@ -1,6 +1,11 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.12", title: { zh: "客户 / 供应商列表有两种看法：按平台、按客户", en: "Clients / Vendors lists have two views: by platform and by client" }, items: [
+    { k: "new", zh: "「按平台」：每个平台一张卡片，它的租户嵌套在卡片里（单租户一行，多租户多行）。", en: "By platform: one card per platform with its tenants nested inside (one row for single-tenant, several for multi-tenant)." },
+    { k: "new", zh: "「按客户」：每个租户映射一张卡片，卡片上带平台标签；没有映射的客户 / 供应商仍显示为自己的卡片。", en: "By client: one card per tenant mapping with the platform as a tag; clients and vendors without mappings still show as their own card." },
+    { k: "better", zh: "两种看法用筛选面板里的开关切换，客户和供应商页面都有，并记住你的选择；搜索也能搜到租户信息。", en: "Switch between them with the switch in the filter panel, on both Clients and Vendors; your choice is remembered and search also finds tenant details." },
+  ] },
   { v: "2026-12-03.11", title: { zh: "新建客户 / 供应商改成分步向导，平台可以映射多个租户", en: "New client / vendor is now a step-by-step wizard; platforms can map many tenants" }, items: [
     { k: "new", zh: "新建和编辑都改成两步：第一步填类型、名称、简称、平台类型和平台状态；第二步填日期、联系邮箱、备注等。", en: "Create and edit are now two steps: type, name, short name, platform type and platform status first; dates, email and notes second." },
     { k: "new", zh: "选了平台类型后可以勾选「直接映射成 Lessen 的一个客户 / 供应商」：勾选时只有一条映射（来源租户 ID 必填）；不勾选时可以用「添加租户映射」添加任意多条。", en: "Once a platform type is chosen, tick “maps directly to ONE Lessen client / vendor”: then there is exactly one mapping (source tenant ID required); otherwise add as many tenant mappings as you need." },
