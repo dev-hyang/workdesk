@@ -7,32 +7,42 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openDb } from "../server/db.js";
 import { route, HttpError } from "../server/api.js";
-import { DEFAULT_ENUMS } from "../server/migrateTenants.js";
+import { DEFAULT_ENUMS, EXTRA_TENANT_ENUMS } from "../server/migrateTenants.js";
 import { SYNC_TABLES } from "../server/schema.js";
 import { parseRoute, subTab } from "../public/js/core/route.js";
-import { optionName, optionsOf, selectableOptions, stageName, tenantOption, baseOf } from "../public/js/core/enumOptions.js";
+import { optionName, optionsOf, selectableOptions, stageName, tenantOption, baseOf, enumDeletable } from "../public/js/core/enumOptions.js";
 
 test("a new database gets the default status names once, for both sets", () => {
   const db = openDb(":memory:");
   const all = route(db, "GET", "/api/all");
-  assert.deepEqual(all.enum_option.map((o) => o.id).sort(), DEFAULT_ENUMS.map((o) => o.id).sort());
+  assert.deepEqual(all.enum_option.map((o) => o.id).sort(), [...DEFAULT_ENUMS, ...EXTRA_TENANT_ENUMS].map((o) => o.id).sort());
   assert.equal(optionsOf(all.enum_option, "stage").length, 4);
-  assert.equal(optionsOf(all.enum_option, "tenant_stage").length, 4);
+  assert.equal(optionsOf(all.enum_option, "tenant_stage").length, 4 + EXTRA_TENANT_ENUMS.length);
+  assert.deepEqual(optionsOf(all.enum_option, "tenant_stage").map((o) => o.id), ["ts-initiated", "ts-requirements", "ts-building", "ts-testing", "ts-released", "ts-live", "ts-hold"], "in lifecycle order");
   assert.ok(SYNC_TABLES.indexOf("enum_option") < SYNC_TABLES.indexOf("tenant_map"), "statuses sync before the mappings that point at them");
   db.close();
 });
 
-test("status names are renamed, never deleted; tenant statuses may share a name", () => {
+test("status names: stages are renamed only; a tenant status is deleted when unused; tenant statuses may share a name", () => {
   const db = openDb(":memory:");
   route(db, "PUT", "/api/enum_option/st-building", { domain: "stage", base: "building", name_en: "In development", name_zh: "研发中", enabled: 1, sort: 20 });
   route(db, "PUT", "/api/enum_option/ts-a", { domain: "tenant_stage", base: "building", name_zh: "谈判中", name_en: "Negotiating", enabled: 1, sort: 5 });
   route(db, "PUT", "/api/enum_option/ts-b", { domain: "tenant_stage", base: "building", name_zh: "谈判中", name_en: "Negotiating", enabled: 1, sort: 6 });
-  assert.throws(() => route(db, "DELETE", "/api/enum_option/ts-a"), (e) => e instanceof HttpError && e.status === 405);
+  assert.throws(() => route(db, "DELETE", "/api/enum_option/st-building"), (e) => e instanceof HttpError && e.status === 405, "the four stages stay");
+  route(db, "PUT", "/api/party/pp", { kind: "vendor", name: "P", platform_type: "multi" });
+  route(db, "PUT", "/api/tenant_map/mm", { party_id: "pp", stage_id: "ts-b" });
+  assert.throws(() => route(db, "DELETE", "/api/enum_option/ts-b"), (e) => e instanceof HttpError && e.status === 409, "a mapping uses it");
+  route(db, "DELETE", "/api/enum_option/ts-a");   // nothing uses it
+  assert.equal(route(db, "GET", "/api/all").enum_option.some((o) => o.id === "ts-a"), false);
+  route(db, "PUT", "/api/enum_option/ts-a", { domain: "tenant_stage", base: "building", name_zh: "谈判中", name_en: "Negotiating", enabled: 1, sort: 5 });
   assert.throws(() => route(db, "PUT", "/api/enum_option/bad", { domain: "nope", base: "live", name_zh: "x", name_en: "x" }), /Rejected by database/);
   const rows = route(db, "GET", "/api/all").enum_option;
   assert.equal(stageName(rows, "building", "en", "Building"), "In development");
   assert.equal(stageName(rows, "building", "zh", "开发中"), "研发中");
   assert.equal(rows.filter((o) => o.name_en === "Negotiating").length, 2);
+  assert.equal(enumDeletable(rows.find((o) => o.id === "ts-b"), [{ stage_id: "ts-b" }]), false);
+  assert.equal(enumDeletable(rows.find((o) => o.id === "ts-a"), []), true);
+  assert.equal(enumDeletable(rows.find((o) => o.id === "st-live"), []), false);
   db.close();
 });
 
@@ -60,7 +70,7 @@ test("an old database gains party.direct_map and the default names, and a second
   for (let run = 0; run < 2; run++) {
     const db = openDb(file), all = route(db, "GET", "/api/all");
     assert.equal(all.party[0].direct_map, null);
-    assert.equal(all.enum_option.length, DEFAULT_ENUMS.length);
+    assert.equal(all.enum_option.length, DEFAULT_ENUMS.length + EXTRA_TENANT_ENUMS.length);
     db.close();
   }
   rmSync(dir, { recursive: true, force: true });

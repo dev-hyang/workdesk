@@ -38,7 +38,7 @@ export const enInt = {
   "item.title": "Items", "item.add": "Add", "item.empty": "Nothing under this step yet.", "item.step": "Step", "item.noStep": "Not tied to one step", "item.titleField": "Title", "item.linkType": "Type", "item.happenedOn": "Date",
   "ilinks.search": "Search links by title, address or type", "ilinks.none": "No links yet", "ilinks.noneHint": "Add Jira tickets, Confluence docs, client API and repo links, tag them with the step they belong to.", "intg.links": "Integration links", "intg.allLinks": "All links",
   "form.discardTitle": "Discard changes?", "form.discardMsg": "What you typed on this page has not been saved.", "form.discard": "Discard",
-  "enum.title": "Status names", "enum.hint": "Rename the integration stages and manage tenant mapping statuses", "enum.intro": "Names shown in Chinese and English. Names may repeat; they are never deleted, only disabled.",
+  "enum.title": "Status names", "enum.hint": "Rename the integration stages and manage tenant mapping statuses", "enum.intro": "Names shown in Chinese and English. Names may repeat. A tenant status nothing uses can be deleted (open it, More › Delete); one in use can only be disabled.",
   "enum.stageSet": "Platform / client integration stage", "enum.stageHint": "The four fixed stages. You can rename them; the colour and counts stay the same.",
   "enum.tenantSet": "Tenant mapping status", "enum.tenantHint": "The status of one tenant on a platform. Add your own names; each one stands for a base stage.",
   "enum.new": "New status", "enum.edit": "Edit status", "enum.base": "Counts as", "enum.baseHint": "Decides the colour and which stage it is counted under.", "enum.enabledHint": "A disabled status cannot be picked for new mappings.",

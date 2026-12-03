@@ -38,7 +38,7 @@ export const zhInt = {
   "item.title": "内容", "item.add": "添加", "item.empty": "这一步还没有内容。", "item.step": "所属步骤", "item.noStep": "不属于某一步", "item.titleField": "标题", "item.linkType": "类型", "item.happenedOn": "日期",
   "ilinks.search": "按标题、网址或类型搜索链接", "ilinks.none": "还没有链接", "ilinks.noneHint": "可以添加 Jira 工单、Confluence 文档、客户 API 和代码仓库链接，并标注所属步骤。", "intg.links": "集成链接", "intg.allLinks": "全部链接",
   "form.discardTitle": "放弃修改？", "form.discardMsg": "这一页上输入的内容还没有保存。", "form.discard": "放弃",
-  "enum.title": "状态名称", "enum.hint": "修改集成阶段的名称，管理租户映射的状态", "enum.intro": "中英文名称都可以改。名称可以重复；状态只能禁用，不会被删除。",
+  "enum.title": "状态名称", "enum.hint": "修改集成阶段的名称，管理租户映射的状态", "enum.intro": "中英文名称都可以改。名称可以重复。没人在用的租户状态可以删除（打开它，「更多」里选「删除」）；在用的只能禁用。",
   "enum.stageSet": "平台 / 客户的集成阶段", "enum.stageHint": "四个固定阶段，可以改名；颜色和统计不变。",
   "enum.tenantSet": "租户映射状态", "enum.tenantHint": "平台上某一个租户的集成状态。可以自己加名称，每个名称对应一个基础阶段。",
   "enum.new": "新建状态", "enum.edit": "编辑状态", "enum.base": "归入阶段", "enum.baseHint": "决定颜色，以及统计时算在哪个阶段。", "enum.enabledHint": "已禁用的状态不能用于新的映射。",

@@ -1,10 +1,10 @@
 // Integrations › Settings › Status names: rename the integration stages and manage the tenant-mapping statuses (zh + en).
-// Options are never deleted, only disabled; the same name may be used twice on purpose (rows are told apart by id).
+// The four stages are renamed only; a tenant status can be deleted when no mapping uses it, otherwise disabled. The same name may be used twice (rows are told apart by id).
 import { esc, uuid } from "../core/util.js";
 import { t, getLang } from "../core/i18n.js";
 import { data } from "../core/state.js";
-import { saveRow } from "../core/api.js";
-import { optionsOf, optionName } from "../core/enumOptions.js";
+import { saveRow, deleteRow } from "../core/api.js";
+import { optionsOf, optionName, enumDeletable } from "../core/enumOptions.js";
 import { openForm } from "./formKit.js";
 import { changed } from "./linkForms.js";
 import { badge } from "./detailParts.js";
@@ -28,6 +28,8 @@ function optionForm(domain, o = null) {
       await saveRow("enum_option", o?.id || uuid(), row);
       await changed("common.saved");
     },
+    deleteName: o && optionName(o, lang()),
+    onDelete: o && enumDeletable(o, data.tenant_map) ? async () => { await deleteRow("enum_option", o.id); await changed("common.deleted"); } : undefined,
   });
 }
 

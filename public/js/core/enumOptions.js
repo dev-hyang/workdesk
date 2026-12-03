@@ -19,6 +19,9 @@ export function stageName(rows, code, lang, fallback) {
   return o ? optionName(o, lang) : fallback;
 }
 
+/** A tenant status may be deleted when no mapping uses it; the four fixed stages never. */
+export const enumDeletable = (o, maps) => o.domain === "tenant_stage" && !maps.some((m) => m.stage_id === o.id);
+
 /** The tenant-mapping option with this id, or null. */
 export const tenantOption = (rows, id) => (id && rows.find((o) => o.id === id && o.domain === "tenant_stage")) || null;
 

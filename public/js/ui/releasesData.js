@@ -1,6 +1,11 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.21", title: { zh: "集成状态有了更全的默认值，没人用的状态可以删除", en: "A fuller set of default integration statuses; unused statuses can be deleted" }, items: [
+    { k: "new", zh: "租户状态默认多了「需求确认」「测试中」「暂停」，按生命周期顺序排列：启动中 → 需求确认 → 开发中 → 测试中 → 已发布 → 已上线，「暂停」放最后。", en: "Tenant statuses now also include Requirements, Testing and On hold, in lifecycle order: Initiated → Requirements → Building → Testing → Released → Live, with On hold last." },
+    { k: "new", zh: "没有映射在用的租户状态可以删除（打开它，「更多」里选「删除」）；在用的只能禁用。四个固定阶段只能改名。", en: "A tenant status no mapping uses can be deleted (open it, More › Delete); one in use can only be disabled. The four fixed stages can only be renamed." },
+    { k: "better", zh: "原来的四个状态保持原样（包括你改过的名字），新增的三个只会添加一次。", en: "Your existing four statuses stay as they were, including any names you changed; the three new ones are added only once." },
+  ] },
   { v: "2026-12-03.20", title: { zh: "快捷链接有了默认的大类 / 小类，没人用的分组可以删除", en: "Quick links get default groups and sub-groups; unused groups can be deleted" }, items: [
     { k: "new", zh: "默认小类：运维下有日志、CI/CD、监控告警、云与集群；人事下有人事系统、薪酬与股权、报销、福利；项目下有代码仓库、任务、看板。知识库和 AI 不分小类。", en: "Default sub-groups: DevOps has Logs, CI/CD, Monitoring and Cloud & clusters; HR has HR systems, Pay & equity, Expenses and Benefits; Project has Repos, Tasks and Dashboards. Wikis and AI stay flat." },
     { k: "new", zh: "没有链接、也没有小类的分组可以删除（打开分组，右上角「更多」里选「删除」）；还在使用的只能禁用。", en: "A group with no links and no sub-groups can be deleted (open it, More › Delete); one still in use can only be disabled." },

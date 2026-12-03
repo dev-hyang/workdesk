@@ -62,6 +62,13 @@ function upsert(db, table, id, body, stamps = null) {
   db.prepare("DELETE FROM tombstone WHERE tbl = ? AND id = ?").run(table, id);
 }
 
+/** The four fixed stages can only be renamed; a tenant status can be deleted only when no mapping uses it (otherwise disable it). */
+function guardEnumDelete(db, id) {
+  const o = db.prepare("SELECT domain FROM enum_option WHERE id = ?").get(id);
+  if (o?.domain === "stage") throw new HttpError(405, "The four fixed stages can be renamed, not deleted");
+  if (db.prepare("SELECT COUNT(*) AS n FROM tenant_map WHERE stage_id = ?").get(id).n) throw new HttpError(409, "This status is in use by a tenant mapping: disable it instead");
+}
+
 /** A link group can be deleted only when nothing uses it (no links, no sub-groups); otherwise it can only be disabled. */
 function guardGroupDelete(db, id) {
   const links = db.prepare("SELECT COUNT(*) AS n FROM quick_link WHERE group_id = ?").get(id).n;
@@ -70,7 +77,7 @@ function guardGroupDelete(db, id) {
 }
 
 function remove(db, table, id, deletedAt = null) {
-  if (table === "enum_option") throw new HttpError(405, "Status names are disabled, not deleted");
+  if (table === "enum_option") guardEnumDelete(db, id);
   if (table === "link_group") guardGroupDelete(db, id);
   const { changes } = db.prepare(`DELETE FROM ${table} WHERE id = ?`).run(id);
   if (changes && !LOCAL_ONLY_TABLES.includes(table)) {
