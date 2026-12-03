@@ -62,7 +62,7 @@ import { filterLinks, NO_GROUP, activeFilters } from "../public/js/core/linkFilt
 
 test("filterLinks: search, group, 'no group', sort by created", () => {
   const ls = [
-    { id: "1", title: "Grafana", url: "https://g.example", group_name: "Log", created_at: "2026-01-01 10:00:00", tags: [] },
+    { id: "1", title: "Grafana", url: "https://g.example", group_name: "Log", created_at: "2026-01-01 10:00:00", tags: [], note: "Dashboards for logs" },
     { id: "2", title: "Workday", url: "https://w.example", group_name: "HR", created_at: "2026-03-01 10:00:00", tags: ["vpn"] },
     { id: "3", title: "Misc", url: "https://m.example", group_name: null, created_at: "2026-02-01 10:00:00" },
   ];
@@ -71,6 +71,7 @@ test("filterLinks: search, group, 'no group', sort by created", () => {
   assert.equal(ids({ sort: "old" }), "132");
   assert.equal(ids({ sort: "name" }), "132");
   assert.equal(ids({ q: "VPN", sort: "new" }), "2");
+  assert.equal(ids({ q: "dashboards", sort: "new" }), "1");   // the description is searched too
   assert.equal(ids({ group: "name:Log", sort: "new" }), "1");
   assert.equal(ids({ group: NO_GROUP, sort: "new" }), "3");
   assert.equal(activeFilters({ group: "Log" }), 1);

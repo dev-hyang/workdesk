@@ -3,10 +3,10 @@
 
 export const TABLES = {
   party: ["kind", "name", "short_name", "code", "external_id", "onboarding_date", "live_date", "status", "stage", "platform_type", "direct_map", "integration_types", "address", "email", "notes"],
-  contact: ["party_id", "side", "role", "full_name", "email", "phone"],
+  contact: ["party_id", "side", "role", "full_name", "email", "phone", "address", "notes"],
   environment: ["party_id", "env", "login_url", "api_url", "notes"],
-  link_group: ["name_zh", "name_en", "enabled", "sort"],
-  quick_link: ["group_id", "group_name", "title", "url", "tags", "sort"],
+  link_group: ["name_zh", "name_en", "parent_id", "enabled", "sort"],
+  quick_link: ["group_id", "group_name", "title", "url", "note", "tags", "sort"],
   trace: ["party_id", "jira_key", "title", "service", "repo_url", "owner", "developer", "doc_url", "status", "notes"],
   vault_item: ["kind", "label", "env", "tenant", "url", "username", "engine", "host", "port", "db_name", "secret_enc", "notes"],
   enum_option: ["domain", "base", "name_zh", "name_en", "enabled", "sort"],
@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS contact (
   id TEXT PRIMARY KEY,
   party_id TEXT NOT NULL REFERENCES party(id) ON DELETE CASCADE,
   side TEXT NOT NULL CHECK (side IN ('party','lessen')),
-  role TEXT, full_name TEXT NOT NULL, email TEXT, phone TEXT,
+  role TEXT, full_name TEXT NOT NULL, email TEXT, phone TEXT, address TEXT, notes TEXT,
   ${STAMPS}
 );
 
@@ -84,6 +84,7 @@ CREATE TABLE IF NOT EXISTS credential (
 CREATE TABLE IF NOT EXISTS link_group (
   id TEXT PRIMARY KEY,
   name_zh TEXT NOT NULL, name_en TEXT NOT NULL,
+  parent_id TEXT,   -- a top-level group's id when this is a sub-group (one level only; no FK so sync order does not matter)
   enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0,1)), sort INTEGER NOT NULL DEFAULT 0,
   ${STAMPS}
 );
@@ -91,7 +92,7 @@ CREATE TABLE IF NOT EXISTS link_group (
 CREATE TABLE IF NOT EXISTS quick_link (
   id TEXT PRIMARY KEY,
   group_id TEXT REFERENCES link_group(id) ON DELETE SET NULL,
-  group_name TEXT, title TEXT NOT NULL, url TEXT NOT NULL,
+  group_name TEXT, title TEXT NOT NULL, url TEXT NOT NULL, note TEXT,
   tags TEXT NOT NULL DEFAULT '[]', sort INTEGER NOT NULL DEFAULT 0,
   ${STAMPS}
 );

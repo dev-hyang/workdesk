@@ -4,7 +4,7 @@ import { t, getLang } from "../core/i18n.js";
 import { data, refresh } from "../core/state.js";
 import { saveRow, deleteRow } from "../core/api.js";
 import { parseLinks, KNOWN_TAGS } from "../core/linkImport.js";
-import { selectableGroups, groupName } from "../core/linkGroups.js";
+import { selectableGroups, groupLabel } from "../core/linkGroups.js";
 import { openForm } from "./formKit.js";
 
 const lang = () => (getLang() === "zh" ? "zh" : "en");
@@ -15,25 +15,33 @@ export function linkForm(l = null) {
   const fields = [
     { name: "title", label: t("f.name"), required: true },
     { name: "url", label: t("f.url"), type: "url", required: true, full: true, placeholder: "https://" },
-    { name: "group_id", label: t("f.group"), type: "select", options: [{ v: "", l: "—" }, ...groups.map((g) => ({ v: g.id, l: groupName(g, lang()) + (g.enabled ? "" : ` (${t("groups.disabled")})`) }))], hint: t("groups.formHint") },
+    { name: "note", label: t("f.linkNote"), type: "textarea", full: true, rows: 3, hint: t("f.linkNoteHint") },
+    { name: "group_id", label: t("f.group"), type: "select", options: [{ v: "", l: "—" }, ...groups.map((g) => ({ v: g.id, l: groupLabel(g, data.link_group, lang()) + (g.enabled ? "" : ` (${t("groups.disabled")})`) }))], hint: t("groups.formHint") },
     { name: "tags", label: t("f.tags"), type: "checks", options: KNOWN_TAGS.map((k) => ({ v: k, l: t(`tag.${k}`) })) },
   ];
   openForm({
     title: t("title.link"), fields, values: l || { tags: [] }, deleteName: l?.title, rebuild: () => linkForm(l),
-    onSave: async (v) => { await saveRow("quick_link", l?.id || uuid(), { title: v.title, url: v.url, group_id: v.group_id, group_name: null, tags: v.tags }); await changed("common.saved"); },
+    onSave: async (v) => { await saveRow("quick_link", l?.id || uuid(), { title: v.title, url: v.url, note: (v.note || "").trim() || null, group_id: v.group_id, group_name: null, tags: v.tags }); await changed("common.saved"); },
     onDelete: l && (async () => { await deleteRow("quick_link", l.id); await changed("common.deleted"); }),
   });
 }
 
-/** Group id for an imported group name: an existing group (either language, any case) or a new custom one. */
-async function groupIdFor(name, known) {
-  if (!name) return null;
-  const hit = known.find((g) => [g.name_zh, g.name_en].some((x) => x.trim().toLowerCase() === name.trim().toLowerCase()));
+/** An existing group with this name (either language, any case) under  ("" = top level), or a new custom one. */
+async function ensureGroup(name, parentId, known) {
+  const n = name.trim().toLowerCase();
+  const hit = known.find((g) => (g.parent_id || "") === parentId && [g.name_zh, g.name_en].some((x) => x.trim().toLowerCase() === n));
   if (hit) return hit.id;
-  const g = { id: uuid(), name_zh: name.trim(), name_en: name.trim(), enabled: 1, sort: 100 };
+  const g = { id: uuid(), name_zh: name.trim(), name_en: name.trim(), parent_id: parentId || null, enabled: 1, sort: 100 };
   await saveRow("link_group", g.id, g);
   known.push(g);
   return g.id;
+}
+
+/** Group id for an imported group text: "Group" or "Group > Sub-group" (created when missing); null when empty. */
+async function groupIdFor(text, known) {
+  let id = null;
+  for (const name of String(text || "").split(/s*[>›]s*/).filter(Boolean).slice(0, 2)) id = await ensureGroup(name, id || "", known);
+  return id;
 }
 
 export function importForm() {

@@ -6,7 +6,8 @@ import { refresh, childrenOf } from "../core/state.js";
 import { encryptJson, decryptJson } from "../core/vault.js";
 import { openForm } from "./formKit.js";
 import { ensureUnlocked } from "./vaultGate.js";
-import { ENVS, CRED_KINDS, SECRET_FIELDS, ROLES, opts } from "./enums.js";
+import { ENVS, CRED_KINDS, SECRET_FIELDS, opts } from "./enums.js";
+import { contactFields } from "./contactFields.js";
 
 export const changed = async (msg) => { await refresh(); window.dispatchEvent(new Event("data-changed")); toast(t(msg)); };
 const remover = (table, id, after) => async () => { await deleteRow(table, id); after?.(); await changed("common.deleted"); };
@@ -15,11 +16,7 @@ const remover = (table, id, after) => async () => { await deleteRow(table, id); 
 export { partyWizard as partyForm } from "./wizard.js";
 
 export function contactForm(partyId, side, c = null) {
-  const fields = [
-    { name: "full_name", label: t("f.full_name"), required: true },
-    { name: "role", label: t("f.role"), type: "select", options: [{ v: "", l: "—" }, ...opts("role", ROLES[side])] },
-    { name: "email", label: t("f.email"), type: "email" }, { name: "phone", label: t("f.phone"), type: "tel" },
-  ];
+  const fields = contactFields(side);
   openForm({
     title: t("title.contact"), fields, values: c || {}, deleteName: c?.full_name, rebuild: () => contactForm(partyId, side, c),
     onSave: async (v) => { await saveRow("contact", c?.id || uuid(), { ...v, party_id: partyId, side }); await changed("common.saved"); },

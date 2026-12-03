@@ -78,19 +78,10 @@ test("helpers: names per language, selectable options, base stage fallback; rout
   assert.equal(parseRoute("#/int/settings").name, "settings");
 });
 
-import { stepProblems, partyRow, mapRow, mapChanges, showMapping, isDirect, blankMap, snapshot } from "../public/js/core/wizardLogic.js";
+import { partyRow, mapRow, mapChanges, showMapping, isDirect, blankMap, blankContact, contactsOf, snapshot, STEP_KEYS } from "../public/js/core/wizardLogic.js";
+import { toggleSection, finishSection, openAll, closeAll, allChecked } from "../public/js/core/reviewLogic.js";
 
-test("wizard rules: a directly mapped platform needs exactly one mapping with a source tenant ID", () => {
-  const plat = { platform_type: "multi", direct_map: 1 };
-  assert.deepEqual(stepProblems(plat, []).map((p) => p.key), ["wiz.errNeedMap"]);
-  assert.deepEqual(stepProblems(plat, [{ id: "a", src_id: "X" }, { id: "b", src_id: "Y" }]).map((p) => p.key), ["wiz.errOneMap"]);
-  assert.deepEqual(stepProblems(plat, [{ id: "a", src_id: "  " }]).map((p) => p.key), ["wiz.errSrcId"]);
-  assert.deepEqual(stepProblems(plat, [{ id: "a", src_id: "X" }]), []);
-  assert.deepEqual(stepProblems({ platform_type: "multi", direct_map: 0 }, [{ id: "a" }, { id: "b" }]), [], "not direct: any number, ID optional");
-  assert.deepEqual(stepProblems({ platform_type: null, direct_map: 1 }, []), [], "no platform type: nothing to map");
-});
-
-test("wizard rows: checkbox becomes 1 / 0 / null, only known columns are sent, removed mappings are listed", () => {
+test("wizard rows: the old box keeps its value, only known columns are sent, removed mappings are listed", () => {
   assert.equal(partyRow({ name: "A", platform_type: "multi", direct_map: 1, junk: 1 }).direct_map, 1);
   assert.equal(partyRow({ name: "A", platform_type: "multi", direct_map: 0 }).direct_map, 0);
   assert.equal(partyRow({ name: "A", platform_type: null, direct_map: 1 }).direct_map, null);
@@ -102,4 +93,45 @@ test("wizard rows: checkbox becomes 1 / 0 / null, only known columns are sent, r
   assert.equal(showMapping({ platform_type: null }, [a]), true);
   assert.equal(isDirect({ direct_map: "1" }), true);
   assert.notEqual(snapshot({ n: 1 }, [a]), snapshot({ n: 1 }, [{ ...a, src_id: "x" }]));
+});
+
+test("wizard has five steps; contacts are listed per side and count as a change", () => {
+  assert.deepEqual(STEP_KEYS, ["basics", "details", "contacts", "mapping", "review"]);
+  const p = blankContact("c1", "party"), l = blankContact("c2", "lessen");
+  assert.deepEqual(contactsOf([p, l], "lessen").map((c) => c.id), ["c2"]);
+  assert.notEqual(snapshot({ n: 1 }, [], [p]), snapshot({ n: 1 }, [], [{ ...p, address: "1 Main St" }]));
+  assert.notEqual(snapshot({ n: 1 }, [], []), snapshot({ n: 1 }, [], [p]));
+});
+
+test("review sections: opening another folds the previous and marks it checked; open all / close all do not", () => {
+  let r = { open: [0], checked: [] };
+  r = toggleSection(r, 1);
+  assert.deepEqual(r, { open: [1], checked: [0] });
+  r = toggleSection(r, 1);                                   // closing by hand does not check
+  assert.deepEqual(r, { open: [], checked: [0] });
+  r = openAll(r, 4); assert.deepEqual(r.open, [0, 1, 2, 3]);
+  r = toggleSection(r, 2); assert.deepEqual(r.checked, [0], "more than one was open: nothing is marked");
+  r = finishSection({ open: [2], checked: [0] }, 2, 4); assert.deepEqual(r, { open: [3], checked: [0, 2] });
+  r = finishSection(r, 3, 4); assert.deepEqual(r, { open: [], checked: [0, 2, 3] });
+  assert.equal(allChecked({ checked: [0, 1, 2, 3] }, 4), true);
+  assert.deepEqual(closeAll({ open: [1], checked: [1] }), { open: [], checked: [1] });
+});
+
+test("contacts keep an address and a note; an older database gains the columns", () => {
+  const db = openDb(":memory:");
+  route(db, "PUT", "/api/party/p1", { kind: "client", name: "Acme" });
+  route(db, "PUT", "/api/contact/c1", { party_id: "p1", side: "party", full_name: "Dana", address: "1 Main St", notes: "prefers email" });
+  const c = route(db, "GET", "/api/all").contact[0];
+  assert.equal(c.address, "1 Main St"); assert.equal(c.notes, "prefers email");
+  db.close();
+  const dir = mkdtempSync(join(tmpdir(), "wd-contact-")), file = join(dir, "old.db");
+  const old = new DatabaseSync(file);
+  old.exec(`CREATE TABLE contact (id TEXT PRIMARY KEY, party_id TEXT NOT NULL, side TEXT NOT NULL, role TEXT, full_name TEXT NOT NULL, email TEXT, phone TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')));`);
+  old.close();
+  for (let run = 0; run < 2; run++) {
+    const d = openDb(file);
+    assert.ok(d.prepare("PRAGMA table_info(contact)").all().some((x) => x.name === "address"));
+    d.close();
+  }
+  rmSync(dir, { recursive: true, force: true });
 });

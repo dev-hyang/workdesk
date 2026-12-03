@@ -3,6 +3,7 @@
 //   #/int/clients|vendors   party lists        #/int/vaults[/<partyId>]  credentials vault
 //   #/int/settings[/names]  settings (status names)           #/p/<id>                 party detail
 //   #/me/profile|settings|releases   "我的" pages
+//   #/links/<id>            one quick link (detail)
 //   #/links/groups          manage quick-link groups
 //   #/i/<id>[/procedure|profile|links]   one integration (lifecycle)
 //   #/form                  create / edit page (content set by ui/formKit.js openForm)
@@ -28,6 +29,8 @@ export function parseRoute(hash, mode = "local") {
   const me = h.match(/^\/me\/(profile|settings|releases)$/);
   if (me) return { name: `me-${me[1]}`, section: "me" };
   if (h === "/links/groups") return { name: "link-groups", section: "links" };
+  const link = h.match(/^\/links\/([^/]+)$/);
+  if (link) return { name: "link", id: decodeURIComponent(link[1]), section: "links" };
   if (h === "/links") return { name: "links", section: "links" };
   if (mode === "local" && LOCAL_ONLY[h]) return { name: LOCAL_ONLY[h], section: "integrations" };
   return { name: "today", section: "today" };

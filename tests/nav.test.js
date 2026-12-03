@@ -27,6 +27,8 @@ const data = {
 test("routes: main menus, integrations tabs, old links, local-only pages", () => {
   assert.deepEqual(parseRoute("", "local"), { name: "today", section: "today" });
   assert.equal(parseRoute("#/links").section, "links");
+  assert.deepEqual(parseRoute("#/links/a%20b"), { name: "link", id: "a b", section: "links" });
+  assert.equal(parseRoute("#/links/groups").name, "link-groups");
   assert.deepEqual(parseRoute("#/int/vendors"), { name: "list", kind: "vendor", section: "integrations" });
   assert.equal(parseRoute("#/clients").kind, "client");
   assert.equal(parseRoute("#/int/vaults/abc%20d").partyId, "abc d");

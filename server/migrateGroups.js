@@ -37,6 +37,9 @@ function convertLegacyNames(db) {
 export function migrateLinkGroups(db) {
   const cols = db.prepare("PRAGMA table_info(quick_link)").all().map((c) => c.name);
   if (!cols.includes("group_id")) db.exec("ALTER TABLE quick_link ADD COLUMN group_id TEXT REFERENCES link_group(id) ON DELETE SET NULL");
+  if (!cols.includes("note")) db.exec("ALTER TABLE quick_link ADD COLUMN note TEXT");   // what the portal is used for
+  const gcols = db.prepare("PRAGMA table_info(link_group)").all().map((c) => c.name);
+  if (!gcols.includes("parent_id")) db.exec("ALTER TABLE link_group ADD COLUMN parent_id TEXT");   // sub-groups
   seedDefaults(db);
   convertLegacyNames(db);
 }

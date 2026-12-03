@@ -10,7 +10,7 @@ import { route } from "../server/api.js";
 import { DEFAULT_GROUPS } from "../server/migrateGroups.js";
 import { SYNC_TABLES } from "../server/schema.js";
 import { parseRoute } from "../public/js/core/route.js";
-import { groupName, selectableGroups, filterGroupOptions, groupLabelOf, groupKeyOf, countByGroup } from "../public/js/core/linkGroups.js";
+import { groupName, selectableGroups, filterGroupOptions, groupLabelOf, groupKeyOf, countByGroup, groupLabel, orderedGroups, sectionsOf, groupParentIdOf } from "../public/js/core/linkGroups.js";
 import { filterLinks } from "../public/js/core/linkFilter.js";
 
 test("a new database gets the default groups once", () => {
@@ -63,4 +63,31 @@ test("group helpers: names, selectable, filter options keep used disabled groups
 
 test("route: #/links/groups", () => {
   assert.deepEqual(parseRoute("#/links/groups"), { name: "link-groups", section: "links" });
+});
+
+test("sub-groups: one level, ordered under the parent, labelled with the path, filtered by the parent", () => {
+  const g = [
+    { id: "dev", name_zh: "开发", name_en: "Development", enabled: 1, sort: 10 },
+    { id: "dev-d", name_zh: "Dev 环境", name_en: "Dev environment", parent_id: "dev", enabled: 1, sort: 20 },
+    { id: "dev-s", name_zh: "Stage 环境", name_en: "Stage environment", parent_id: "dev", enabled: 1, sort: 30 },
+    { id: "hr", name_zh: "人事", name_en: "HR", enabled: 1, sort: 15 },
+    { id: "deep", name_zh: "x", name_en: "Too deep", parent_id: "dev-d", enabled: 1, sort: 40 },   // deeper than one level: shown as top-level
+    { id: "orph", name_zh: "y", name_en: "Orphan", parent_id: "gone", enabled: 1, sort: 50 },
+  ];
+  assert.deepEqual(orderedGroups(g).map((x) => x.id), ["dev", "dev-d", "dev-s", "hr", "deep", "orph"]);
+  assert.equal(groupLabel(g[1], g, "en"), "Development › Dev environment");
+  assert.equal(groupLabel(g[4], g, "en"), "Too deep");
+  const links = [{ id: "a", group_id: "dev-d" }, { id: "b", group_id: "dev" }, { id: "c", group_id: "hr" }, { id: "d", group_id: null }].map((l) => ({ ...l, title: l.id, url: "u", group_parent: groupParentIdOf(l, g) }));
+  const secs = sectionsOf(links, g, "en");
+  assert.deepEqual(secs.map((s) => [s.key, s.own.length, s.subs.map((x) => x.key)]), [["dev", 1, ["dev-d"]], ["hr", 1, []], ["", 1, []]]);
+  assert.deepEqual(filterLinks(links, { group: "dev", sort: "name" }).map((l) => l.id), ["a", "b"]);   // the parent also shows its sub-groups' links
+  assert.deepEqual(filterLinks(links, { group: "dev-d", sort: "name" }).map((l) => l.id), ["a"]);
+  assert.deepEqual(filterGroupOptions(g, [], "en").map((o) => o.l).slice(0, 3), ["Development", "Development › Dev environment", "Development › Stage environment"]);
+});
+
+test("an old database gains link_group.parent_id; sub-groups save and come back", () => {
+  const db = openDb(":memory:");
+  route(db, "PUT", "/api/link_group/sub1", { name_zh: "Dev 环境", name_en: "Dev environment", parent_id: "grp-devops", enabled: 1, sort: 15 });
+  assert.equal(route(db, "GET", "/api/all").link_group.find((x) => x.id === "sub1").parent_id, "grp-devops");
+  db.close();
 });

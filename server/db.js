@@ -4,6 +4,7 @@ import { dirname } from "node:path";
 import { SCHEMA, USAGE_COLS } from "./schema.js";
 import { migrateLinkGroups } from "./migrateGroups.js";
 import { addDirectMap, migrateTenants } from "./migrateTenants.js";
+import { migrateContacts } from "./migrateContacts.js";
 
 /** Databases created before 2026-12-02 had CHECK (ref_type IN ('link','party')) on usage: rebuild it without the CHECK. */
 function migrateUsage(db) {
@@ -31,6 +32,7 @@ export function openDb(path) {
   migrateParty(db);   // before SCHEMA: an existing party table must gain the new columns first
   addDirectMap(db);   // before SCHEMA: an existing party table must gain direct_map first
   db.exec(SCHEMA);
+  migrateContacts(db);   // after SCHEMA: contact.address / contact.notes on older databases
   migrateLinkGroups(db);   // after SCHEMA: quick_link.group_id + default groups + legacy group names
   migrateTenants(db);   // after SCHEMA: default names for the integration stages and tenant mapping statuses
   return db;

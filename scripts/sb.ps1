@@ -8,7 +8,7 @@
 # This script hands it to the CLI for THIS process only (SUPABASE_ACCESS_TOKEN), so the family-apps login stored by
 # `supabase login` (baby-log / home-pantry) is never replaced. Create the token once: Supabase dashboard (signed in as the
 # side-projects account) > Account > Access Tokens > Generate; paste it as the only line of `.supabase-token`.
-param([Parameter(Position = 0, Mandatory)][ValidateSet("query", "whoami")][string]$Cmd, [Parameter(ValueFromRemainingArguments)][string[]]$Rest)
+param([Parameter(Position = 0, Mandatory)][ValidateSet("query", "whoami", "link")][string]$Cmd, [Parameter(ValueFromRemainingArguments)][string[]]$Rest)
 $ErrorActionPreference = "Stop"
 $Ref = "rajawsmcfdqasdovxpga"   # side-projects (public project ref, same as in public/js/cloud/config.js)
 $root = Split-Path $PSScriptRoot -Parent
@@ -25,6 +25,15 @@ $env:PATH = "$($node.DirectoryName);$env:USERPROFILE\.supabase-cli\node_modules\
 
 $env:SUPABASE_ACCESS_TOKEN = $token   # process-scoped; gone when this script ends
 try {
-  if ($Cmd -eq "whoami") { supabase projects list -o json }
-  else { supabase db query --linked --project-ref $Ref @Rest }
+  $ErrorActionPreference = "Continue"   # show the CLI's own stderr instead of dying silently on it
+  # Run through cmd /c: called straight from PowerShell 5.1 the npm shim drops the CLI's stdout (query results), so a run looked like a silent exit 1.
+  $q = [string][char]34
+  $extra = ($Rest | ForEach-Object { $q + ($_ -replace $q, ($q + $q)) + $q }) -join " "
+  $cli = switch ($Cmd) {
+    "whoami" { "projects list -o json" }
+    "link" { "link --project-ref $Ref $extra" }   # once per checkout: saves the IPv4 pooler address in supabase\.temp (fixes DbConfigIpv6Error)
+    default { "db query --linked --project-ref $Ref $extra" }
+  }
+  cmd /c "supabase $cli 2>&1"
+  exit $LASTEXITCODE
 } finally { Remove-Item Env:\SUPABASE_ACCESS_TOKEN -ErrorAction SilentlyContinue }

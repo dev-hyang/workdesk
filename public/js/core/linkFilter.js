@@ -2,14 +2,14 @@
 import { NO_GROUP, groupKeyOf } from "./linkGroups.js";
 export { NO_GROUP };
 
-const text = (l) => `${l.title || ""} ${l.url || ""} ${l.group_name || ""} ${l.group_label || ""} ${(l.tags || []).join(" ")}`.toLowerCase();
+const text = (l) => `${l.title || ""} ${l.url || ""} ${l.note || ""} ${l.group_name || ""} ${l.group_label || ""} ${(l.tags || []).join(" ")}`.toLowerCase();
 const byCreated = (a, b) => String(a.created_at || "").localeCompare(String(b.created_at || "")) || String(a.id).localeCompare(String(b.id));
 
 /** view = { q, group ("" = all | NO_GROUP | group name), sort: "new" | "old" | "name" } */
 export function filterLinks(links, view) {
   const q = String(view.q || "").trim().toLowerCase();
   const list = links.filter((l) => {
-    if (view.group === NO_GROUP ? groupKeyOf(l) : view.group && groupKeyOf(l) !== view.group) return false;
+    if (view.group === NO_GROUP ? groupKeyOf(l) : view.group && groupKeyOf(l) !== view.group && l.group_parent !== view.group) return false;   // a parent group also shows its sub-groups' links
     return !q || text(l).includes(q);
   });
   if (view.sort === "name") return list.sort((a, b) => String(a.title).localeCompare(String(b.title)));

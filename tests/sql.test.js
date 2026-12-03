@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 
 const DIR = join(import.meta.dirname, "..", "supabase", "migrations");
-const MIGRATION = join(DIR, "001_workdesk_cloud.sql"), MIGRATION2 = join(DIR, "002_party_stage_platform.sql"), MIGRATION3 = join(DIR, "003_signin_log.sql"), MIGRATION4 = join(DIR, "004_link_groups.sql"), MIGRATION5 = join(DIR, "005_tenant_mapping.sql"), MIGRATION6 = join(DIR, "006_integrations.sql"), MIGRATION7 = join(DIR, "007_integration_items.sql");
+const MIGRATION = join(DIR, "001_workdesk_cloud.sql"), MIGRATION2 = join(DIR, "002_party_stage_platform.sql"), MIGRATION3 = join(DIR, "003_signin_log.sql"), MIGRATION4 = join(DIR, "004_link_groups.sql"), MIGRATION5 = join(DIR, "005_tenant_mapping.sql"), MIGRATION6 = join(DIR, "006_integrations.sql"), MIGRATION7 = join(DIR, "007_integration_items.sql"), MIGRATION8 = join(DIR, "008_link_note.sql"), MIGRATION9 = join(DIR, "009_link_subgroups.sql"), MIGRATION10 = join(DIR, "010_contact_address_notes.sql");
 const skip = !existsSync(MIGRATION) && "supabase/migrations/001_workdesk_cloud.sql not present (git-ignored, local only)";
 const OWNER = "11111111-1111-1111-1111-111111111111", OTHER = "22222222-2222-2222-2222-222222222222";
 const CIPHER = "v1.AAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAA";
@@ -32,6 +32,9 @@ before(async () => {
   if (existsSync(MIGRATION5)) { await db.exec(readFileSync(MIGRATION5, "utf8")); await db.exec(readFileSync(MIGRATION5, "utf8")); }   // so must 005
   if (existsSync(MIGRATION6)) { await db.exec(readFileSync(MIGRATION6, "utf8")); await db.exec(readFileSync(MIGRATION6, "utf8")); }   // and 006
   if (existsSync(MIGRATION7)) { await db.exec(readFileSync(MIGRATION7, "utf8")); await db.exec(readFileSync(MIGRATION7, "utf8")); }   // and 007
+  if (existsSync(MIGRATION8)) { await db.exec(readFileSync(MIGRATION8, "utf8")); await db.exec(readFileSync(MIGRATION8, "utf8")); }   // and 008
+  if (existsSync(MIGRATION9)) { await db.exec(readFileSync(MIGRATION9, "utf8")); await db.exec(readFileSync(MIGRATION9, "utf8")); }   // and 009
+  if (existsSync(MIGRATION10)) { await db.exec(readFileSync(MIGRATION10, "utf8")); await db.exec(readFileSync(MIGRATION10, "utf8")); }   // and 010 (contact address + notes)
 });
 after(async () => { await db?.close(); });
 
@@ -75,7 +78,7 @@ test("nobody has access until a user is added to ws_owner", { skip }, async () =
 test("owner with aal2 can write and read; secrets must be ciphertext", { skip }, async () => {
   await as("authenticated", OWNER, "aal2", async () => {
     await db.query("insert into public.ws_party (id, kind, name, integration_types) values ('p1','client','Acme','[\"api\"]')");
-    await db.query("insert into public.ws_contact (id, party_id, side, full_name) values ('c1','p1','party','Dana')");
+    await db.query("insert into public.ws_contact (id, party_id, side, full_name, address, notes) values ('c1','p1','party','Dana','1 Main St','prefers email')");
     await assert.rejects(() => db.query("insert into public.ws_credential (id, party_id, kind, label, secret_enc) values ('k0','p1','basic','x','hunter2')"), /check constraint/);
     await db.query("insert into public.ws_credential (id, party_id, kind, label, secret_enc) values ('k1','p1','basic','x', $1)", [CIPHER]);
     assert.equal(await count("ws_party"), 1);
@@ -129,13 +132,14 @@ test("deleting a party cascades to its children", { skip }, async () => {
 test("link groups: owner with MFA can use them, anon and other users cannot", { skip }, async () => {
   await as("authenticated", OWNER, "aal2", async () => {
     await db.query("insert into public.ws_link_group (id, name_zh, name_en) values ('grp-ai','AI','AI')");
-    await db.query("insert into public.ws_quick_link (id, title, url, group_id) values ('lg1','Claude','https://claude.ai','grp-ai')");
-    assert.equal(await count("ws_link_group"), 1);
+    await db.query("insert into public.ws_link_group (id, name_zh, name_en, parent_id) values ('grp-ai-sub','小类','Sub','grp-ai')");   // sub-group
+    await db.query("insert into public.ws_quick_link (id, title, url, group_id, note) values ('lg1','Claude','https://claude.ai','grp-ai','Assistant')");
+    assert.equal(await count("ws_link_group"), 2);
   });
   await as("authenticated", OTHER, "aal2", async () => { assert.equal(await count("ws_link_group"), 0); });
   await as("authenticated", OWNER, "aal1", async () => { assert.equal(await count("ws_link_group"), 0); });   // no MFA: sees nothing
   await as("anon", null, null, async () => { await assert.rejects(() => db.query("select * from public.ws_link_group"), /permission denied/); });
-  await as("authenticated", OWNER, "aal2", async () => { await db.query("delete from public.ws_quick_link where id = 'lg1'"); await db.query("delete from public.ws_link_group where id = 'grp-ai'"); });
+  await as("authenticated", OWNER, "aal2", async () => { await db.query("delete from public.ws_quick_link where id = 'lg1'"); await db.query("delete from public.ws_link_group where id in ('grp-ai-sub','grp-ai')"); });
 });
 
 test("tenant mapping: owner with MFA can map tenants; status names are free text; others see nothing", { skip: skip || !existsSync(MIGRATION5) }, async () => {

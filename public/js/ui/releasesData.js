@@ -1,6 +1,22 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.18", title: { zh: "新建客户 / 供应商改成 5 步：多了联系人，租户映射放到最后，再加确认页", en: "New client / vendor is now 5 steps: contacts added, tenant mapping last, plus a review page" }, items: [
+    { k: "new", zh: "新增「联系人」一步：平台 / 客户 / 供应商一边、Lessen 一边，各自可以添加多位，用同一套表单（姓名、角色、邮箱、电话、地址、备注）。", en: "New Contacts step: the platform / client / vendor side and the Lessen side, any number of each, one shared form (name, role, email, phone, address, notes)." },
+    { k: "new", zh: "新增「确认」页：每一步是一个可折叠的区块，默认展开第一个；展开下一个会折叠上一个并标「已核对」，也可以全部展开 / 折叠。", en: "New Review page: one foldable block per step, the first open; opening the next folds the previous and marks it Checked; Open all and Close all are there too." },
+    { k: "better", zh: "去掉「直接映射成一个客户」的勾选，租户映射单独成为第 4 步，数量不限；详细信息里去掉了 Client Code 和 Client ID 两个输入框。", en: "Removed the “maps directly” tick: tenant mapping is its own step 4, any number; Client Code and Client ID are no longer asked on the Details step." },
+    { k: "better", zh: "详细信息里「状态」旁加了说明：它表示这条记录是否在用，进度看「基本信息」里的阶段。", en: "Status on the Details step now says it means whether the record is in use; progress is the stage on the Basics step." },
+  ] },
+  { v: "2026-12-03.17", title: { zh: "常用入口分组可以有小类", en: "Quick-link groups can have sub-groups" }, items: [
+    { k: "new", zh: "分组下面可以建小类（例如「开发」下面的 Dev 环境、Stage 环境），页面上按大类、小类分块显示。", en: "A group can hold sub-groups (for example Dev environment and Stage environment under Development); the page shows them in blocks under the group." },
+    { k: "new", zh: "「管理分组」里每个大类有「新建小类」；批量导入的分组可以写成「大类 > 小类」。", en: "Manage groups has New sub-group on each group; Import accepts Group > Sub-group." },
+    { k: "better", zh: "按大类筛选时，也会显示它小类里的链接。", en: "Filtering by a group also shows the links in its sub-groups." },
+  ] },
+  { v: "2026-12-03.16", title: { zh: "常用入口改成卡片行，可以写说明，并有详情页", en: "Quick links are row cards with a description and a detail page" }, items: [
+    { k: "new", zh: "每个链接是一张卡片行，点开进入详情页，右上角有「编辑」，详情页里有「打开链接」。", en: "Each link is a row card; tap it for its detail page, with Edit in the top-right corner and an Open link button." },
+    { k: "new", zh: "链接可以写「说明」，记录这个入口是做什么用的；搜索也会查说明。", en: "A link can have a description saying what the portal is used for; search looks at it too." },
+    { k: "better", zh: "去掉了 ⋯ 菜单里的「编辑链接」，不再需要进入编辑模式。", en: "Removed Edit links from the ⋯ menu: no more edit mode." },
+  ] },
   { v: "2026-12-03.15", title: { zh: "集成的「链接」页：搜索、按步骤和类型筛选、按时间排序", en: "Integration Links tab: search, filter by step and type, sort by time" }, items: [
     { k: "new", zh: "每个集成多了「链接」标签：汇总它所有的文档和链接（Jira 工单、Confluence 文档、客户 API、GitLab 仓库等），已上线之后也能继续添加。", en: "Each integration has a Links tab that gathers all its documents and links (Jira tickets, Confluence docs, client API, GitLab repos and more); you can keep adding after it is live." },
     { k: "new", zh: "可以搜索，按所属步骤、类型筛选，按创建时间（最新在前 / 最早在前）或名称排序；手机上「添加」是右下角的圆形「＋」。", en: "Search, filter by step and type, and sort by creation time (newest or oldest first) or name; on a phone Add is the round + button." },

@@ -57,11 +57,12 @@ test("static files served, traversal blocked", async () => {
 
 test("quick links: tags array, http(s) only, usage counter, cleanup on delete", async () => {
   assert.equal((await put("/api/quick_link/l1", { title: "x", url: "javascript:alert(1)" })).status, 400);
-  assert.equal((await put("/api/quick_link/l1", { title: "Grafana", url: "https://grafana.example.test", group_name: "DevOps", tags: ["vpn"] })).status, 200);
+  assert.equal((await put("/api/quick_link/l1", { title: "Grafana", url: "https://grafana.example.test", group_name: "DevOps", note: "Logs and dashboards", tags: ["vpn"] })).status, 200);
   for (let i = 0; i < 2; i++) assert.equal((await fetch(srv.url + "/api/usage/link/l1", { method: "POST", headers: H })).status, 200);
   assert.equal((await fetch(srv.url + "/api/usage/bogus/l1", { method: "POST", headers: H })).status, 404);
   let all = await (await fetch(srv.url + "/api/all")).json();
   assert.deepEqual(all.quick_link[0].tags, ["vpn"]);
+  assert.equal(all.quick_link[0].note, "Logs and dashboards");
   assert.equal(all.usage.find((u) => u.ref_id === "l1").count, 2);
   await fetch(srv.url + "/api/quick_link/l1", { method: "DELETE", headers: H });
   all = await (await fetch(srv.url + "/api/all")).json();

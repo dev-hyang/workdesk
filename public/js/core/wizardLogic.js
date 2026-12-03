@@ -1,24 +1,18 @@
-// Pure rules of the client / vendor onboarding wizard (no DOM): what is required, what changed, what gets saved.
+// Pure rules of the client / vendor onboarding wizard (no DOM): what changed, what gets saved.
+// Steps: 0 basics · 1 details · 2 contacts · 3 tenant mapping · 4 review.
 export const MAP_COLS = ["src_name", "src_id", "contact_name", "contact_email", "contact_phone", "lessen_name", "lessen_code", "lessen_id", "stage_id", "notes"];
 export const PARTY_COLS = ["kind", "name", "short_name", "code", "external_id", "email", "onboarding_date", "live_date", "stage", "platform_type", "direct_map", "status", "integration_types", "address", "notes"];
+export const STEP_KEYS = ["basics", "details", "contacts", "mapping", "review"];
+export const LAST_STEP = STEP_KEYS.length - 1;
+export const CONTACT_SIDES = ["party", "lessen"];
 
-/** True when the platform maps straight to ONE Lessen client / vendor (the checkbox on step 1). */
+/** Kept for parties saved earlier with the "maps directly" box: the mapping editor no longer asks for it. */
 export const isDirect = (v) => Number(v?.direct_map) === 1;
 
 /** The mapping section shows for a platform (multi / single), or whenever mappings already exist. */
 export const showMapping = (v, maps) => !!v.platform_type || maps.length > 0;
 
-/** Reasons the first step cannot continue yet: [{ key }] (keys are translated by the screen). Empty = fine. */
-export function stepProblems(v, maps) {
-  const out = [];
-  if (!v.platform_type || !isDirect(v)) return out;
-  if (maps.length === 0) out.push({ key: "wiz.errNeedMap" });
-  if (maps.length > 1) out.push({ key: "wiz.errOneMap" });
-  if (maps.some((m) => !String(m.src_id ?? "").trim())) out.push({ key: "wiz.errSrcId" });
-  return out;
-}
-
-/** Row sent to the API: only party columns; the checkbox becomes 1 / 0 (null when there is no platform type). */
+/** Row sent to the API: only party columns; the old box stays as it was (null when there is no platform type). */
 export function partyRow(v) {
   const row = Object.fromEntries(PARTY_COLS.filter((k) => k in v).map((k) => [k, v[k] ?? null]));
   row.direct_map = v.platform_type ? (isDirect(v) ? 1 : 0) : null;
@@ -28,7 +22,7 @@ export function partyRow(v) {
 /** Row sent to the API for one mapping. */
 export const mapRow = (m, partyId) => ({ party_id: partyId, ...Object.fromEntries(MAP_COLS.map((k) => [k, m[k] === "" ? null : m[k] ?? null])) });
 
-/** What to write when the wizard saves: mappings to upsert (all current) and ids that were removed. */
+/** What to write when the wizard saves a list (mappings, contacts): rows to upsert (all current) and ids that were removed. */
 export function mapChanges(original, current) {
   const keep = new Set(current.map((m) => m.id));
   return { upsert: current, remove: original.filter((m) => !keep.has(m.id)).map((m) => m.id) };
@@ -37,5 +31,12 @@ export function mapChanges(original, current) {
 /** A blank mapping; stageId is the default tenant status. */
 export const blankMap = (id, stageId = null) => ({ id, ...Object.fromEntries(MAP_COLS.map((k) => [k, null])), stage_id: stageId });
 
+/** A blank contact of one side. */
+export const blankContact = (id, side) => ({ id, side, role: null, full_name: null, email: null, phone: null, address: null, notes: null });
+
+/** Contacts of one side, in the order they were added. */
+export const contactsOf = (contacts, side) => contacts.filter((c) => c.side === side);
+
 /** Stable text of the wizard state, for "did anything change?". */
-export const snapshot = (v, maps) => JSON.stringify([v, maps.map((m) => [m.id, ...MAP_COLS.map((k) => m[k] ?? null)])]);
+export const snapshot = (v, maps, contacts = []) => JSON.stringify([v, maps.map((m) => [m.id, ...MAP_COLS.map((k) => m[k] ?? null)]),
+  contacts.map((c) => [c.id, c.side, c.role, c.full_name, c.email, c.phone, c.address, c.notes].map((x) => x ?? null))]);
