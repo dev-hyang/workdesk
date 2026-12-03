@@ -9,6 +9,7 @@ import { openForm } from "./formKit.js";
 import { openConfirm } from "./confirmDialog.js";
 import { newWizard, isDirty, saveWizard } from "./wizardState.js";
 import { wizardHtml } from "./wizardView.js";
+import { revealCurrentStep } from "./stepper.js";
 import { openContactEditor, commitContact, removeContact } from "./wizardContacts.js";
 import { defaultStageId } from "./mapFields.js";
 
@@ -42,8 +43,8 @@ function draw(root, host, w) {
   else if (w.cedit) root.querySelector(".contact-editor input")?.focus();
   else if (w.edit) root.querySelector(".map-editor input,.map-editor select")?.focus();
   w.focus = "";
-  const cur = root.querySelector(".wiz-steps [aria-current]");   // on a phone the stepper scrolls sideways: keep the current step in view
-  if (cur) { const ol = cur.closest(".wiz-steps"); ol.scrollLeft += cur.getBoundingClientRect().left - ol.getBoundingClientRect().left - 8; }
+  revealCurrentStep(root);   // on a phone the stepper scrolls sideways: keep the current step in view
+  if (w.errors.includes("wiz.errEditing")) root.querySelector(".contact-editor,.map-editor")?.scrollIntoView({ block: "center", behavior: "smooth" });   // blocked by an open editor: show which one
   const run = (act, el) => runAct(act, el, root, host, w, again);
   root.onclick = (e) => { const b = e.target.closest("[data-act]"); if (b) run(b.dataset.act, b); };
   root.oninput = root.onchange = (e) => onEdit(e, w);

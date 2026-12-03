@@ -262,7 +262,7 @@ ul.rel{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .back-title{display:flex;align-items:center;gap:8px;min-width:0}
 .formhead h1{margin:0;font-size:20px;overflow-wrap:anywhere}
 .back-title h1{overflow-wrap:anywhere}
-.formpage{max-width:760px;display:grid;gap:12px;--fb-pad:16px}
+.formpage{display:grid;gap:12px;--fb-pad:16px}   /* full content width, like the page header and the other pages (it used to stop at 760px and hug the left on a laptop) */
 .formpage .card{margin:0}
 .fsec{margin:0 0 10px;font-size:15px}
 @media (max-width:899px){

@@ -3,6 +3,7 @@ import { esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { STEPS, STATES, currentStep, progress, startStepOf } from "../core/lifecycle.js";
 import { badge } from "./detailParts.js";
+import { stepperHtml } from "./stepper.js";
 
 const TONE = { todo: "neutral", doing: "accent", done: "ok", skipped: "neutral", prior: "neutral" };
 export const stateBadge = (state) => badge(TONE[state] || "neutral", t(`state.${state}`), `data-size="sm" data-icon="dot"${state === "skipped" || state === "prior" ? " data-outline" : ""}`);
@@ -24,6 +25,13 @@ export function stepCardHtml(s, i, extra = "") {
     <div class="step-body"><div class="step-head"><strong>${esc(t(`step.${s.step}`))}</strong>${stateBadge(s.state)}<span class="step-acts">${sel}<button type="button" class="ui-btn" data-tone="ghost" data-act="edit-step" data-id="${esc(s.id)}">${esc(t("common.edit"))}</button></span></div>
       ${dates(s) ? `<small class="muted">${dates(s)}</small>` : ""}${s.summary ? `<p class="step-sum">${esc(s.summary).replace(/\n/g, "<br>")}</p>` : ""}${extra}</div></li>`;
 }
+
+const STEPPER_STATE = { done: "done", prior: "done", doing: "current", skipped: "skip", todo: "todo" };
+
+/** The lifecycle at a glance: one ui-stepper step per lifecycle step, spread over the page width. */
+export const lifecycleStepperHtml = (steps) => stepperHtml(steps.map((s) => ({
+  label: t(`step.${s.step}`), state: STEPPER_STATE[s.state] || "todo", hidden: t(`state.${s.state}`),
+})), { label: t("wiz.steps") });
 
 export const stepsListHtml = (steps, extraOf = () => "") => `<ol class="steps">${steps.map((s, i) => stepCardHtml(s, i, extraOf(s))).join("")}</ol>`;
 

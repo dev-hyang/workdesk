@@ -8,7 +8,8 @@ import { formMenu } from "../../shared/ui-form.js";
 import { profileHtml, badge } from "./detailParts.js";
 import { mapCardHtml } from "./mapCard.js";
 import { integrationForm, stepForm } from "./integrationForm.js";
-import { stepsListHtml, nowBadge, progressText } from "./integrationParts.js";
+import { stepsListHtml, nowBadge, progressText, lifecycleStepperHtml } from "./integrationParts.js";
+import { revealCurrentStep } from "./stepper.js";
 import { changed } from "./forms.js";
 import { itemsOf, itemsOfStep } from "../core/items.js";
 import { stepItemsHtml } from "./stepItems.js";
@@ -36,8 +37,9 @@ export function renderIntegration(root, id, tab = "procedure") {
   root.innerHTML = `<div class="page-head"><div class="back-title"><a class="ui-btn" data-tone="ghost" href="#/p/${encodeURIComponent(party.id)}" aria-label="${esc(t("common.back"))}">‹ <span>${esc(t("common.back"))}</span></a>
       <div><h1>${esc(it.name)}</h1><small class="muted">${sub}</small><div class="badges">${nowBadge(steps)}${it.established ? badge("neutral", t("intg.established"), 'data-size="sm" data-outline') : ""}<small class="muted">${esc(progressText(steps))}</small></div></div></div>
       <span class="acts">${menu}</span></div>${seq.row}${seq.bar}${tabsHtml(id, tab)}
-    ${tab === "profile" ? profileTab(party, map) : tab === "links" ? '<div id="ilinks"></div>' : `${it.history_note ? `<section class="card"><small class="muted">${esc(t("intg.history"))}</small><p class="step-sum">${esc(it.history_note).replace(/\n/g, "<br>")}</p></section>` : ""}${stepsListHtml(steps, (s) => stepItemsHtml(itemsOfStep(items, s.step), s.step, s.id === now?.id))}`}`;
+    ${tab === "profile" ? profileTab(party, map) : tab === "links" ? '<div id="ilinks"></div>' : `<section class="card">${lifecycleStepperHtml(steps)}</section>${it.history_note ? `<section class="card"><small class="muted">${esc(t("intg.history"))}</small><p class="step-sum">${esc(it.history_note).replace(/\n/g, "<br>")}</p></section>` : ""}${stepsListHtml(steps, (s) => stepItemsHtml(itemsOfStep(items, s.step), s.step, s.id === now?.id))}`}`;
   if (tab === "links") renderLinksTab(root.querySelector("#ilinks"), it, items);
+  revealCurrentStep(root);
   root.onclick = (e) => {
     const b = e.target.closest("[data-act]");
     if (b?.dataset.act === "edit-int") integrationForm(party, map, it);

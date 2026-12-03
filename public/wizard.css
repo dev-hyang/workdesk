@@ -1,9 +1,4 @@
-/* Onboarding wizard (#/form with a render()): stepper, tenant mapping row cards, inline mapping editor. */
-.wiz-steps{display:flex;gap:8px;list-style:none;margin:0 0 4px;padding:0;flex-wrap:wrap}
-.wiz-steps button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:inherit;font:inherit;cursor:pointer}
-.wiz-steps button[aria-current=step]{border-color:var(--accent,#2563eb);font-weight:600}
-.wiz-num{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--surface-2);font-size:13px}
-.wiz-steps button[aria-current=step] .wiz-num{background:var(--accent,#2563eb);color:#fff}
+/* Onboarding wizard (#/form with a render()): tenant mapping row cards, inline mapping editor. The step row is the shared ui-stepper (stepper.css). */
 .wiz-direct{margin-top:10px}
 .wiz-hint{display:block;color:var(--muted);margin:0 0 2px 28px}
 .wiz-err{margin:0;padding-left:20px}

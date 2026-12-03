@@ -2,6 +2,12 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.31", title: { zh: "步骤条统一：走过的变绿、线变实，铺满页面宽度；表单不再靠左", en: "One step bar: finished steps turn green, the line turns solid, full page width; forms no longer hug the left" }, items: [
+    { k: "new", zh: "新建客户 / 供应商的向导和集成详情页用同一种步骤条：走过的步骤变绿并打勾，已走过的连线变实线，后面的仍是虚线，当前步骤高亮；所有步骤平均铺满页面宽度（手机上可左右滑动）。", en: "The new client / vendor wizard and the integration page share one step bar: finished steps turn green with a check, the line behind them turns solid while the rest stay dashed, the current step is highlighted; all steps share the page width (swipe sideways on a phone)." },
+    { k: "better", zh: "集成详情页的「流程」顶部多了整条流程的总览。", en: "The integration Procedure tab now starts with an overview of the whole lifecycle." },
+    { k: "fix", zh: "新建 / 编辑表单在电脑上不再缩在左边，和页头同宽。", en: "Create / edit forms on a laptop no longer sit narrow on the left; they are as wide as the page header." },
+    { k: "better", zh: "向导第 2 步去掉了邮箱和地址（联系人那一步本来就有）；步骤被没完成的联系人 / 租户映射挡住时，提示说清楚并自动滚到那个编辑框。", en: "The wizard's Details step no longer asks for an email and address (the Contacts step has them); when an unfinished contact or mapping blocks the next step, the message says so and scrolls to it." },
+  ] },
   { v: "2026-12-03.30", title: { zh: "发布日志按月分文件，打开发布日志页才读取", en: "Release notes are split by month and read only when you open the page" }, items: [
     { k: "better", zh: "发布日志数据按月分文件存放（和 home-pantry 一致），只有打开「我的 › 发布日志」时才加载，页面内容和以前一样。", en: "Release notes are now stored one file per month, like home-pantry, and are loaded only when you open Me › Release notes; the page looks the same." },
   ] },

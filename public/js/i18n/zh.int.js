@@ -52,7 +52,7 @@ export const zhInt = {
   "wiz.openAll": "全部展开", "wiz.closeAll": "全部折叠",
   "wiz.tContacts": "租户联系人（选填）", "wiz.tContactsHint": "来源租户那边的联系人，以及 Lessen 这边负责这个租户的人。平台联系人够用就不用填。",
   "wiz.addSrcContact": "添加来源方联系人", "wiz.addOwner": "添加 Lessen 负责人", "wiz.srcShort": "来源方联系人", "wiz.ownerShort": "Lessen 负责人",
-  "wiz.errBasics": "请先填写必填项（名称）。", "wiz.errFields": "请先检查标红的字段。", "wiz.errEditing": "请先完成或取消正在编辑的内容。",
+  "wiz.errBasics": "请先填写必填项（名称）。", "wiz.errFields": "请先检查标红的字段。", "wiz.errEditing": "有一个联系人 / 租户映射还在编辑：请先点它的「完成」或「取消」，再继续。",
   "map.src": "来源（第三方平台）", "map.lessen": "Lessen", "map.contact": "来源租户联系人", "map.status": "映射状态", "map.statusHint": "每个租户有自己的状态，和平台的状态是两套。名称在 集成 › 设置 › 状态名称 里修改。", "map.noStatus": "未设置状态",
   "map.srcIdRequired": "必填：该租户在第三方平台上的 ID。", "map.srcIdOptional": "选填：租户已经在平台上存在时再填。",
   "map.titleOne": "与 Lessen 的映射", "map.titleMany": "租户映射", "map.hintOne": "这个平台在 Lessen 里就是一个客户 / 供应商。点击卡片可以编辑。", "map.hintMany": "平台上的每个租户，以及它对应的 Lessen 客户 / 供应商。点击卡片可以编辑。",

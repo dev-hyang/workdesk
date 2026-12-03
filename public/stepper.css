@@ -1,0 +1,28 @@
+/* ui-stepper — progress through numbered steps, spread over the full content width.
+ * 【待搬】Same idea as ui-seq: lives here until another app needs it, then it moves into homeworks/home-pantry/shared/ui.css (mother) with its copies.
+ * Markup (js/ui/stepper.js): <ol class="ui-stepper"><li class="ui-step" data-state="done|current|todo|skip"><button|div class="ui-step-in">
+ *   <span class="ui-step-dot">✓|n</span><span class="ui-step-label">…</span></…></li>…</ol>
+ * Look: done = green dot (✓) on a faint green tint, current = brand dot with a ring, ahead = grey. The line to the next step is dashed
+ * until the step is done, then solid green — so on step 2 the line between 1 and 2 is solid and the one between 2 and 3 still dashed.
+ * Steps share the width equally; when they do not fit (phone) the row scrolls sideways. Tap area ≥ 44px. */
+.ui-stepper{display:flex;list-style:none;margin:0;padding:0;overflow-x:auto;scrollbar-width:none;--st-done:var(--good,#1d7a3e);--st-now:var(--brand,#2f5bd2)}
+.ui-stepper::-webkit-scrollbar{display:none}
+.ui-step{position:relative;flex:1 0 66px;min-width:0}
+.ui-step-in{display:flex;flex-direction:column;align-items:center;gap:6px;box-sizing:border-box;width:100%;min-height:44px;padding:8px 4px 10px;border:0;border-radius:var(--radius-sm,10px);background:none;color:inherit;font:inherit;text-align:center}
+button.ui-step-in{cursor:pointer}
+button.ui-step-in:hover{background:var(--surface-2)}
+button.ui-step-in:focus-visible{outline:3px solid var(--st-now);outline-offset:-3px}
+.ui-step-dot{position:relative;z-index:1;display:grid;place-items:center;flex:none;width:30px;height:30px;box-sizing:border-box;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--muted);font-size:13px;font-weight:700;line-height:1}
+.ui-step-label{font-size:12px;line-height:1.25;color:var(--muted);overflow-wrap:anywhere}
+/* the line to the next step: from the edge of this dot to the edge of the next one */
+.ui-step:not(:last-child)::after{content:"";position:absolute;top:22px;left:calc(50% + 21px);right:calc(-50% + 21px);border-top:2px dashed var(--line)}
+.ui-step[data-state=done]::after{border-top-style:solid;border-top-color:var(--st-done)}
+.ui-step[data-state=done] .ui-step-in{background:color-mix(in srgb,var(--st-done) 10%,transparent)}
+.ui-step[data-state=done] .ui-step-dot{background:var(--st-done);border-color:var(--st-done);color:var(--surface)}
+.ui-step[data-state=done] .ui-step-label{color:var(--ink)}
+.ui-step[data-state=current] .ui-step-dot{background:var(--st-now);border-color:var(--st-now);color:var(--on-brand,#fff);box-shadow:0 0 0 4px color-mix(in srgb,var(--st-now) 22%,transparent)}
+.ui-step[data-state=current] .ui-step-label{color:var(--ink);font-weight:700}
+.ui-step[data-state=skip] .ui-step-dot{border-style:dashed}
+.ui-step[data-state=skip] .ui-step-label{text-decoration:line-through}
+.ui-step .ui-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (min-width:900px){.ui-step-label{font-size:13px}}

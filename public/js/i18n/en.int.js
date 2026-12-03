@@ -52,7 +52,7 @@ export const enInt = {
   "wiz.openAll": "Open all", "wiz.closeAll": "Close all",
   "wiz.tContacts": "Tenant contacts (optional)", "wiz.tContactsHint": "Someone at the source tenant, and who owns it at Lessen. Leave empty if the platform contacts are enough.",
   "wiz.addSrcContact": "Add source contact", "wiz.addOwner": "Add Lessen owner", "wiz.srcShort": "Source contact", "wiz.ownerShort": "Lessen owner",
-  "wiz.errBasics": "Fill in the required fields first (the name).", "wiz.errFields": "Check the highlighted fields first.", "wiz.errEditing": "Finish or cancel the open editor first.",
+  "wiz.errBasics": "Fill in the required fields first (the name).", "wiz.errFields": "Check the highlighted fields first.", "wiz.errEditing": "A contact or tenant mapping is still being edited: press Done or Cancel on it first, then continue.",
   "map.src": "Source (3rd-party platform)", "map.lessen": "Lessen", "map.contact": "Source tenant contact", "map.status": "Mapping status", "map.statusHint": "Each tenant has its own status, separate from the platform's. Names are edited under Integrations › Settings › Status names.", "map.noStatus": "No status",
   "map.srcIdRequired": "Required: the tenant's ID on the 3rd-party platform.", "map.srcIdOptional": "Optional: fill it in if the tenant already exists on the platform.",
   "map.titleOne": "Mapping to Lessen", "map.titleMany": "Tenant mappings", "map.hintOne": "This platform is one client / vendor in Lessen. Click the card to edit it.", "map.hintMany": "Each tenant on the platform and the Lessen client / vendor it maps to. Click a card to edit it.",

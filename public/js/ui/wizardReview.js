@@ -16,8 +16,8 @@ function basics(v) {
 }
 
 function details(v) {
-  return dl([[t("f.email"), v.email], [t("f.status"), t(`status.${v.status}`)], [t("f.onboarding_date"), v.onboarding_date], [t("f.live_date"), v.live_date],
-    [t("f.integration_types"), (v.integration_types || []).map((x) => t(`itype.${x}`)).join(", ")], [t("f.address"), v.address], [t("f.notes"), v.notes]]);
+  return dl([[t("f.status"), t(`status.${v.status}`)], [t("f.onboarding_date"), v.onboarding_date], [t("f.live_date"), v.live_date],
+    [t("f.integration_types"), (v.integration_types || []).map((x) => t(`itype.${x}`)).join(", ")], [t("f.notes"), v.notes]]);
 }
 
 const contacts = (w) => CONTACT_SIDES.map((s) => `<h4 class="fsec">${esc(t(s === "party" ? "wiz.cParty" : "wiz.cLessen"))}</h4>${list(contactsOf(w.contacts, s).map(contactLine))}`).join("");
