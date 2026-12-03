@@ -1,6 +1,11 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.24", title: { zh: "网页版打开更快：按页面加载数据", en: "The web version opens faster: data loads per page" }, items: [
+    { k: "better", zh: "网页版只加载当前页面用到的数据，其他页面第一次打开时才加载，不再一开始就把所有表都读进来。", en: "The web version loads only what the current page needs; other pages load their data the first time you open them." },
+    { k: "better", zh: "需要的数据现在同时请求，不再一张一张排队等。", en: "The data it needs is now requested at the same time instead of one table after another." },
+    { k: "fix", zh: "网页版的快捷链接默认分组（运维、人事、项目、知识库、AI 及小类）已补上，你自己建的分组排在它们后面。", en: "The default quick-link groups (DevOps, HR, Project, Wikis, AI and their sub-groups) are now on the web version; your own groups come after them." },
+  ] },
   { v: "2026-12-03.23", title: { zh: "详情页的联系人显示地址和备注", en: "Contacts on the detail page show their address and notes" }, items: [
     { k: "better", zh: "客户 / 供应商详情页的联系人（包括租户联系人）下面会显示地址和备注，不用点开编辑才能看到。", en: "Contacts on the client / vendor page, tenant contacts included, now show their address and notes without opening Edit." },
   ] },

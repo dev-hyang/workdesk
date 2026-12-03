@@ -1,6 +1,7 @@
 import { initI18n, t } from "./core/i18n.js";
 import { MODE } from "./core/mode.js";
-import { refresh, partyById, data } from "./core/state.js";
+import { ensure, partyById, data } from "./core/state.js";
+import { tablesFor } from "./core/pageTables.js";
 import { onLockChange } from "./core/vault.js";
 import { track } from "./core/track.js";
 import { esc } from "./core/util.js";
@@ -26,6 +27,7 @@ import { renderFormPage, rerenderForm, dropForm } from "./ui/formPage.js";
 import { getForm } from "./core/formState.js";
 
 const main = document.getElementById("main");
+const showLoadError = () => { main.innerHTML = `<div class="empty"><strong>${esc(t("err.load"))}</strong></div>`; };
 const route = () => parseRoute(location.hash, MODE);
 
 const PAGES = {
@@ -51,27 +53,31 @@ const PAGES = {
 const chromeRoute = () => { const r = route(); return r.name === "form" && getForm() ? parseRoute(getForm().returnHash, MODE) : r; };
 const chrome = () => { const r = chromeRoute(); renderChrome(r, r.name === "party" ? partyById(r.id) : r.name === "integration" ? partyById(data.integration.find((i) => i.id === r.id)?.party_id) : null); };
 
-/** `navigated` is true only when the user moved to a page (not on re-renders after saving). */
-function render(navigated = false) {
-  const r = route();
+let renderSeq = 0;
+
+/** `navigated` is true only when the user moved to a page (not on re-renders after saving).
+ *  The page's tables are loaded first (web: only the missing ones); a newer navigation cancels an older, slower one. */
+async function render(navigated = false) {
+  const r = route(), seq = ++renderSeq;
   if (r.name !== "form") dropForm();
+  await ensure(tablesFor(chromeRoute().name));   // a form needs what the page it was opened from needs
+  if (seq !== renderSeq) return;
   chrome();
   PAGES[r.name](r, navigated);
 }
 
-window.addEventListener("hashchange", () => { window.scrollTo(0, 0); render(true); });
-window.addEventListener("data-changed", () => { if (route().name !== "form") render(); });   // never redraw (and wipe) a form being edited
+window.addEventListener("hashchange", () => { window.scrollTo(0, 0); render(true).catch(showLoadError); });
+window.addEventListener("data-changed", () => { if (route().name !== "form") render().catch(showLoadError); });   // never redraw (and wipe) a form being edited
 onLockChange(chrome);
 
 initI18n();
 watchFormMenus();
-initShell({ onLang: () => { if (route().name === "form") { chrome(); rerenderForm(main); } else render(); } });   // a form is redrawn in place, keeping what was typed
+initShell({ onLang: () => { if (route().name === "form") { chrome(); rerenderForm(main); } else render().catch(showLoadError); } });   // a form is redrawn in place, keeping what was typed
 chrome();
 try {
   // On the web the data is behind login + MFA: nothing is requested until the session has passed both.
   if (MODE === "cloud") await new Promise((ready) => renderAuthPanel(main, { onReady: ready }));
-  await refresh();
-  render(true);
+  await render(true);
 } catch {
-  main.innerHTML = `<div class="empty"><strong>${esc(t("err.load"))}</strong></div>`;
+  showLoadError();
 }

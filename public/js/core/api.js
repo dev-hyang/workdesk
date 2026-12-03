@@ -7,6 +7,8 @@ let impl;
 const use = async () => (impl ??= MODE === "cloud" ? (await import("../cloud/appApi.js")).appApi : local);
 
 export const loadAll = async () => (await use()).loadAll();
+/** Only the named tables (web: one parallel request each). Local mode has no per-table call and returns everything. */
+export const loadTables = async (names) => { const b = await use(); return b.loadTables ? b.loadTables(names) : b.loadAll(); };
 export const saveRow = async (table, id, data) => (await use()).saveRow(table, id, data);
 export const deleteRow = async (table, id) => (await use()).deleteRow(table, id);
 /** Save (or clear, with "") the link to today's report. */

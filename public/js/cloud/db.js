@@ -16,11 +16,19 @@ export function createCloudDb(sb) {
   return {
     /** Same shape as the local snapshot: { party: [], ..., tombstone: [], meta: { key: value } } */
     async fetchSnapshot() {
-      const snap = {};
-      for (const t of SYNC_TABLES) snap[t] = await all(t);
-      snap.tombstone = await all("tombstone");
-      snap.meta = Object.fromEntries((await all("meta")).map((m) => [m.key, m.value]));
-      return snap;
+      const [rows, tombstone, meta] = await Promise.all([Promise.all(SYNC_TABLES.map(all)), all("tombstone"), all("meta")]);   // parallel: one round trip of waiting instead of 14
+      const snap = Object.fromEntries(SYNC_TABLES.map((t, i) => [t, rows[i]]));
+      return { ...snap, tombstone, meta: Object.fromEntries(meta.map((m) => [m.key, m.value])) };
+    },
+    /** Lazy loading for the web app: just the named tables, in parallel. "meta" comes back as { key: value }, "vault_item" is empty (local-only). */
+    async fetchTables(names) {
+      const out = { vault_item: [] };
+      await Promise.all(names.map(async (n) => {
+        if (n === "vault_item") return;
+        const rows = await all(n);
+        out[n] = n === "meta" ? Object.fromEntries(rows.map((m) => [m.key, m.value])) : rows;
+      }));
+      return out;
     },
     async upsertRows(table, rows) {
       for (const part of chunks(rows, BATCH)) unwrap(await T(table).upsert(part));
