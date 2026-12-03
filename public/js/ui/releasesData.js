@@ -1,6 +1,10 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.29", title: { zh: "链接详情页按卡片头排版", en: "Link page laid out like the other cards" }, items: [
+    { k: "better", zh: "上一个 / 下一个放回卡片外的右上角，字号稍大；编辑按钮放进卡片头右侧，和其他详情卡片一致。", en: "Previous / Next is back at the top right, outside the card, in a slightly larger font; Edit sits in the card header like on the other detail cards." },
+    { k: "fix", zh: "名称、网址、用途的字号一致，不再因为按钮把名称那一行撑大。", en: "Name, address and description share one font size; the Name row is no longer enlarged by the buttons." },
+  ] },
   { v: "2026-12-03.28", title: { zh: "集成 › 设置：补上默认的状态名称", en: "Integrations › Settings: default status names added" }, items: [
     { k: "fix", zh: "网页版「平台 / 客户的集成阶段」和「租户映射状态」原来是空的、点不了，现在已有默认值：4 个集成阶段，8 个租户状态（启动中、需求确认、开发中、测试中、待上线、已上线、暂停、已完成/下线），都可以改名。", en: "On the web version the integration stages and tenant mapping statuses were empty and not clickable; they now have defaults: 4 stages and 8 tenant statuses, all renamable." },
     { k: "better", zh: "租户状态里的「已发布」改叫「待上线」；你自己改过的名字不会被覆盖。", en: "The tenant status Released is now called Ready to go live; names you changed yourself are kept." },
