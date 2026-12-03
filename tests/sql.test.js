@@ -6,7 +6,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 
-const MIGRATION = join(import.meta.dirname, "..", "supabase", "migrations", "001_workdesk_cloud.sql");
+const DIR = join(import.meta.dirname, "..", "supabase", "migrations");
+const MIGRATION = join(DIR, "001_workdesk_cloud.sql"), MIGRATION2 = join(DIR, "002_party_stage_platform.sql"), MIGRATION3 = join(DIR, "003_signin_log.sql");
 const skip = !existsSync(MIGRATION) && "supabase/migrations/001_workdesk_cloud.sql not present (git-ignored, local only)";
 const OWNER = "11111111-1111-1111-1111-111111111111", OTHER = "22222222-2222-2222-2222-222222222222";
 const CIPHER = "v1.AAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAA";
@@ -25,6 +26,8 @@ before(async () => {
   db = new PGlite();
   await db.exec(STUBS);
   await db.exec(readFileSync(MIGRATION, "utf8"));
+  if (existsSync(MIGRATION2)) { await db.exec(readFileSync(MIGRATION2, "utf8")); await db.exec(readFileSync(MIGRATION2, "utf8")); }   // 002 must also be re-runnable
+  if (existsSync(MIGRATION3)) { await db.exec(readFileSync(MIGRATION3, "utf8")); await db.exec(readFileSync(MIGRATION3, "utf8")); }
 });
 after(async () => { await db?.close(); });
 
@@ -38,6 +41,23 @@ const count = async (t) => (await db.query(`select count(*)::int n from public.$
 
 test("migration is idempotent", { skip }, async () => {
   await db.exec(readFileSync(MIGRATION, "utf8"));
+  if (existsSync(MIGRATION2)) { await db.exec(readFileSync(MIGRATION2, "utf8")); await db.exec(readFileSync(MIGRATION2, "utf8")); }   // 002 must also be re-runnable
+});
+
+test("sign-in log: owner (aal2) can append and read; nobody can edit or delete; others and anon see nothing", { skip }, async () => {
+  await db.exec(`insert into public.ws_owner (user_id) values ('${OWNER}') on conflict do nothing`);
+  await as("authenticated", OWNER, "aal2", async () => {
+    await db.exec("insert into public.ws_signin_log (user_agent) values ('test browser')");
+    assert.equal(await count("ws_signin_log"), 1);
+    await db.exec("update public.ws_signin_log set user_agent = 'x'").catch(() => {});
+    assert.equal((await db.query("select count(*)::int n from public.ws_signin_log where user_agent = 'x'")).rows[0].n, 0);
+    await assert.rejects(db.exec("delete from public.ws_signin_log"));
+  });
+  await as("authenticated", OWNER, "aal1", async () => assert.equal(await count("ws_signin_log"), 0));
+  await as("authenticated", OTHER, "aal2", async () => assert.equal(await count("ws_signin_log"), 0));
+  await as("anon", null, null, async () => { await assert.rejects(db.query("select * from public.ws_signin_log")); });
+  await db.exec(`delete from public.ws_owner where user_id = '${OWNER}'`);
+  await db.exec("truncate public.ws_signin_log");
 });
 
 test("nobody has access until a user is added to ws_owner", { skip }, async () => {

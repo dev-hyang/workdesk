@@ -61,3 +61,23 @@ export function importForm() {
     },
   });
 }
+
+/** Compact "most used" chips for the Today page (nothing when no link was ever opened). */
+export function topLinksHtml() {
+  const used = topUsed(data.quick_link, "link", data.usage, MOST_USED * 2);
+  const body = used.length ? `<div class="chips">${used.map((l) => chip(l, false)).join("")}</div>` : `<p class="muted">${esc(t("links.empty"))}</p>`;
+  return `<div class="card-head"><h3>★ ${esc(t("links.mostUsed"))}</h3><a href="#/links">${esc(t("nav.links"))} ›</a></div>${body}`;
+}
+
+/** Wire the add / import / edit buttons of linksCardHtml inside `el`; `repaint` redraws the card. */
+export function bindLinksCard(el, state, repaint) {
+  el.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-act]");
+    if (!b) return;
+    const act = b.dataset.act;
+    if (act === "add-link") linkForm();
+    if (act === "import-links") importForm();
+    if (act === "toggle-edit") { state.edit = !state.edit; repaint(); }
+    if (act === "edit-link") linkForm(data.quick_link.find((l) => l.id === b.dataset.id));
+  });
+}

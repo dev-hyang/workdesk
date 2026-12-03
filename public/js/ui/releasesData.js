@@ -1,0 +1,33 @@
+/* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
+ * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
+export const RELEASES = [
+  { v: "2026-12-03.2", title: { zh: "新增「我的」菜单、语言开关和版本号", en: "New Me menu, language switch and version number" }, items: [
+    { k: "new", zh: "右上角多了「我的」：个人资料（账号、邮箱、登录记录）、设置（暂时空白）、发布日志和退出登录。", en: "A Me menu in the top-right: Profile (account, email, sign-in log), Settings (blank for now), Release notes and Sign out." },
+    { k: "better", zh: "语言切换改成一个开关，放在「我的」左边。", en: "The language choice is now a switch, placed to the left of Me." },
+    { k: "new", zh: "标题旁显示当前版本号；每次更新会在发布日志里写明改了什么。", en: "The current version is shown beside the title; every update is described in the Release notes." },
+  ] },
+  { v: "2026-12-03.1", title: { zh: "新导航：今日、快捷链接、集成（客户 / 供应商 / 保险库 / 设置）", en: "New navigation: Today, Quick Links, Integrations (Clients / Vendors / Vaults / Settings)" }, items: [
+    { k: "new", zh: "客户和供应商有了集成阶段（启动中 / 开发中 / 已发布 / 已上线）和平台类型（单租户 / 多租户），列表顶部有统计卡片和时间筛选。", en: "Clients and vendors have an integration stage and a platform type, with a statistics card and time filter on top of each list." },
+    { k: "new", zh: "保险库页面集中显示所有客户和供应商的凭据，可搜索、筛选，并可一键显示或隐藏密文。", en: "The Vaults page lists every credential of every client and vendor, with search, filters and a show/hide secrets button." },
+    { k: "better", zh: "手机用底部标签栏，电脑用顶部菜单；客户和供应商不再删除，只能下线。", en: "Phones get a bottom tab bar, laptops a top menu; clients and vendors are deactivated, never deleted." },
+  ] },
+  // ── Earlier versions, rebuilt from the git history (all 2026-12-02) ──
+  { v: "2026-12-02.4", title: { zh: "网页版上线（GitHub Pages）", en: "Web version published (GitHub Pages)" }, items: [
+    { k: "new", zh: "网页版可以直接在手机上打开；连接信息只保存公开的项目地址，数据库脚本和密钥不会上传。", en: "The web version opens on your phone; only the public project address is stored, database scripts and keys are never uploaded." },
+    { k: "better", zh: "补充了说明文档：独立的云端项目、数据库脚本已执行，以及网页的发布方式。", en: "Docs now explain the dedicated cloud project, that the database script has been applied, and how the web page is published." },
+  ] },
+  { v: "2026-12-02.3", title: { zh: "云端模式：两步验证登录和双向同步", en: "Cloud mode: two-step sign-in and two-way sync" }, items: [
+    { k: "new", zh: "网页版需要邮箱密码加验证器（两步验证）登录，通过之后才会显示任何数据。", en: "The web version requires email, password and an authenticator code before any data is shown." },
+    { k: "new", zh: "本机和云端的客户、供应商、凭据（已加密）、链接和开发记录可以双向同步，以最新修改为准，删除也会同步。", en: "Clients, vendors, credentials (encrypted), links and development traces sync both ways between this computer and the cloud; the newest change wins and deletions carry over." },
+    { k: "better", zh: "个人测试账号和数据库连接始终只留在本机，不会同步。", en: "Personal test accounts and DB connections always stay on this computer and are never synced." },
+  ] },
+  { v: "2026-12-02.2", title: { zh: "开发记录和「内部系统」类型", en: "Development trace and the Internal system type" }, items: [
+    { k: "new", zh: "每个客户或供应商可以记录相关的 Jira 工单、服务、代码仓库、负责人、开发人员和文档，状态分为计划中、进行中、已完成。", en: "Each client or vendor can list its Jira tickets, services, repositories, owners, developers and documents, with a Planned / In progress / Done status." },
+    { k: "new", zh: "新增「内部 / 管理后台」类型，内部系统也能像客户一样管理。", en: "A new Internal / admin portal type lets internal systems be managed like clients." },
+  ] },
+  { v: "2026-12-02.1", title: { zh: "第一版：客户 / 供应商、凭据保险库、今日页和个人账号", en: "First version: clients / vendors, credential vault, Today page and personal accounts" }, items: [
+    { k: "new", zh: "客户和供应商档案：联系人、环境和登录地址；密码、密钥等在浏览器里加密后才保存，用口令解锁。", en: "Client and vendor profiles with contacts, environments and login URLs; passwords and keys are encrypted in the browser before saving and unlocked with a passphrase." },
+    { k: "new", zh: "今日页：搜索客户和链接、今日报告链接、按使用频率排序的快捷链接和常用客户。", en: "A Today page: search clients and links, a link to today's report, and quick links and frequent clients ranked by use." },
+    { k: "new", zh: "个人测试账号和数据库连接页（仅本机，密文加密）；中英文切换，手机和电脑都能用。", en: "A page for personal test accounts and DB connections (this computer only, encrypted); English / Chinese switch, works on phone and laptop." },
+  ] },
+];

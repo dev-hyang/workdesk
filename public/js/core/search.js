@@ -2,6 +2,7 @@
 // Secrets are never part of the haystack. Every query word must match somewhere (AND); typos tolerated on short name-like fields.
 
 import { usageMap, scoreOf } from "./rank.js";
+import { inPeriod } from "./stats.js";
 
 export const norm = (s) => String(s ?? "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
 
@@ -46,12 +47,22 @@ function partyFields(p, data) {
   ];
 }
 
-/** Filter + rank parties. filters: { q, kind, status }. Ties on match quality go to the most-used (frecency), then name. */
-export function searchParties(data, { q = "", kind = "", status = "" } = {}) {
+/** Does party p pass the exact-match filters? kind may be one value or a list; env = has an environment row of that type. */
+function passes(p, data, { kind, status, stage, platform, env, period }) {
+  const kinds = [].concat(kind || []);
+  if (kinds.length && !kinds.includes(p.kind)) return false;
+  if ((status && p.status !== status) || (stage && p.stage !== stage) || (platform && p.platform_type !== platform)) return false;
+  if (period && !inPeriod(p, period)) return false;
+  return !env || data.environment.some((e) => e.party_id === p.id && e.env === env);
+}
+
+/** Filter + rank parties. filters: { q, kind, status, stage, platform, env, period }. Ties on match quality go to the most-used (frecency), then name. */
+export function searchParties(data, filters = {}) {
   const used = usageMap(data.usage);
+  const q = filters.q || "";
   const out = [];
   for (const p of data.party) {
-    if ((kind && p.kind !== kind) || (status && p.status !== status)) continue;
+    if (!passes(p, data, filters)) continue;
     const s = scoreFields(q, partyFields(p, data));
     if (s) out.push({ p, s, u: scoreOf(used, "party", p.id) });
   }

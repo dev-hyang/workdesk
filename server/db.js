@@ -11,12 +11,22 @@ function migrateUsage(db) {
     INSERT INTO usage SELECT ref_type, ref_id, count, last_at FROM usage_old; DROP TABLE usage_old; COMMIT;`);
 }
 
+/** Databases created before 2026-12-03 lack party.stage / party.platform_type: add them; clients with a live date start as "live". */
+function migrateParty(db) {
+  const cols = db.prepare("PRAGMA table_info(party)").all().map((c) => c.name);
+  if (!cols.length || cols.includes("stage")) return;
+  db.exec(`ALTER TABLE party ADD COLUMN stage TEXT NOT NULL DEFAULT 'initiated' CHECK (stage IN ('initiated','building','released','live'));
+    ALTER TABLE party ADD COLUMN platform_type TEXT CHECK (platform_type IS NULL OR platform_type IN ('single','multi'));
+    UPDATE party SET stage = 'live' WHERE live_date IS NOT NULL AND live_date <> '';`);
+}
+
 /** Open (and create if needed) the SQLite file. Pass ":memory:" in tests. */
 export function openDb(path) {
   if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
   const db = new DatabaseSync(path);
   db.exec("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;");
   migrateUsage(db);   // before SCHEMA so an old usage table is replaced, not skipped by IF NOT EXISTS
+  migrateParty(db);   // before SCHEMA: an existing party table must gain the new columns first
   db.exec(SCHEMA);
   return db;
 }

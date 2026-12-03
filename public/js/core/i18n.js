@@ -1,7 +1,10 @@
 import { zh } from "../i18n/zh.js";
-import { en } from "../i18n/en.js";
+import { en as enBase } from "../i18n/en.js";
+import { zhInt } from "../i18n/zh.int.js";
+import { enInt } from "../i18n/en.int.js";
 
-const DICTS = { zh, en };
+const en = { ...enBase, ...enInt };
+const DICTS = { zh: { ...zh, ...zhInt }, en };
 const KEY = "workdesk.lang";
 let lang = "en";
 

@@ -6,27 +6,29 @@ import { refresh, childrenOf } from "../core/state.js";
 import { encryptJson, decryptJson } from "../core/vault.js";
 import { openForm } from "./formKit.js";
 import { ensureUnlocked } from "./vaultGate.js";
-import { KINDS, STATUSES, ITYPES, ENVS, CRED_KINDS, SECRET_FIELDS, ROLES, opts } from "./enums.js";
+import { KINDS, STATUSES, STAGES, PLATFORMS, ITYPES, ENVS, CRED_KINDS, SECRET_FIELDS, ROLES, opts } from "./enums.js";
 
 export const changed = async (msg) => { await refresh(); window.dispatchEvent(new Event("data-changed")); toast(t(msg)); };
 const remover = (table, id, after) => async () => { await deleteRow(table, id); after?.(); await changed("common.deleted"); };
 
-export function partyForm(p = null) {
+/** defaults: values for a new party (e.g. { kind } from the page it was started on). Parties are deactivated, never deleted. */
+export function partyForm(p = null, defaults = {}) {
   const fields = [
     { name: "kind", label: t("f.kind"), type: "select", options: opts("kind", KINDS) },
     { name: "name", label: t("f.name"), required: true },
     { name: "short_name", label: t("f.short_name") }, { name: "code", label: t("f.code") },
     { name: "external_id", label: t("f.external_id") }, { name: "email", label: t("f.email"), type: "email" },
     { name: "onboarding_date", label: t("f.onboarding_date"), type: "date" }, { name: "live_date", label: t("f.live_date"), type: "date" },
+    { name: "stage", label: t("f.stage"), type: "select", options: opts("stage", STAGES) },
+    { name: "platform_type", label: t("f.platform_type"), type: "select", options: [{ v: "", l: "—" }, ...opts("platform", PLATFORMS)], hint: t("platform.hint") },
     { name: "status", label: t("f.status"), type: "select", options: opts("status", STATUSES) },
     { name: "integration_types", label: t("f.integration_types"), type: "checks", options: opts("itype", ITYPES) },
     { name: "address", label: t("f.address"), full: true }, { name: "notes", label: t("f.notes"), type: "textarea", full: true },
   ];
   const id = p?.id || uuid();
   openForm({
-    title: t(p ? "title.party.edit" : "title.party.new"), fields, values: p || { kind: "client", status: "activated" }, deleteName: p?.name,
+    title: t(p ? "title.party.edit" : "title.party.new"), fields, values: p || { kind: "client", status: "activated", stage: "initiated", ...defaults },
     onSave: async (v) => { await saveRow("party", id, v); await changed("common.saved"); if (!p) location.hash = `#/p/${id}`; },
-    onDelete: p && remover("party", p.id, () => { location.hash = "#/clients"; }),
   });
 }
 

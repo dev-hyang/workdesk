@@ -1,0 +1,37 @@
+// Hash routes. Pure (takes the hash string and the mode) so it can be unit-tested.
+//   #/                      Today              #/links                 Quick links
+//   #/int/clients|vendors   party lists        #/int/vaults[/<partyId>]  credentials vault
+//   #/int/settings          settings           #/p/<id>                 party detail
+//   #/me/profile|settings|releases   "我的" pages
+//   #/me/profile|settings|releases   "我的" pages
+//   local mode only: #/accounts (personal accounts & DBs), #/cloud (sync)
+export const INT_TABS = ["clients", "vendors", "vaults", "settings"];
+const LOCAL_ONLY = { "/accounts": "accounts", "/cloud": "cloud" };
+
+export function parseRoute(hash, mode = "local") {
+  const h = (hash || "").replace(/^#/, "") || "/";
+  const party = h.match(/^\/p\/(.+)$/);
+  if (party) return { name: "party", id: decodeURIComponent(party[1]), section: "integrations" };
+  if (h === "/clients" || h === "/vendors") return { name: "list", kind: h.slice(1, -1), section: "integrations" };   // old links
+  const int = h.match(/^\/int\/(\w+)(?:\/(.+))?$/);
+  if (int && INT_TABS.includes(int[1])) {
+    const tab = int[1];
+    if (tab === "vaults") return { name: "vaults", partyId: int[2] ? decodeURIComponent(int[2]) : "", section: "integrations" };
+    if (tab === "settings") return { name: "settings", section: "integrations" };
+    return { name: "list", kind: tab === "clients" ? "client" : "vendor", section: "integrations" };
+  }
+  const me = h.match(/^\/me\/(profile|settings|releases)$/);
+  if (me) return { name: `me-${me[1]}`, section: "me" };
+  if (h === "/links") return { name: "links", section: "links" };
+  if (mode === "local" && LOCAL_ONLY[h]) return { name: LOCAL_ONLY[h], section: "integrations" };
+  return { name: "today", section: "today" };
+}
+
+/** Which Integrations sub-tab is highlighted for a route. */
+export function subTab(route, party) {
+  if (route.name === "list") return route.kind === "vendor" ? "vendors" : "clients";
+  if (route.name === "party") return party?.kind === "vendor" ? "vendors" : "clients";
+  if (route.name === "vaults") return "vaults";
+  if (["settings", "accounts", "cloud"].includes(route.name)) return "settings";
+  return "";
+}

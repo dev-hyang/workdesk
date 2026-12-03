@@ -47,6 +47,28 @@ export function createCloud(sb) {
         if (!id) throw new Error("No authenticator is set up for this account");
       }
       fail((await auth.mfa.challengeAndVerify({ factorId: id, code: String(code).replace(/\s/g, "") })).error);
+      await this.recordSignIn();
+    },
+
+    /** Who is signed in: { email, name, createdAt, lastSignIn }. */
+    async profile() {
+      const { data, error } = await auth.getUser();
+      fail(error);
+      const u = data.user, meta = u.user_metadata || {};
+      return { email: u.email || "", name: meta.user_name || meta.name || meta.full_name || (u.email || "").split("@")[0], createdAt: u.created_at, lastSignIn: u.last_sign_in_at };
+    },
+
+    /** Append one row to the sign-in log (after MFA passed). Never blocks login: the table may not exist yet. */
+    async recordSignIn() {
+      try { await sb.from("ws_signin_log").insert({ event: "sign_in", user_agent: String(globalThis.navigator?.userAgent || "").slice(0, 300) }); } catch { /* ignore */ }
+    },
+
+    /** Newest first; { rows, available }. available=false when the log table has not been created. */
+    async signInLog(limit = 20) {
+      try {
+        const { data, error } = await sb.from("ws_signin_log").select("*").order("at", { ascending: false }).limit(limit);
+        return error ? { rows: [], available: false } : { rows: data || [], available: true };
+      } catch { return { rows: [], available: false }; }
     },
   };
 }

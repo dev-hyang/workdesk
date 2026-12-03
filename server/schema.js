@@ -2,7 +2,7 @@
 // Secrets are never plain columns: `credential.secret_enc` holds browser-side AES-GCM ciphertext only.
 
 export const TABLES = {
-  party: ["kind", "name", "short_name", "code", "external_id", "onboarding_date", "live_date", "status", "integration_types", "address", "email", "notes"],
+  party: ["kind", "name", "short_name", "code", "external_id", "onboarding_date", "live_date", "status", "stage", "platform_type", "integration_types", "address", "email", "notes"],
   contact: ["party_id", "side", "role", "full_name", "email", "phone"],
   environment: ["party_id", "env", "login_url", "api_url", "notes"],
   quick_link: ["group_name", "title", "url", "tags", "sort"],
@@ -37,6 +37,8 @@ CREATE TABLE IF NOT EXISTS party (
   short_name TEXT, code TEXT, external_id TEXT,
   onboarding_date TEXT, live_date TEXT,
   status TEXT NOT NULL DEFAULT 'activated' CHECK (status IN ('activated','deactivated','suspended')),
+  stage TEXT NOT NULL DEFAULT 'initiated' CHECK (stage IN ('initiated','building','released','live')),
+  platform_type TEXT CHECK (platform_type IS NULL OR platform_type IN ('single','multi')),
   integration_types TEXT NOT NULL DEFAULT '[]',
   address TEXT, email TEXT, notes TEXT,
   ${STAMPS}

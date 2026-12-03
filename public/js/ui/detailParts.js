@@ -13,6 +13,7 @@ export function profileHtml(p) {
   const itypes = (p.integration_types || []).map((k) => badge("accent", t(`itype.${k}`), "data-outline")).join(" ");
   return `<section class="card"><div class="card-head"><h3>${esc(t("sec.profile"))}</h3></div><dl class="kv">
     ${kv(t("f.status"), badge(STATUS_TONE[p.status] || "neutral", t(`status.${p.status}`), 'data-icon="dot"'))}
+    ${kv(t("f.stage"), esc(t(`stage.${p.stage || "initiated"}`)))}${kv(t("f.platform_type"), p.platform_type ? esc(t(`platform.${p.platform_type}`)) : "")}
     ${kv(t("f.code"), esc(p.code))}${kv(t("f.external_id"), esc(p.external_id))}
     ${kv(t("f.integration_types"), itypes)}
     ${kv(t("f.onboarding_date"), esc(p.onboarding_date))}${kv(t("f.live_date"), esc(p.live_date))}
