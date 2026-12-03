@@ -262,3 +262,23 @@ ul.rows{list-style:none;margin:0;padding:0}
 .tenant:hover{outline:1px solid var(--brand)}
 .tenant-src{color:var(--muted);font-size:13px}
 .tenant .ui-badge{margin-left:auto}
+
+/* Integrations: party page section, integration page, lifecycle steps */
+.int-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.int-card{position:relative;padding:0;border:1px solid var(--line)!important;border-radius:var(--radius);background:var(--surface)}
+.int-card[data-own]{background:color-mix(in srgb,var(--brand) 9%,var(--surface));border-color:color-mix(in srgb,var(--brand) 40%,var(--line))!important}
+.int-card .pcard-link{display:grid;gap:6px;padding:12px 14px;color:inherit;text-decoration:none;border-radius:var(--radius)}
+.int-start{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:56px;padding:6px 14px;border:1px dashed var(--line);border-radius:var(--radius);color:var(--muted)}
+.itabs{display:flex;gap:4px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none}
+.itabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:600;white-space:nowrap}
+.itabs a[aria-current=page]{background:var(--surface-2);color:var(--brand)}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.step{display:flex;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+.step[data-state=doing]{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}
+.step[data-state=prior],.step[data-state=skipped]{opacity:.75}
+.step-n{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--surface-2);font-weight:700;font-size:13px}
+.step-body{flex:1;min-width:0;display:grid;gap:6px}
+.step-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.step-acts{display:flex;align-items:center;gap:6px;margin-left:auto}
+.step-acts select{min-height:44px;padding:4px 8px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink)}
+.step-sum{margin:0;font-size:14px;overflow-wrap:anywhere}

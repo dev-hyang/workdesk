@@ -1,6 +1,6 @@
 import { initI18n, t } from "./core/i18n.js";
 import { MODE } from "./core/mode.js";
-import { refresh, partyById } from "./core/state.js";
+import { refresh, partyById, data } from "./core/state.js";
 import { onLockChange } from "./core/vault.js";
 import { track } from "./core/track.js";
 import { esc } from "./core/util.js";
@@ -20,6 +20,7 @@ import { renderReleases } from "./ui/releasesPage.js";
 import { renderProfile, renderMeSettings } from "./ui/mePages.js";
 import { renderCloudPage } from "./ui/cloudPage.js";
 import { renderAuthPanel } from "./ui/authPanel.js";
+import { renderIntegration } from "./ui/integrationPage.js";
 import { renderFormPage, rerenderForm, dropForm } from "./ui/formPage.js";
 import { getForm } from "./core/formState.js";
 
@@ -39,13 +40,14 @@ const PAGES = {
   "me-profile": () => renderProfile(main),
   "me-settings": () => renderMeSettings(main),
   "me-releases": () => renderReleases(main),
+  integration: (r) => renderIntegration(main, r.id, r.tab),
   form: () => renderFormPage(main),
   party: (r, navigated) => { renderDetail(main, r.id); if (navigated) track("party", r.id); },
 };
 
 // The form page keeps the menu of the page it was opened from.
 const chromeRoute = () => { const r = route(); return r.name === "form" && getForm() ? parseRoute(getForm().returnHash, MODE) : r; };
-const chrome = () => { const r = chromeRoute(); renderChrome(r, r.name === "party" ? partyById(r.id) : null); };
+const chrome = () => { const r = chromeRoute(); renderChrome(r, r.name === "party" ? partyById(r.id) : r.name === "integration" ? partyById(data.integration.find((i) => i.id === r.id)?.party_id) : null); };
 
 /** `navigated` is true only when the user moved to a page (not on re-renders after saving). */
 function render(navigated = false) {

@@ -4,6 +4,7 @@
 //   #/int/settings[/names]  settings (status names)           #/p/<id>                 party detail
 //   #/me/profile|settings|releases   "我的" pages
 //   #/links/groups          manage quick-link groups
+//   #/i/<id>[/procedure|profile|links]   one integration (lifecycle)
 //   #/form                  create / edit page (content set by ui/formKit.js openForm)
 //   local mode only: #/accounts (personal accounts & DBs), #/cloud (sync)
 export const INT_TABS = ["clients", "vendors", "vaults", "settings"];
@@ -21,6 +22,8 @@ export function parseRoute(hash, mode = "local") {
     if (tab === "settings") return int[2] === "names" ? { name: "enum-names", section: "integrations" } : { name: "settings", section: "integrations" };
     return { name: "list", kind: tab === "clients" ? "client" : "vendor", section: "integrations" };
   }
+  const itg = h.match(/^\/i\/([^/]+)(?:\/(procedure|profile|links))?$/);
+  if (itg) return { name: "integration", id: decodeURIComponent(itg[1]), tab: itg[2] || "procedure", section: "integrations" };
   if (h === "/form") return { name: "form", section: "integrations" };   // create / edit page; the chrome follows the page it came from
   const me = h.match(/^\/me\/(profile|settings|releases)$/);
   if (me) return { name: `me-${me[1]}`, section: "me" };
@@ -33,6 +36,7 @@ export function parseRoute(hash, mode = "local") {
 /** Which Integrations sub-tab is highlighted for a route. */
 export function subTab(route, party) {
   if (route.name === "list") return route.kind === "vendor" ? "vendors" : "clients";
+  if (route.name === "integration") return party?.kind === "vendor" ? "vendors" : "clients";
   if (route.name === "party") return party?.kind === "vendor" ? "vendors" : "clients";
   if (route.name === "vaults") return "vaults";
   if (["settings", "enum-names", "accounts", "cloud"].includes(route.name)) return "settings";

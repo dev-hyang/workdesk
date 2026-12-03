@@ -1,6 +1,11 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.13", title: { zh: "集成流程：每个集成走同样的八步生命周期", en: "Integration procedure: every integration runs the same eight-step lifecycle" }, items: [
+    { k: "new", zh: "客户、供应商、平台和每个租户都可以「开始集成」：发现 → 需求 → 设计 → 开发 → 测试 → 发布 → 上线 → 持续支持，每一步有状态、起止日期和小结。", en: "Clients, vendors, platforms and each tenant can Start integration: Discovery → Requirements → Design → Build → Test → Release → Go-live → Support, each step with a state, dates and a summary." },
+    { k: "new", zh: "已经在进行或已上线的集成可以直接从当前步骤开始，之前的步骤标成「此前已完成」，不用从头走一遍；还能写一段历史备注。", en: "An integration that is already under way or live starts at its current step, earlier steps are marked finished before this tool, and you can add a history note." },
+    { k: "better", zh: "平台自身的集成用淡色背景和租户的集成区分；集成页有「流程」和「资料」两个标签。", en: "A platform's own integration has a tinted background to tell it from its tenants'; an integration page has Procedure and Profile tabs." },
+  ] },
   { v: "2026-12-03.12", title: { zh: "客户 / 供应商列表有两种看法：按平台、按客户", en: "Clients / Vendors lists have two views: by platform and by client" }, items: [
     { k: "new", zh: "「按平台」：每个平台一张卡片，它的租户嵌套在卡片里（单租户一行，多租户多行）。", en: "By platform: one card per platform with its tenants nested inside (one row for single-tenant, several for multi-tenant)." },
     { k: "new", zh: "「按客户」：每个租户映射一张卡片，卡片上带平台标签；没有映射的客户 / 供应商仍显示为自己的卡片。", en: "By client: one card per tenant mapping with the platform as a tag; clients and vendors without mappings still show as their own card." },

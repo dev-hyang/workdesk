@@ -11,6 +11,8 @@ export const TABLES = {
   vault_item: ["kind", "label", "env", "tenant", "url", "username", "engine", "host", "port", "db_name", "secret_enc", "notes"],
   enum_option: ["domain", "base", "name_zh", "name_en", "enabled", "sort"],
   tenant_map: ["party_id", "src_name", "src_id", "contact_name", "contact_email", "contact_phone", "lessen_name", "lessen_code", "lessen_id", "stage_id", "notes"],
+  integration: ["party_id", "map_id", "name", "established", "history_note", "notes"],
+  integration_step: ["integration_id", "step", "state", "started_on", "done_on", "summary"],
   credential: ["party_id", "environment_id", "kind", "label", "username", "client_id", "secret_enc", "expires_on", "last_verified", "notes"],
 };
 
@@ -18,7 +20,7 @@ export const TABLES = {
 export const LOCAL_ONLY_TABLES = ["vault_item"];
 
 /** Tables mirrored to the cloud, parents before children (apply order). Never includes LOCAL_ONLY_TABLES. */
-export const SYNC_TABLES = ["party", "contact", "environment", "credential", "link_group", "quick_link", "trace", "enum_option", "tenant_map"];
+export const SYNC_TABLES = ["party", "contact", "environment", "credential", "link_group", "quick_link", "trace", "enum_option", "tenant_map", "integration", "integration_step"];
 /** Settings rows (meta) that are synced. The vault entry is write-once: see public/js/cloud/plan.js. */
 export const SYNC_META_KEYS = ["vault", "plan_url", "jira_base"];
 
@@ -115,6 +117,31 @@ CREATE TABLE IF NOT EXISTS tenant_map (
   notes TEXT,
   ${STAMPS}
 );
+
+-- One integration = one run through the lifecycle: a platform's own, one tenant's (map_id), or a plain client / vendor's.
+-- established = it was already past the first step when it was entered here (earlier steps are marked "prior").
+CREATE TABLE IF NOT EXISTS integration (
+  id TEXT PRIMARY KEY,
+  party_id TEXT NOT NULL REFERENCES party(id) ON DELETE CASCADE,
+  map_id TEXT REFERENCES tenant_map(id) ON DELETE SET NULL,
+  name TEXT NOT NULL,
+  established INTEGER NOT NULL DEFAULT 0 CHECK (established IN (0,1)),
+  history_note TEXT, notes TEXT,
+  ${STAMPS}
+);
+
+-- The fixed lifecycle template (same for clients and vendors): one row per step of an integration, ids are "<integration id>-<step>".
+CREATE TABLE IF NOT EXISTS integration_step (
+  id TEXT PRIMARY KEY,
+  integration_id TEXT NOT NULL REFERENCES integration(id) ON DELETE CASCADE,
+  step TEXT NOT NULL CHECK (step IN ('discovery','requirements','design','build','test','release','go_live','support')),
+  state TEXT NOT NULL DEFAULT 'todo' CHECK (state IN ('todo','doing','done','skipped','prior')),
+  started_on TEXT, done_on TEXT, summary TEXT,
+  ${STAMPS},
+  UNIQUE (integration_id, step)
+);
+CREATE INDEX IF NOT EXISTS idx_integration_party ON integration(party_id);
+CREATE INDEX IF NOT EXISTS idx_istep_integration ON integration_step(integration_id);
 
 -- Click / open counters used to rank frequently used links and clients (see public/js/core/rank.js).
 CREATE TABLE IF NOT EXISTS usage (${USAGE_COLS});

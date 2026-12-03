@@ -25,7 +25,7 @@ function loadAll(db) {
   const meta = Object.fromEntries(db.prepare("SELECT key, value FROM meta").all().map((r) => [r.key, r.value]));
   return {
     party: rows("party"), contact: rows("contact"), environment: rows("environment"), credential: rows("credential"),
-    link_group: rows("link_group"), quick_link: rows("quick_link"), trace: rows("trace"), enum_option: rows("enum_option"), tenant_map: rows("tenant_map"), vault_item: rows("vault_item"), usage: db.prepare("SELECT * FROM usage").all(), tombstone: db.prepare("SELECT tbl, id, deleted_at FROM tombstone").all(), meta,
+    link_group: rows("link_group"), quick_link: rows("quick_link"), trace: rows("trace"), enum_option: rows("enum_option"), tenant_map: rows("tenant_map"), integration: rows("integration"), integration_step: rows("integration_step"), vault_item: rows("vault_item"), usage: db.prepare("SELECT * FROM usage").all(), tombstone: db.prepare("SELECT tbl, id, deleted_at FROM tombstone").all(), meta,
   };
 }
 
