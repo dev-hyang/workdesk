@@ -1,6 +1,10 @@
-/* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
+/* Release notes of 2026-12 (我的 → 发布日志), newest first. A new month: create js/releases/YYYY-MM.js and add one line at the top of MONTHS in js/releases/index.js.
+ * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.30", title: { zh: "发布日志按月分文件，打开发布日志页才读取", en: "Release notes are split by month and read only when you open the page" }, items: [
+    { k: "better", zh: "发布日志数据按月分文件存放（和 home-pantry 一致），只有打开「我的 › 发布日志」时才加载，页面内容和以前一样。", en: "Release notes are now stored one file per month, like home-pantry, and are loaded only when you open Me › Release notes; the page looks the same." },
+  ] },
   { v: "2026-12-03.29", title: { zh: "链接详情页按卡片头排版", en: "Link page laid out like the other cards" }, items: [
     { k: "better", zh: "上一个 / 下一个放回卡片外的右上角，字号稍大；编辑按钮放进卡片头右侧，和其他详情卡片一致。", en: "Previous / Next is back at the top right, outside the card, in a slightly larger font; Edit sits in the card header like on the other detail cards." },
     { k: "fix", zh: "名称、网址、用途的字号一致，不再因为按钮把名称那一行撑大。", en: "Name, address and description share one font size; the Name row is no longer enlarged by the buttons." },

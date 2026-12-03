@@ -9,6 +9,9 @@ export function nextVersion(current, today) {
   return m && m[1] === today ? `${today}.${Number(m[2]) + 1}` : `${today}.1`;
 }
 
+/** Month files (YYYY-MM.js) that are not listed in js/releases/index.js, e.g. a new month nobody registered. */
+export const unregisteredMonths = (files, indexText) => files.filter((f) => /^\d{4}-\d\d\.js$/.test(f) && !indexText.includes(`"./${f}"`));
+
 /** Problems with the release list / current version (empty array = fine). `releases` is newest first. */
 export function checkReleases(current, releases) {
   const problems = [];

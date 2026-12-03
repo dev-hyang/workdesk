@@ -2,7 +2,7 @@
 import { esc } from "../core/util.js";
 import { t, getLang } from "../core/i18n.js";
 import { APP_VERSION } from "../core/version.js";
-import { RELEASES } from "./releasesData.js";
+import { loadAllReleases } from "../releases/index.js";
 import { filterBarHtml, syncFilterBar } from "./filterBar.js";
 import { filterReleases, groupByDay, toLines } from "./releasesLogic.js";
 
@@ -30,9 +30,12 @@ function viewToggle() {
   return `<button type="button" class="lang-switch sw-wide" role="switch" aria-checked="${state.view === "lines"}" data-act="rel-view" aria-label="${esc(t("rel.view"))}"><span>${esc(t("rel.view.day"))}</span><span>${esc(t("rel.view.lines"))}</span></button>`;
 }
 
+let all = null;   // every release note, read once when the page is first opened
+
 function paint(root) {
   const lang = getLang() === "zh" ? "zh" : "en";
-  const list = filterReleases(RELEASES, state, lang);
+  if (!all) { root.querySelector("#relBody").innerHTML = `<p class="muted" aria-live="polite">${esc(t("rel.loading"))}</p>`; syncFilterBar(root, state, fields()); return; }
+  const list = filterReleases(all, state, lang);
   const notes = list.reduce((n, r) => n + r.items.length, 0);
   root.querySelector("#relBody").innerHTML = list.length
     ? `<p class="muted rel-count">${esc(t("rel.count", { v: list.length, n: notes }))}</p>${state.view === "day" ? dayView(list, lang) : linesView(list, lang)}`
@@ -45,6 +48,7 @@ export function renderReleases(root) {
   root.innerHTML = `<div class="page-head"><h1>${esc(t("me.releases"))}</h1></div>
     ${filterBarHtml({ placeholder: t("rel.search"), values: state, fields: fields(), extra: viewToggle() })}<div id="relBody"></div>`;
   paint(root);
+  if (!all) loadAllReleases().then((rs) => { all = rs; if (root.querySelector("#relBody")) paint(root); }).catch(() => { const b = root.querySelector("#relBody"); if (b) b.innerHTML = `<div class="empty">${esc(t("err.load"))}</div>`; });
   root.oninput = (e) => { if (e.target.dataset.f === "q") { state.q = e.target.value; paint(root); } };
   root.onchange = (e) => { const f = e.target.dataset.f; if (f && f !== "q") { state[f] = e.target.value; paint(root); } };
   root.onclick = (e) => {

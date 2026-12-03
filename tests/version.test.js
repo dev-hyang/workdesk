@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { APP_VERSION } from "../public/js/core/version.js";
-import { RELEASES } from "../public/js/ui/releasesData.js";
-import { nextVersion, checkReleases } from "../scripts/version-lib.mjs";
+import { readdirSync, readFileSync } from "node:fs";
+import { loadAllReleases } from "../public/js/releases/index.js";
+import { nextVersion, checkReleases, unregisteredMonths } from "../scripts/version-lib.mjs";
 
 test("nextVersion: same day +1, new day restarts at 1", () => {
   assert.equal(nextVersion("2026-12-03.2", "2026-12-03"), "2026-12-03.3");
@@ -10,8 +11,14 @@ test("nextVersion: same day +1, new day restarts at 1", () => {
   assert.equal(nextVersion("junk", "2026-12-04"), "2026-12-04.1");
 });
 
-test("the real release notes follow the rules (top note = APP_VERSION, consecutive per day, zh + en, 1–4 bullets)", () => {
-  assert.deepEqual(checkReleases(APP_VERSION, RELEASES), []);
+test("the real release notes follow the rules (top note = APP_VERSION, consecutive per day, zh + en, 1–4 bullets)", async () => {
+  assert.deepEqual(checkReleases(APP_VERSION, await loadAllReleases()), []);
+});
+
+test("every month file in public/js/releases/ is listed in index.js", () => {
+  const dir = new URL("../public/js/releases/", import.meta.url);
+  assert.deepEqual(unregisteredMonths(readdirSync(dir), readFileSync(new URL("index.js", dir), "utf8")), []);
+  assert.deepEqual(unregisteredMonths(["2027-01.js", "index.js"], 'import("./2026-12.js")'), ["2027-01.js"]);
 });
 
 test("checkReleases catches the usual mistakes", () => {
