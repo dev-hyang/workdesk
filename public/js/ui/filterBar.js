@@ -14,7 +14,14 @@ export function filterBarHtml({ placeholder, values, fields, extra = "" }) {
   const n = activeCount(values, fields);
   return `<div class="fbar"><input class="q" type="search" data-f="q" value="${esc(values.q)}" placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}" autocomplete="off">
     <button type="button" class="ui-btn fbar-toggle" data-act="fbar" aria-expanded="false" aria-controls="fpanel">⚙ ${esc(t("filter.button"))} <span class="ui-badge fbar-count" data-shape="count" data-soft${n ? "" : " hidden"}>${n}</span></button>
-    <div class="fpanel" id="fpanel">${fields.map(select).join("")}${extra}</div></div>`;
+    <div class="fpanel" id="fpanel"><div class="fpanel-head"><b class="fpanel-title">${esc(t("filter.button"))}</b><button type="button" class="ui-btn fbar-clear" data-act="fclear"${n ? "" : " hidden"}>${esc(t("filter.clear"))}</button></div>${fields.map(select).join("")}${extra}</div></div>`;
+}
+
+/** Reset every non-sort dropdown to "All" and the search box to empty, then fire `change` so the page re-renders as usual. */
+function clearFilters(bar) {
+  bar.querySelectorAll(".fpanel select[data-f]").forEach((s) => {
+    if (s.querySelector('option[value=""]') && s.value !== "") { s.value = ""; s.dispatchEvent(new Event("change", { bubbles: true })); }
+  });
 }
 
 /** Keep the count badge and the dropdown values in step with `values` after the page changed a filter itself (e.g. a stat tile). */
@@ -22,6 +29,7 @@ export function syncFilterBar(root, values, fields) {
   for (const f of fields) { const el = root.querySelector(`.fpanel [data-f="${f.name}"]`); if (el) el.value = values[f.name] || ""; }
   const n = activeCount(values, fields), badge = root.querySelector(".fbar-count");
   if (badge) { badge.textContent = String(n); badge.hidden = !n; }
+  const clr = root.querySelector(".fbar-clear"); if (clr) clr.hidden = !n;
 }
 
 const setOpen = (bar, open) => {
@@ -35,6 +43,7 @@ if (typeof document !== "undefined") {   // (not in Node tests)
     const own = e.target.closest?.(".fbar");
     document.querySelectorAll(".fbar[data-open=true]").forEach((bar) => { if (bar !== own) setOpen(bar, false); });
     if (own && e.target.closest(".fbar-toggle")) setOpen(own, own.dataset.open !== "true");
+    if (own && e.target.closest(".fbar-clear")) clearFilters(own);
   });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;

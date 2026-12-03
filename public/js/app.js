@@ -12,6 +12,7 @@ import { renderToday } from "./ui/today.js";
 import { renderPartyList } from "./ui/partyList.js";
 import { renderLinksPage } from "./ui/linksPage.js";
 import { renderLinkPage } from "./ui/linkPage.js";
+import { initListNav, restoreRow } from "./ui/listNav.js";
 import { renderGroupsPage } from "./ui/groupsPage.js";
 import { renderVaults } from "./ui/vaultsPage.js";
 import { renderSettings } from "./ui/settingsPage.js";
@@ -64,8 +65,10 @@ async function render(navigated = false) {
   if (seq !== renderSeq) return;
   chrome();
   PAGES[r.name](r, navigated);
+  if (navigated && ["list", "links", "vaults", "party"].includes(r.name)) restoreRow(main);   // back from a detail page: land on the row that was open
 }
 
+initListNav(main);
 window.addEventListener("hashchange", () => { window.scrollTo(0, 0); render(true).catch(showLoadError); });
 window.addEventListener("data-changed", () => { if (route().name !== "form") render().catch(showLoadError); });   // never redraw (and wipe) a form being edited
 onLockChange(chrome);

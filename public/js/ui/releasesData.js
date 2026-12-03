@@ -1,6 +1,11 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.26", title: { zh: "详情页可以翻上一个 / 下一个，筛选面板更整齐", en: "Previous / Next on detail pages, tidier filter panel" }, items: [
+    { k: "new", zh: "客户 / 供应商、快捷链接、集成的详情页多了「上一个 / 下一个」（电脑在右上角，手机在底部），顺序和你进来时的列表一致；键盘 ← → 也可以。", en: "Client / vendor, quick link and integration pages have Previous / Next (top right on laptop, at the bottom on phone), in the order of the list you came from; the ← → keys work too." },
+    { k: "better", zh: "从详情页退回列表时，会停在刚才那一行，不再跳回最开头。", en: "Going back from a detail page lands on the row you were just on instead of the top of the list." },
+    { k: "fix", zh: "筛选面板第一行补上「筛选」标题和靠右的「清除筛选」，下面是分隔线，和 home-pantry 一致。", en: "The filter panel now starts with a Filters title and a right-aligned Clear filters, then a divider, like home-pantry." },
+  ] },
   { v: "2026-12-03.25", title: { zh: "网页版保存只发一次请求", en: "Saving on the web version is now a single request" }, items: [
     { k: "better", zh: "保存或删除后，页面直接用刚保存的内容更新，不再把已加载的表重新读一遍；一次保存从十几个请求变成 1 个。", en: "After a save or delete the page updates from what was just saved instead of re-reading every loaded table: one request instead of a dozen or more." },
     { k: "better", zh: "删除时，删除记录和防止其他设备恢复的标记同时发送。", en: "On delete, the removal and the marker that stops other devices bringing it back are sent at the same time." },

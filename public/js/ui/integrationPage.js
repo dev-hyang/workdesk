@@ -14,6 +14,7 @@ import { itemsOf, itemsOfStep } from "../core/items.js";
 import { stepItemsHtml } from "./stepItems.js";
 import { openItemForm } from "./stepItemForm.js";
 import { renderLinksTab } from "./integrationLinks.js";
+import { seqPair } from "./listNav.js";
 
 const TABS = ["procedure", "links", "profile"];
 
@@ -30,10 +31,11 @@ export function renderIntegration(root, id, tab = "procedure") {
   if (!it || !party) { root.innerHTML = `<a class="ui-btn" data-tone="ghost" href="#/int/clients">‹ ${esc(t("common.back"))}</a><div class="empty"><strong>${esc(t("err.notFound"))}</strong></div>`; return; }
   const map = it.map_id ? data.tenant_map.find((m) => m.id === it.map_id) : null, steps = stepsOf(data, id), items = itemsOf(data, id), now = currentStep(steps);
   const menu = formMenu([{ label: t("common.edit"), attrs: 'data-act="edit-int"' }], { label: t("common.more") });
+  const seq = seqPair("integration", id, (x) => data.integration.some((i) => i.id === x), tab === "procedure" ? "" : `/${tab}`);
   const sub = [party.name, map && (map.lessen_name || map.src_name)].filter(Boolean).map(esc).join(" · ");
   root.innerHTML = `<div class="page-head"><div class="back-title"><a class="ui-btn" data-tone="ghost" href="#/p/${encodeURIComponent(party.id)}" aria-label="${esc(t("common.back"))}">‹ <span>${esc(t("common.back"))}</span></a>
       <div><h1>${esc(it.name)}</h1><small class="muted">${sub}</small><div class="badges">${nowBadge(steps)}${it.established ? badge("neutral", t("intg.established"), 'data-size="sm" data-outline') : ""}<small class="muted">${esc(progressText(steps))}</small></div></div></div>
-      <span class="acts">${menu}</span></div>${tabsHtml(id, tab)}
+      <span class="acts">${menu}</span></div>${seq.row}${seq.bar}${tabsHtml(id, tab)}
     ${tab === "profile" ? profileTab(party, map) : tab === "links" ? '<div id="ilinks"></div>' : `${it.history_note ? `<section class="card"><small class="muted">${esc(t("intg.history"))}</small><p class="step-sum">${esc(it.history_note).replace(/\n/g, "<br>")}</p></section>` : ""}${stepsListHtml(steps, (s) => stepItemsHtml(itemsOfStep(items, s.step), s.step, s.id === now?.id))}`}`;
   if (tab === "links") renderLinksTab(root.querySelector("#ilinks"), it, items);
   root.onclick = (e) => {

@@ -6,6 +6,7 @@ import { track } from "../core/track.js";
 import { groupLabelOf } from "../core/linkGroups.js";
 import { KNOWN_TAGS } from "../core/linkImport.js";
 import { linkForm } from "./linkForms.js";
+import { seqPair } from "./listNav.js";
 
 const lang = () => (getLang() === "zh" ? "zh" : "en");
 const tagName = (k) => (KNOWN_TAGS.includes(k) ? t(`tag.${k}`) : k);
@@ -23,10 +24,10 @@ export function renderLinkPage(root, id) {
   const l = data.quick_link.find((x) => x.id === id);
   if (!l) { location.hash = "#/links"; return; }   // deleted (or a stale link): back to the list
   const back = `<a class="ui-btn" data-tone="ghost" href="#/links" aria-label="${esc(t("common.back"))}">‹ <span>${esc(t("common.back"))}</span></a>`;
-  const href = safeHref(l.url);
+  const href = safeHref(l.url), seq = seqPair("link", id, (x) => data.quick_link.some((q) => q.id === x));
   root.innerHTML = `<div class="page-head"><div class="back-title">${back}<h1>${esc(l.title)}</h1></div>
     <span class="acts"><button type="button" class="ui-btn" data-tone="primary" data-act="edit-link">${esc(t("common.edit"))}</button></span></div>
-    <section class="card"><dl class="kv">${rows(l)}</dl></section>
+    ${seq.row}${seq.bar}<section class="card"><dl class="kv">${rows(l)}</dl></section>
     ${href ? `<a class="ui-btn open-link" data-tone="primary" href="${esc(href)}" target="_blank" rel="noopener noreferrer" data-link="${esc(l.id)}">${esc(t("links.open"))} ↗</a>` : ""}`;
   const onLink = (e) => { if (e.target.closest("[data-link]")) track("link", id); };
   root.onclick = (e) => { onLink(e); if (e.target.closest("[data-act=edit-link]")) linkForm(l); };

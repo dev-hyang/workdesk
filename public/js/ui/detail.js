@@ -12,6 +12,7 @@ import { integrationsHtml, integrationLinksHtml } from "./detailIntegrations.js"
 import { integrationForm } from "./integrationForm.js";
 import { traceForm, jiraBaseForm } from "./traceForms.js";
 import { revealInto, hideBox, copySecret } from "./credView.js";
+import { seqPair } from "./listNav.js";
 import { stageLabel } from "../core/enumLabels.js";
 import { STAGE_TONE, STATUS_TONE } from "./enums.js";
 
@@ -30,9 +31,10 @@ export function renderDetail(root, id) {
     p.platform_type ? badge("neutral", t(`platform.${p.platform_type}`), "data-outline") : "", on ? "" : badge(STATUS_TONE[p.status] || "neutral", t(`status.${p.status}`), 'data-icon="dot"'),
     p.short_name ? badge("neutral", p.short_name, "data-outline") : ""].join("");
   const backBtn = `<a class="ui-btn" data-tone="ghost" href="${back}" aria-label="${esc(t("common.back"))}">‹ <span>${esc(t("common.back"))}</span></a>`;
+  const seq = seqPair("party", p.id, (x) => !!partyById(x));
   root.innerHTML = `<div class="page-head"><div class="back-title">${backBtn}<div><h1>${esc(p.name)}</h1><div class="badges">${tags}</div></div></div>
     <span class="acts"><button type="button" class="ui-btn" data-tone="primary" data-act="edit-party">${esc(t("common.edit"))}</button>${menu}</span></div>
-    ${profileHtml(p)}${integrationsHtml(p)}${integrationLinksHtml(p)}${mapsHtml(p)}${envsHtml(p)}${traceHtml(p)}${contactsHtml(p)}`;
+    ${seq.row}${seq.bar}${profileHtml(p)}${integrationsHtml(p)}${integrationLinksHtml(p)}${mapsHtml(p)}${envsHtml(p)}${traceHtml(p)}${contactsHtml(p)}`;
   root.onclick = (e) => onClick(e, p);
 }
 

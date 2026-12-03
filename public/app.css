@@ -229,6 +229,10 @@ ul.rel{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .fbar-toggle{min-height:48px}
 .fpanel{display:none;grid-column:1/-1}
 .fbar[data-open=true] .fpanel{display:grid;gap:10px;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:15;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.fpanel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 2px 8px;border-bottom:1px solid var(--line)}
+.fpanel-title{font-size:15px;font-weight:700}
+.fbar-clear{margin-left:auto;min-height:44px}
+.fbar-clear[hidden]{display:none}
 .fpanel select{width:100%;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink)}
 @media (min-width:700px){
   .fbar{display:flex;flex-wrap:wrap;align-items:center}
@@ -236,6 +240,9 @@ ul.rel{list-style:none;margin:0;padding:0;display:grid;gap:8px}
   .fbar-toggle{display:none}
   .fbar .fpanel,.fbar[data-open=true] .fpanel{display:contents}
   .fpanel select{width:auto;min-width:150px}
+  .fpanel-head{display:contents}
+  .fpanel-title{display:none}
+  .fbar-clear{margin-left:0}
 }
 
 /* ── Round + button (phone only; laptop uses the "+ New" in the page header) ── */
@@ -315,3 +322,17 @@ ul.ilinks{background:none;border:0;border-radius:0;overflow:visible;display:grid
 .ilink-main{flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
 .ilink-main small{color:var(--muted)}
 .ilink>.ui-btn,.sitem>.ui-btn{min-height:44px;min-width:44px}
+/* Previous / Next on detail pages (shared/ui-seq.js; same look as home-pantry): small bar top-right on laptop, floating bar above the tabs on phone */
+.ui-seq{display:inline-flex;align-items:center;gap:2px}
+.ui-seq .ui-btn{padding-inline:14px;font-size:22px;line-height:1}
+.ui-seq .ui-btn[data-size="sm"]{padding-inline:12px;font-size:20px}
+.ui-seq-n{min-width:4.2em;text-align:center;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ui-seq[data-variant="bar"]{display:none}
+.seq-row{display:flex;justify-content:flex-end;margin:-2px 0 8px}
+@media (max-width:899px){
+  .seq-row,.ui-seq[data-variant="card"]{display:none}
+  .ui-seq[data-variant="bar"]{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:26;display:flex;justify-content:space-between;gap:6px;width:min(760px,calc(100vw - 24px));box-sizing:border-box;padding:6px 8px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  .ui-seq[data-variant="bar"] .ui-btn{flex:1 1 0;justify-content:center}
+  .ui-seq[data-variant="bar"] .ui-seq-n{flex:none;align-self:center}
+  #main:has(.ui-seq[data-variant="bar"]){padding-bottom:96px}
+}
