@@ -7,6 +7,7 @@ import { KNOWN_TAGS } from "../core/linkImport.js";
 import { sectionsOf } from "../core/linkGroups.js";
 import { formMenu } from "../../shared/ui-form.js";
 import { linkForm, importForm } from "./linkForms.js";
+import { countBadge, sectionCount } from "./linksStats.js";
 
 export { linkForm, importForm };
 
@@ -42,10 +43,10 @@ export function linksBodyHtml(links, filtering) {
   if (!links.length) return `<div class="empty">${esc(t("links.noMatch"))}</div>`;
   const used = filtering ? [] : topUsed(links, "link", data.usage, MOST_USED);
   const list = (ls) => `<ul class="lrows">${ls.map(rowCard).join("")}</ul>`;
-  const sub = (s) => `<h5 class="subgrp">${esc(s.label)} <span class="muted">${s.links.length}</span></h5>${list(s.links)}`;
-  const section = (title, own, subs = []) => `<section class="card grp"><h4>${esc(title)}</h4>${own.length ? list(own) : ""}${subs.map(sub).join("")}</section>`;
+  const sub = (s) => `<h5 class="subgrp">${esc(s.label)} ${countBadge(s.links.length)}</h5>${list(s.links)}`;
+  const section = (title, own, subs = [], count = null) => `<section class="card grp"><h4>${esc(title)}${count == null ? "" : ` ${countBadge(count)}`}</h4>${own.length ? list(own) : ""}${subs.map(sub).join("")}</section>`;
   const lang = getLang() === "zh" ? "zh" : "en";
-  return `${used.length ? section(`★ ${t("links.mostUsed")}`, used) : ""}${sectionsOf(links, data.link_group, lang).map((g) => section(g.label || t("links.other"), g.own, g.subs)).join("")}`;
+  return `${used.length ? section(`★ ${t("links.mostUsed")}`, used) : ""}${sectionsOf(links, data.link_group, lang).map((g) => section(g.label || t("links.other"), g.own, g.subs, sectionCount(g))).join("")}`;
 }
 
 /** Compact "most used" chips for the Today page (nothing when no link was ever opened). */

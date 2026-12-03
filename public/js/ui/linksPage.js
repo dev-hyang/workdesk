@@ -7,6 +7,7 @@ import { NO_GROUP, filterGroupOptions, groupLabelOf, groupParentIdOf } from "../
 import { linksHeadHtml, linksBodyHtml, bindLinksCard } from "./links.js";
 import { filterBarHtml, syncFilterBar } from "./filterBar.js";
 import { fabHtml } from "./fab.js";
+import { linksStatsHtml } from "./linksStats.js";
 
 // Module-level so filters survive re-renders after saving.
 const state = { q: "", group: "", sort: "new" };
@@ -22,12 +23,15 @@ function fields() {
 }
 
 export function renderLinksPage(root) {
-  root.innerHTML = `<div id="lp">${linksHeadHtml()}${filterBarHtml({ placeholder: t("links.search"), values: state, fields: fields() })}<div id="linksBody"></div>${fabHtml("add-link", t("links.add"))}</div>`;
+  root.innerHTML = `<div id="lp">${linksHeadHtml()}<section class="card" id="lstats"></section>${filterBarHtml({ placeholder: t("links.search"), values: state, fields: fields() })}<div id="linksBody"></div>${fabHtml("add-link", t("links.add"))}</div>`;
   const page = root.querySelector("#lp"), body = root.querySelector("#linksBody");
   const paint = () => {
     const filtering = !!(state.q.trim() || state.group);
     body.innerHTML = linksBodyHtml(filterLinks(data.quick_link.map((l) => ({ ...l, group_label: groupLabelOf(l, data.link_group, lang()), group_parent: groupParentIdOf(l, data.link_group) })), state), filtering);
     syncFilterBar(root, state, fields());
+    const stats = root.querySelector("#lstats");
+    stats.innerHTML = linksStatsHtml(data.quick_link, data.link_group, lang(), state.group);
+    stats.hidden = !stats.innerHTML;
   };
   paint();
   bindLinksCard(page);   // `page` is new on every render, so its listener never piles up
@@ -35,6 +39,13 @@ export function renderLinksPage(root) {
   root.oninput = (e) => { if (e.target.dataset.f === "q") { state.q = e.target.value; paint(); } };
   root.onchange = (e) => { const f = e.target.dataset.f; if (f && f !== "q") { state[f] = e.target.value; paint(); } };
   const onLink = (e) => { const id = e.target.closest("[data-link]")?.dataset.link; if (id) track("link", id); };
-  root.onclick = onLink;
+  root.onclick = (e) => {
+    onLink(e);
+    const tile = e.target.closest("[data-act=stat-group]");
+    if (!tile) return;
+    state.group = state.group === tile.dataset.group ? "" : tile.dataset.group;   // a second tap on the same tile clears it
+    paint();
+    root.querySelector(".fbar").scrollIntoView({ behavior: "smooth", block: "start" });   // jump down to the filters and the filtered list
+  };
   root.onauxclick = onLink;
 }

@@ -1,6 +1,11 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.27", title: { zh: "常用入口：分组数量一目了然，详情页更紧凑", en: "Quick links: group counts at a glance, a tidier detail page" }, items: [
+    { k: "new", zh: "常用入口页顶部多了「各分组链接数」，点一个分组就直接筛选并跳到下面的列表，再点一次取消。", en: "The Quick links page has a Links by group card on top; tap a group to filter and jump down to the list, tap again to clear." },
+    { k: "better", zh: "分组和子分组名字后面的数量改成小圆点。", en: "The number behind each group and sub-group name is now a small circle." },
+    { k: "better", zh: "链接详情页卡片里多了「名称」一行，编辑按钮和上一个 / 下一个放在这一行右边；原来的大「打开链接」按钮去掉，改成网址后面的小按钮。", en: "The link page card has a Name row with Edit and Previous / Next on its right; the big Open link button is gone, replaced by a small one right behind the address." },
+  ] },
   { v: "2026-12-03.26", title: { zh: "详情页可以翻上一个 / 下一个，筛选面板更整齐", en: "Previous / Next on detail pages, tidier filter panel" }, items: [
     { k: "new", zh: "客户 / 供应商、快捷链接、集成的详情页多了「上一个 / 下一个」（电脑在右上角，手机在底部），顺序和你进来时的列表一致；键盘 ← → 也可以。", en: "Client / vendor, quick link and integration pages have Previous / Next (top right on laptop, at the bottom on phone), in the order of the list you came from; the ← → keys work too." },
     { k: "better", zh: "从详情页退回列表时，会停在刚才那一行，不再跳回最开头。", en: "Going back from a detail page lands on the row you were just on instead of the top of the list." },
