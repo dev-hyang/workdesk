@@ -1,4 +1,4 @@
-// Integrations › Clients / Vendors: dashboard card, filters, row cards.
+// Integrations › Clients / Vendors: dashboard card, filter bar, row cards.
 import { esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { data, partyById } from "../core/state.js";
@@ -7,6 +7,8 @@ import { partyForm } from "./forms.js";
 import { toggleActive } from "./partyActions.js";
 import { statsHtml } from "./partyStats.js";
 import { cardHtml } from "./partyCard.js";
+import { filterBarHtml, syncFilterBar } from "./filterBar.js";
+import { fabHtml } from "./fab.js";
 import { STATUSES, STAGES, ENVS, PLATFORMS, opts } from "./enums.js";
 
 const fresh = () => ({ q: "", status: "", stage: "", env: "", platform: "", period: "all" });
@@ -14,17 +16,19 @@ const fresh = () => ({ q: "", status: "", stage: "", env: "", platform: "", peri
 const views = { client: fresh(), vendor: fresh() };
 const KINDS_OF = { client: ["client", "internal"], vendor: ["vendor"] };   // internal systems are listed with clients
 
-const select = (view, name, label, values, prefix) =>
-  `<select data-f="${name}" aria-label="${esc(label)}"><option value="">${esc(label)}: ${esc(t("common.all"))}</option>${opts(prefix, values).map((o) => `<option value="${o.v}"${view[name] === o.v ? " selected" : ""}>${esc(o.l)}</option>`).join("")}</select>`;
-
-const stageChips = (view) => ["", ...STAGES].map((k) =>
-  `<button type="button" class="chip-btn" data-act="stage" data-stage="${k}" aria-pressed="${view.stage === k}">${esc(k ? t(`stage.${k}`) : t("common.all"))}</button>`).join("");
+/** The dropdowns that live in the filter panel (period belongs to the stats card, q to the search box). */
+const fieldsFor = () => [
+  { name: "stage", label: t("filter.stage"), options: opts("stage", STAGES) },
+  { name: "env", label: t("filter.env"), options: opts("env", ENVS) },
+  { name: "platform", label: t("filter.platform"), options: opts("platform", PLATFORMS) },
+  { name: "status", label: t("filter.status"), options: opts("status", STATUSES) },
+];
 
 function paint(root, kind) {
   const view = views[kind], kinds = KINDS_OF[kind];
   const all = data.party.filter((p) => kinds.includes(p.kind));
   root.querySelector("#stats").innerHTML = statsHtml(all, searchParties(data, { kind: kinds, period: view.period }), view);
-  root.querySelector("#stages").innerHTML = stageChips(view);
+  syncFilterBar(root, view, fieldsFor());
   const found = searchParties(data, { ...view, kind: kinds });
   root.querySelector("#res").innerHTML = found.map(cardHtml).join("")
     || `<li class="empty"><strong>${esc(t(all.length ? "list.empty" : "list.noData"))}</strong>${esc(t(all.length ? "list.emptyHint" : "list.noDataHint"))}</li>`;
@@ -33,12 +37,10 @@ function paint(root, kind) {
 
 export function renderPartyList(root, kind) {
   const view = views[kind];
-  root.innerHTML = `<div class="page-head"><h1>${esc(t(kind === "client" ? "int.clients" : "int.vendors"))}</h1><button type="button" class="ui-btn" data-tone="primary" data-act="new">+ ${esc(t("common.new"))}</button></div>
+  root.innerHTML = `<div class="page-head"><h1>${esc(t(kind === "client" ? "int.clients" : "int.vendors"))}</h1><button type="button" class="ui-btn hide-phone" data-tone="primary" data-act="new">+ ${esc(t("common.new"))}</button></div>
     <section class="card" id="stats"></section>
-    <div class="filters"><input class="q" type="search" data-f="q" value="${esc(view.q)}" placeholder="${esc(t("list.search"))}" aria-label="${esc(t("list.search"))}" autocomplete="off">
-    ${select(view, "env", t("filter.env"), ENVS, "env")}${select(view, "platform", t("filter.platform"), PLATFORMS, "platform")}${select(view, "status", t("filter.status"), STATUSES, "status")}</div>
-    <div class="chip-row" id="stages" role="group" aria-label="${esc(t("filter.stage"))}"></div>
-    <small id="count" aria-live="polite"></small><ul class="list pcards" id="res"></ul>`;
+    ${filterBarHtml({ placeholder: t("list.search"), values: view, fields: fieldsFor() })}
+    <small id="count" aria-live="polite"></small><ul class="list pcards" id="res"></ul>${fabHtml("new")}`;
   paint(root, kind);
   root.oninput = root.onchange = (e) => {
     const f = e.target.dataset.f;
@@ -54,7 +56,6 @@ function onClick(e, root, kind) {
   if (!b) return;
   const view = views[kind], { act, id, stage } = b.dataset, p = id && partyById(id);
   if (act === "new") return partyForm(null, { kind });
-  if (act === "stage") { view.stage = stage; return paint(root, kind); }
   if (act === "stat-stage") { view.stage = view.stage === stage ? "" : stage; return paint(root, kind); }
   if (act === "open") location.hash = `#/p/${encodeURIComponent(id)}`;
   if (act === "edit") partyForm(p);

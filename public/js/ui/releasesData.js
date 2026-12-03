@@ -1,6 +1,11 @@
 /* Release notes (我的 → 发布日志). Newest first. When you bump js/core/version.js, add one entry here with the same version.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.3", title: { zh: "手机列表更整洁：一个「筛选」按钮、右下角「＋」", en: "Tidier phone lists: one Filters button and a round + button" }, items: [
+    { k: "better", zh: "客户、供应商和保险库的所有筛选合并成「搜索框 + 筛选」一行，点开才展开选项，不再把列表挤到屏幕下方；电脑上仍然直接铺开。", en: "Clients, Vendors and Vaults now share one search + Filters row; the options open on demand instead of pushing the list down, and stay inline on a laptop." },
+    { k: "better", zh: "手机上「新建」变成右下角的圆形「＋」；统计数字收成一行，可以左右滑动。", en: "On a phone, New is a round + button at the bottom-right, and the statistics scroll sideways in one row." },
+    { k: "better", zh: "保险库的锁移进「我的」菜单，在那里查看状态或立刻上锁，顶部更清爽。", en: "The vault lock moved into the Me menu, where you see its state or lock it right away, leaving the top bar cleaner." },
+  ] },
   { v: "2026-12-03.2", title: { zh: "新增「我的」菜单、语言开关和版本号", en: "New Me menu, language switch and version number" }, items: [
     { k: "new", zh: "右上角多了「我的」：个人资料（账号、邮箱、登录记录）、设置（暂时空白）、发布日志和退出登录。", en: "A Me menu in the top-right: Profile (account, email, sign-in log), Settings (blank for now), Release notes and Sign out." },
     { k: "better", zh: "语言切换改成一个开关，放在「我的」左边。", en: "The language choice is now a switch, placed to the left of Me." },

@@ -23,4 +23,6 @@ export const zhInt = {
   "prof.created": "账号创建时间", "prof.last": "最近登录", "prof.log": "登录记录", "prof.signedIn": "登录成功",
   "prof.logEmpty": "还没有登录记录，之后的登录会显示在这里。", "prof.logOff": "云端还没有建立登录记录表，目前只知道上面的最近登录时间。",
   "prof.local": "本机模式", "prof.localHint": "你正在使用这台电脑上的版本，这里没有账号；登录网页版后可以查看账号详情。",
+  "filter.button": "筛选", "vault.menuOpen": "保险库已解锁 · 点此上锁", "vault.menuLocked": "保险库已锁",
+  "form.discardTitle": "放弃修改？", "form.discardMsg": "这一页上输入的内容还没有保存。", "form.discard": "放弃",
 };

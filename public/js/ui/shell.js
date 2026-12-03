@@ -18,19 +18,24 @@ const cur = (on) => (on ? ' aria-current="page"' : "");
 /** A real switch (role="switch"): off = English, on = 中文. */
 const langSwitch = () => `<button type="button" class="lang-switch" role="switch" aria-checked="${getLang() === "zh"}" data-act="lang" aria-label="${esc(t("menu.language"))}" title="${esc(t("menu.language"))}"><span>EN</span><span>中</span></button>`;
 
+/** The vault lock lives in the 我的 menu: shows the state, and (when unlocked) locks it right away. */
+function lockItem() {
+  const open = isUnlocked();
+  return `<button type="button" role="menuitem" class="ui-opt" data-act="lock"${open ? "" : " disabled"}><span aria-hidden="true">${open ? "🔓" : "🔒"}</span><span>${esc(t(open ? "vault.menuOpen" : "vault.menuLocked"))}</span></button>`;
+}
+
 function meMenu(route) {
   const item = ([k, icon, key]) => `<a role="menuitem" class="ui-opt" href="#/me/${k}"${cur(route.name === `me-${k}`)}><span aria-hidden="true">${icon}</span>${esc(t(key))}</a>`;
   const out = MODE === "cloud" ? `<button type="button" role="menuitem" class="ui-opt" data-act="signout"><span aria-hidden="true">🚪</span>${esc(t("auth.signOut"))}</button>` : "";
   return `<div class="me-wrap"><button type="button" class="ui-btn me-btn" data-act="me" aria-haspopup="menu" aria-expanded="false"${cur(route.section === "me")}><span aria-hidden="true">👤</span><span class="me-label">${esc(t("me.title"))}</span></button>
-    <div class="me-pop" role="menu" hidden>${ME_ITEMS.map(item).join("")}${out}</div></div>`;
+    <div class="me-pop" role="menu" hidden>${ME_ITEMS.map(item).join("")}${lockItem()}${out}</div></div>`;
 }
 
 function topHtml(route) {
-  const open = isUnlocked(), lockLabel = esc(t(open ? "vault.unlocked" : "vault.locked"));
   const links = MAIN.map(([k, href, key]) => `<a href="${href}"${cur(route.section === k)}>${esc(t(key))}</a>`).join("");
   return `<a class="brand" href="#/">🗂️ <span class="brand-name">${esc(t("app.title"))}</span> <small class="ver" title="${esc(t("rel.version"))}">v${esc(APP_VERSION)}</small></a>
     <nav class="nav desk-only" aria-label="Main">${links}</nav>
-    <div class="top-tools"><button type="button" class="ui-btn" id="lock" ${open ? "" : "disabled"} aria-label="${lockLabel}" title="${lockLabel}">${open ? "🔓" : "🔒"}</button>${langSwitch()}${meMenu(route)}</div>`;
+    <div class="top-tools">${langSwitch()}${meMenu(route)}</div>`;
 }
 
 function tabsHtml(route) {
@@ -64,7 +69,7 @@ export function initShell({ onLang }) {
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-act]");
     const popOpen = !document.querySelector(".me-pop")?.hidden;
-    if (e.target.closest("#lock")) lock();
+    if (b?.dataset.act === "lock") lock();
     if (b?.dataset.act === "lang") { setLang(getLang() === "zh" ? "en" : "zh"); onLang(); return; }
     if (b?.dataset.act === "me") return setPop(!popOpen);
     if (b?.dataset.act === "signout") { await (await import("../cloud/client.js")).getCloud().then((c) => c.signOut()); location.reload(); return; }

@@ -23,4 +23,6 @@ export const enInt = {
   "prof.created": "Account created", "prof.last": "Last sign-in", "prof.log": "Sign-in log", "prof.signedIn": "Signed in",
   "prof.logEmpty": "No sign-ins recorded yet. New sign-ins appear here.", "prof.logOff": "The sign-in log is not set up on the cloud yet, so only the last sign-in above is known.",
   "prof.local": "Local mode", "prof.localHint": "You are using the copy on this computer. There is no account here; sign in on the web version to see account details.",
+  "filter.button": "Filters", "vault.menuOpen": "Vault unlocked · lock now", "vault.menuLocked": "Vault locked",
+  "form.discardTitle": "Discard changes?", "form.discardMsg": "What you typed on this page has not been saved.", "form.discard": "Discard",
 };
