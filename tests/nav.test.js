@@ -39,6 +39,9 @@ test("routes: main menus, integrations tabs, old links, local-only pages", () =>
   assert.equal(parseRoute("#/me/releases", "local").name, "me-releases");
   assert.equal(parseRoute("#/me/nope").name, "today");
   assert.equal(subTab(parseRoute("#/p/v"), data.party[2]), "vendors");
+  assert.deepEqual(parseRoute("#/p/a%20b/envs"), { name: "party", id: "a b", sub: "envs", section: "integrations" });
+  assert.equal(parseRoute("#/p/a").sub, "");
+  assert.equal(parseRoute("#/p/a/nope").name, "today");
   assert.equal(subTab(parseRoute("#/cloud", "local")), "settings");
 });
 

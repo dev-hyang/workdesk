@@ -50,7 +50,7 @@ const PAGES = {
   "me-sites": () => renderSites(main),
   integration: (r) => renderIntegration(main, r.id, r.tab),
   form: () => renderFormPage(main),
-  party: (r, navigated) => { renderDetail(main, r.id); if (navigated) track("party", r.id); },
+  party: (r, navigated) => { renderDetail(main, r.id, r.sub); if (navigated && !r.sub) track("party", r.id); },
 };
 
 // The form page keeps the menu of the page it was opened from.

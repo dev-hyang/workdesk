@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-04.2", title: { zh: "客户 / 供应商页面改成「首页 + 分区入口」，手机上更清爽", en: "Client / vendor page is now a hub with section entries, cleaner on a phone" }, items: [
+    { k: "new", zh: "客户 / 供应商页只保留一张信息卡和几行入口（集成流程、租户映射、环境与凭证、开发追踪、联系人），每行显示数量和概况，点进去才是完整内容。", en: "The page now shows one info card and a few entry rows (Integrations, Tenants, Environments, Trace, Contacts) with counts, and each opens its full content." },
+    { k: "new", zh: "右上角 ⋯ 菜单里可以直接添加联系人、环境、凭证、追踪条目和租户映射。", en: "The ⋯ menu can add a contact, environment, credential, trace item or tenant mapping straight away." },
+  ] },
   { v: "2026-12-04.1", title: { zh: "新增「姐妹站点」页：homeworks / sideworks 所有站点的链接", en: "New Sister sites page: links to every homeworks / sideworks site" }, items: [
     { k: "new", zh: "我的菜单里新增「姐妹站点」：按 homeworks（家庭应用）和 sideworks（个人小工具）两组列出所有站点，点一下就能打开。", en: "The Me menu has a new Sister sites page that lists every site in two groups, homeworks (family apps) and sideworks (side projects), one tap to open." },
   ] },

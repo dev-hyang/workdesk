@@ -65,5 +65,8 @@ export const zhInt = {
   "map.srcIdRequired": "必填：该租户在第三方平台上的 ID。", "map.srcIdOptional": "选填：租户已经在平台上存在时再填。",
   "map.titleOne": "与 Lessen 的映射", "map.titleMany": "租户映射", "map.hintOne": "这个平台在 Lessen 里就是一个客户 / 供应商。点击卡片可以编辑。", "map.hintMany": "平台上的每个租户，以及它对应的 Lessen 客户 / 供应商。点击卡片可以编辑。",
   "map.add": "添加租户映射", "map.new": "新建映射", "map.edit": "编辑映射", "map.remove": "删除映射", "map.done": "完成", "map.empty": "还没有映射任何租户。", "map.emptyOne": "请添加这个平台唯一的一条映射。",
-  "f.src_name": "来源租户名称", "f.src_id": "来源租户 ID", "f.lessen_name": "Lessen 客户 / 供应商名称", "f.lessen_code": "Lessen 客户 / 供应商代码", "f.lessen_id": "Lessen 客户 / 供应商 ID", "f.map_status": "租户状态"
+  "f.src_name": "来源租户名称", "f.src_id": "来源租户 ID", "f.lessen_name": "Lessen 客户 / 供应商名称", "f.lessen_code": "Lessen 客户 / 供应商代码", "f.lessen_id": "Lessen 客户 / 供应商 ID", "f.map_status": "租户状态",
+  "hub.sections": "分区", "hub.contacts": "联系人", "hub.profileMore": "全部信息", "hub.empty": "还没有内容",
+  "hub.intg": "{n} 个集成", "hub.links": "{n} 条链接", "hub.maps": "{n} 个租户", "hub.envs": "{n} 个环境", "hub.creds": "{n} 个凭据",
+  "hub.trace": "{n} 条追踪", "hub.people": "{n} 位联系人", "hub.lessenPeople": "{n} 位 Lessen 内部联系人", "hub.quickAdd": "快速添加"
 };

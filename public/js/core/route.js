@@ -1,7 +1,7 @@
 // Hash routes. Pure (takes the hash string and the mode) so it can be unit-tested.
 //   #/                      Today              #/links                 Quick links
 //   #/int/clients|vendors   party lists        #/int/vaults[/<partyId>]  credentials vault
-//   #/int/settings[/names]  settings (status names)           #/p/<id>                 party detail
+//   #/int/settings[/names]  settings (status names)           #/p/<id>[/profile|integrations|tenants|envs|trace|contacts]  party hub + its sub-pages
 //   #/me/profile|settings|releases|sites   "我的" pages
 //   #/links/<id>            one quick link (detail)
 //   #/links/groups          manage quick-link groups
@@ -13,8 +13,8 @@ const LOCAL_ONLY = { "/accounts": "accounts", "/cloud": "cloud" };
 
 export function parseRoute(hash, mode = "local") {
   const h = (hash || "").replace(/^#/, "") || "/";
-  const party = h.match(/^\/p\/(.+)$/);
-  if (party) return { name: "party", id: decodeURIComponent(party[1]), section: "integrations" };
+  const party = h.match(/^\/p\/([^/]+)(?:\/(profile|integrations|tenants|envs|trace|contacts))?$/);
+  if (party) return { name: "party", id: decodeURIComponent(party[1]), sub: party[2] || "", section: "integrations" };
   if (h === "/clients" || h === "/vendors") return { name: "list", kind: h.slice(1, -1), section: "integrations" };   // old links
   const int = h.match(/^\/int\/(\w+)(?:\/(.+))?$/);
   if (int && INT_TABS.includes(int[1])) {

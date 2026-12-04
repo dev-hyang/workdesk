@@ -10,7 +10,7 @@ const lastKey = (kind) => `${kind.key}:last`;
 // "#/i/<id>/links" and "#/i/<id>" are the same row; "#/links/groups" is not a row.
 const idOf = (href, prefix) => decodeURIComponent(href.slice(prefix.length).split("/")[0]);
 const kindOfHref = (href) => Object.values(KINDS).find((k) => href.startsWith(k.prefix) && idOf(href, k.prefix) !== "groups");
-const isRowLink = (a, main) => main.contains(a) && !a.closest(".page-head, .itabs, .seq-row");
+const isRowLink = (a, main) => main.contains(a) && !a.closest(".page-head, .itabs, .seq-row, .hub-nav");
 
 /** Row links of one kind in the page, in drawn order, without duplicates. */
 function drawnIds(main, kind) {
