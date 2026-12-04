@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-04.9", title: { zh: "手机上字段名与值之间不再有固定分隔：按内容自适应，邮箱等不再无谓换行", en: "On a phone the split between field name and value is no longer fixed: it follows the content, so emails stop wrapping needlessly" }, items: [
+    { k: "better", zh: "字段名那一列的宽度改为按最长字段名自适应（最多占 48%），不再是固定的 45%；值拿到剩下的全部空间。", en: "The name column is now as wide as the longest name (up to 48%) instead of a fixed 45%; the value gets all the rest." },
+    { k: "better", zh: "手机上，带「复制」的值（邮箱、账号、ID）把复制按钮缩成方形小图标并排在值右侧，值不再因为按钮而提前换行。", en: "On a phone, a value with Copy (email, account, ID) keeps a small square copy button beside it, so the value stops wrapping early because of the button." },
+  ] },
   { v: "2026-12-04.8", title: { zh: "环境也分平台和租户：租户可以有自己的 Dev / Stage / Prod 链接，没有就用平台的", en: "Environments belong to the platform or to a tenant: a tenant can have its own Dev / Stage / Prod links, or use the platform's" }, items: [
     { k: "new", zh: "环境（登录网址、API 网址）现在可以属于「平台」或「某一个租户映射」。同一个租户可以有自己的 Dev / Stage / Prod，各有各的链接。", en: "An environment (login URL, API URL) now belongs to the platform or to one tenant mapping, so a tenant can have its own Dev / Stage / Prod, each with its own links." },
     { k: "new", zh: "租户没有某类自己的环境时，自动使用平台同类环境的链接（标注「平台链接」），账户仍然是自己的；点「改用自己的链接」或新建环境，它的账户会自动切到自己的链接。", en: "A tenant with no environment of its own for a type uses the platform's links (tagged Platform links) but keeps its own accounts; use own links or add an environment and its accounts switch over by themselves." },

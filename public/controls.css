@@ -11,7 +11,13 @@ dl.kv dt:nth-last-of-type(1),dl.kv dd:last-of-type{border-bottom:0}
 dl.kv dt.kv-wide,dl.kv dd.kv-wide{grid-column:1/-1;display:block;text-align:left}
 dl.kv dt.kv-wide{min-height:0;padding-bottom:0;border-bottom:0}
 @media (max-width:899px){
-  dl.kv{grid-template-columns:minmax(0,45%) minmax(0,1fr)}
+  /* the name column is as wide as its longest name (at most 48%), not a fixed split: the value gets everything else, and a value with a Copy button keeps the button beside it */
+  dl.kv{grid-template-columns:fit-content(48%) minmax(0,1fr)}
+  dl.kv dd:has(>.ui-btn){flex-wrap:nowrap}
+  dl.kv dd>.ui-btn{flex:none}
+  /* Copy is a small square icon button here (its text stays for screen readers), so the value keeps the room */
+  dl.kv dd>.ui-btn[data-act=copy]{font-size:0;width:44px;padding:0}
+  dl.kv dd>.ui-btn[data-act=copy]::before{content:"⧉";font-size:18px}
   dl.kv dd{justify-content:flex-end;text-align:right}
   dl.kv dt.kv-wide,dl.kv dd.kv-wide{justify-content:flex-start;text-align:left}
   /* a URL needs the full row on a phone: label above, address + Open below */
