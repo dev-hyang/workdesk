@@ -2,6 +2,9 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-04.1", title: { zh: "新增「姐妹站点」页：homeworks / sideworks 所有站点的链接", en: "New Sister sites page: links to every homeworks / sideworks site" }, items: [
+    { k: "new", zh: "我的菜单里新增「姐妹站点」：按 homeworks（家庭应用）和 sideworks（个人小工具）两组列出所有站点，点一下就能打开。", en: "The Me menu has a new Sister sites page that lists every site in two groups, homeworks (family apps) and sideworks (side projects), one tap to open." },
+  ] },
   { v: "2026-12-03.36", title: { zh: "租户映射箭头：宽屏横着、窄屏竖着，状态跟在箭头旁", en: "Mapping arrow: horizontal on wide screens, vertical on narrow ones, status beside it" }, items: [
     { k: "fix", zh: "宽屏：长横箭头，状态放在箭头下面；窄屏：竖箭头，状态放在箭头右边（映射卡片和客户页的租户行都一样）。", en: "Wide: long horizontal arrow with the status under it. Narrow: vertical arrow with the status to its right (mapping cards and Clients rows alike)." },
   ] },

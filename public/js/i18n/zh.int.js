@@ -18,7 +18,7 @@ export const zhInt = {
   "set.intro": "辅助集成工作的设置。", "set.accountsHint": "个人测试账号与数据库连接（仅本机）", "set.cloudHint": "把客户、供应商和凭据同步到手机",
   "rem.title": "需要关注", "rem.expired": "已过期 {n} 天", "rem.inDays": "{n} 天后到期",
   "today.highlight": "{live} 个已上线 · {building} 个开发中 · {initiated} 个启动中",
-  "me.title": "我的", "me.profile": "个人资料", "me.settings": "设置", "me.releases": "发布日志", "me.settingsEmpty": "这里暂时没有可设置的内容。",
+  "me.title": "我的", "me.profile": "个人资料", "me.settings": "设置", "me.releases": "发布日志", "me.sites": "姐妹站点", "me.sitesHint": "homeworks 和 sideworks 里的其他站点。", "me.settingsEmpty": "这里暂时没有可设置的内容。",
   "rel.version": "应用版本", "rel.current": "当前", "rel.new": "新功能", "rel.better": "改进", "rel.fix": "修复",
   "rel.type": "类型", "rel.time": "时间", "rel.d7": "近 7 天", "rel.d30": "近 30 天", "rel.d90": "近 3 个月", "rel.view": "视图", "rel.view.day": "按天", "rel.view.lines": "逐条", "rel.search": "搜索发布日志", "rel.count": "{v} 个版本 · {n} 条", "rel.empty": "这些条件下没有更新。", "rel.loading": "加载中…",
   "prof.created": "账号创建时间", "prof.last": "最近登录", "prof.log": "登录记录", "prof.signedIn": "登录成功",

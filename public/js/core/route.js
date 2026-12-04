@@ -2,7 +2,7 @@
 //   #/                      Today              #/links                 Quick links
 //   #/int/clients|vendors   party lists        #/int/vaults[/<partyId>]  credentials vault
 //   #/int/settings[/names]  settings (status names)           #/p/<id>                 party detail
-//   #/me/profile|settings|releases   "我的" pages
+//   #/me/profile|settings|releases|sites   "我的" pages
 //   #/links/<id>            one quick link (detail)
 //   #/links/groups          manage quick-link groups
 //   #/i/<id>[/procedure|profile|links]   one integration (lifecycle)
@@ -26,7 +26,7 @@ export function parseRoute(hash, mode = "local") {
   const itg = h.match(/^\/i\/([^/]+)(?:\/(procedure|profile|links))?$/);
   if (itg) return { name: "integration", id: decodeURIComponent(itg[1]), tab: itg[2] || "procedure", section: "integrations" };
   if (h === "/form") return { name: "form", section: "integrations" };   // create / edit page; the chrome follows the page it came from
-  const me = h.match(/^\/me\/(profile|settings|releases)$/);
+  const me = h.match(/^\/me\/(profile|settings|releases|sites)$/);
   if (me) return { name: `me-${me[1]}`, section: "me" };
   if (h === "/links/groups") return { name: "link-groups", section: "links" };
   const link = h.match(/^\/links\/([^/]+)$/);

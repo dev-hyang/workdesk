@@ -21,6 +21,7 @@ import { renderEnumsPage } from "./ui/enumsPage.js";
 import { renderItems } from "./ui/items.js";
 import { renderDetail } from "./ui/detail.js";
 import { renderReleases } from "./ui/releasesPage.js";
+import { renderSites } from "./ui/sitesPage.js";
 import { renderProfile, renderMeSettings } from "./ui/mePages.js";
 import { renderCloudPage } from "./ui/cloudPage.js";
 import { renderAuthPanel } from "./ui/authPanel.js";
@@ -46,6 +47,7 @@ const PAGES = {
   "me-profile": () => renderProfile(main),
   "me-settings": () => renderMeSettings(main),
   "me-releases": () => renderReleases(main),
+  "me-sites": () => renderSites(main),
   integration: (r) => renderIntegration(main, r.id, r.tab),
   form: () => renderFormPage(main),
   party: (r, navigated) => { renderDetail(main, r.id); if (navigated) track("party", r.id); },

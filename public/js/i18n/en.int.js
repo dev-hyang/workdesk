@@ -18,7 +18,7 @@ export const enInt = {
   "set.intro": "Helpers for your integration work.", "set.accountsHint": "Personal test accounts and DB connections (this computer only)", "set.cloudHint": "Sync clients, vendors and credentials to your phone",
   "rem.title": "Needs attention", "rem.expired": "expired {n}d ago", "rem.inDays": "expires in {n}d",
   "today.highlight": "{live} live · {building} building · {initiated} initiated",
-  "me.title": "Me", "me.profile": "Profile", "me.settings": "Settings", "me.releases": "Release notes", "me.settingsEmpty": "Nothing to set here yet.",
+  "me.title": "Me", "me.profile": "Profile", "me.settings": "Settings", "me.releases": "Release notes", "me.sites": "Sister sites", "me.sitesHint": "The other sites in homeworks and sideworks.", "me.settingsEmpty": "Nothing to set here yet.",
   "rel.version": "App version", "rel.current": "current", "rel.new": "New", "rel.better": "Better", "rel.fix": "Fix",
   "rel.type": "Type", "rel.time": "Time", "rel.d7": "Last 7 days", "rel.d30": "Last 30 days", "rel.d90": "Last 3 months", "rel.view": "View", "rel.view.day": "By day", "rel.view.lines": "Just lines", "rel.search": "Search release notes", "rel.count": "{v} versions · {n} notes", "rel.empty": "No updates match these filters.", "rel.loading": "Loading…",
   "prof.created": "Account created", "prof.last": "Last sign-in", "prof.log": "Sign-in log", "prof.signedIn": "Signed in",

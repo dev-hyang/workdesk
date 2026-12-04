@@ -11,7 +11,7 @@ import { APP_VERSION } from "../core/version.js";
 const ICONS = { today: "🏠", links: "🔗", integrations: "🧩" };
 const MAIN = [["today", "#/", "nav.today"], ["links", "#/links", "nav.links"], ["integrations", "#/int/clients", "nav.integrations"]];
 const SUB_HREF = { clients: "#/int/clients", vendors: "#/int/vendors", vaults: "#/int/vaults", settings: "#/int/settings" };
-const ME_ITEMS = [["profile", "👤", "me.profile"], ["settings", "⚙️", "me.settings"], ["releases", "📝", "me.releases"]];
+const ME_ITEMS = [["profile", "👤", "me.profile"], ["settings", "⚙️", "me.settings"], ["releases", "📝", "me.releases"], ["sites", "🔗", "me.sites"]];
 
 const cur = (on) => (on ? ' aria-current="page"' : "");
 
