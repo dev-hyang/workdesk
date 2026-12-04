@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { activeCount, filterBarHtml } from "../public/js/ui/filterBar.js";
 import { titleIsLong, titleWidth } from "../public/js/core/titleLen.js";
+import { statsHtml } from "../public/js/ui/partyStats.js";
 
 const fields = [
   { name: "stage", label: "Stage", options: [{ v: "live", l: "Live" }, { v: "building", l: "Building" }] },
@@ -86,4 +87,14 @@ test("titleIsLong: CJK counts double; long names give way to the general title o
   assert.equal(titleIsLong("一二三四五六七八九"), false);
   assert.equal(titleIsLong("一二三四五六七八九十"), true);
   assert.equal(titleIsLong(null), false);
+});
+
+test("stats card: every tile is a button that filters (Total, Active, stages, platforms)", () => {
+  const parties = [{ id: "a", stage: "live", status: "activated", platform_type: "multi" }];
+  const html = statsHtml(parties, parties, { period: "all", stage: "", status: "activated", platform: "" });
+  assert.equal((html.match(/<button/g) || []).length, 8);
+  assert.equal((html.match(/<div class="stat"/g) || []).length, 0);
+  for (const act of ["stat-reset", "stat-status", "stat-stage", "stat-platform"]) assert.ok(html.includes(`data-act="${act}"`), act);
+  assert.match(html, /data-act="stat-status"[^>]*aria-pressed="true"/);
+  assert.match(html, /data-act="stat-reset"[^>]*aria-pressed="false"/);
 });

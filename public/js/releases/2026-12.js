@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-04.5", title: { zh: "集成概览的小卡片全部可点：总数、在用、单租户 / 多租户也能筛选了", en: "Every overview tile now filters: Total, Active, Single-tenant and Multi-tenant too" }, items: [
+    { k: "better", zh: "客户 / 供应商页顶部的数字卡片以前只有四个阶段卡能点。现在「在用」按状态筛选，「单租户 / 多租户」按平台类型筛选，「总数」一键清掉这些筛选；再点一次已选中的卡片就取消筛选，下面的下拉框同步显示。", en: "Only the four stage tiles used to work. Now Active filters by status, Single-tenant and Multi-tenant filter by platform type, and Total clears those filters; tapping a selected tile again removes the filter, and the dropdowns below follow." },
+    { k: "fix", zh: "手机上小卡片里的「已发布」不再被拆成两行（「已发 / 布」式的断字）。", en: "On a phone the tile label Released no longer breaks into Release / d." },
+  ] },
   { v: "2026-12-04.4", title: { zh: "电脑上字段靠左；上一个 / 下一个挪到页面底部并更显眼；子页标题不换行", en: "Laptop fields left-aligned; Previous / Next moved to the bottom and easier to see; sub-page title on one line" }, items: [
     { k: "better", zh: "电脑上，字段名和值都靠左对齐，不再一左一右显得散；手机上仍是字段名靠左、值靠右。", en: "On a laptop the field name and value are both left-aligned instead of far apart; on a phone it stays name-left, value-right." },
     { k: "better", zh: "「上一个 / 下一个」挪到页面底部（客户、集成、链接详情页都一样），不会和右上角的 ⋯ 挨在一起误点；按钮加了底色和边框，一眼看得出是按钮。", en: "Previous / Next now sits at the bottom of the page (client, integration and link details alike) so it is not next to the ⋯ button, and the buttons have a background and border so they look like buttons." },

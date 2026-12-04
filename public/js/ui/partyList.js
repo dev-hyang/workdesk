@@ -70,10 +70,13 @@ export function renderPartyList(root, kind) {
 function onClick(e, root, kind) {
   const b = e.target.closest("[data-act]");
   if (!b) return;
-  const view = views[kind], { act, id, stage } = b.dataset, p = id && partyById(id);
+  const view = views[kind], { act, id, stage, status, platform } = b.dataset, p = id && partyById(id);
   if (act === "new") return partyForm(null, { kind });
   if (act === "mode") { view.mode = view.mode === "client" ? "platform" : "client"; localStorage.setItem(MODE_KEY, view.mode); return paint(root, kind); }
   if (act === "stat-stage") { view.stage = view.stage === stage ? "" : stage; return paint(root, kind); }
+  if (act === "stat-status") { view.status = view.status === status ? "" : status; return paint(root, kind); }
+  if (act === "stat-platform") { view.platform = view.platform === platform ? "" : platform; return paint(root, kind); }
+  if (act === "stat-reset") { Object.assign(view, { stage: "", status: "", platform: "" }); return paint(root, kind); }
   if (act === "open") location.hash = `#/p/${encodeURIComponent(id)}`;
   if (act === "edit") partyForm(p);
   if (act === "vaults") location.hash = `#/int/vaults/${encodeURIComponent(id)}`;
