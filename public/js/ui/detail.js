@@ -36,10 +36,10 @@ export function renderDetail(root, id, sub = "") {
   const backBtn = `<a class="ui-btn" data-tone="ghost" href="${sub ? `#/p/${encodeURIComponent(p.id)}` : back}" aria-label="${esc(t("common.back"))}">‹ <span>${esc(t("common.back"))}</span></a>`;
   const seq = seqPair("party", p.id, (x) => !!partyById(x), sub ? `/${sub}` : "");
   // Hub: just the name (on a phone a long name gives way to "Client" / "Vendor"; the full name is in the card below). Sub-page: its title + the name.
-  const head = sub ? `<h1>${esc(t(SUBS.find(([k]) => k === sub)[2]))}</h1><small class="muted">${esc(p.name)}</small>`
+  const head = sub ? `<div class="sub-head"><h1>${esc(t(SUBS.find(([k]) => k === sub)[2]))}</h1><small class="muted">${esc(p.name)}</small></div>`
     : `<h1 class="hub-title"${titleIsLong(p.name) ? " data-long" : ""}><span class="t-name">${esc(p.name)}</span><span class="t-gen">${esc(t(`kind.${p.kind}`))}</span></h1>`;
   root.innerHTML = `<div class="page-head"><div class="back-title">${backBtn}<div>${head}</div></div><span class="acts">${menu}</span></div>
-    ${seq.row}${seq.bar}${sub ? BODY[sub](p) : summaryHtml(p) + entriesHtml(p)}`;
+    ${seq.bar}${sub ? BODY[sub](p) : summaryHtml(p) + entriesHtml(p)}${seq.row}`;
   root.onclick = (e) => onClick(e, p);
 }
 

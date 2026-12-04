@@ -36,8 +36,8 @@ export function renderIntegration(root, id, tab = "procedure") {
   const sub = [party.name, map && (map.lessen_name || map.src_name)].filter(Boolean).map(esc).join(" · ");
   root.innerHTML = `<div class="page-head"><div class="back-title"><a class="ui-btn" data-tone="ghost" href="#/p/${encodeURIComponent(party.id)}" aria-label="${esc(t("common.back"))}">‹ <span>${esc(t("common.back"))}</span></a>
       <div><h1>${esc(it.name)}</h1><small class="muted">${sub}</small><div class="badges">${nowBadge(steps)}${it.established ? badge("neutral", t("intg.established"), 'data-size="sm" data-outline') : ""}<small class="muted">${esc(progressText(steps))}</small></div></div></div>
-      <span class="acts">${menu}</span></div>${seq.row}${seq.bar}${tabsHtml(id, tab)}
-    ${tab === "profile" ? profileTab(party, map) : tab === "links" ? '<div id="ilinks"></div>' : `<section class="card">${lifecycleStepperHtml(steps)}</section>${it.history_note ? `<section class="card"><small class="muted">${esc(t("intg.history"))}</small><p class="step-sum">${esc(it.history_note).replace(/\n/g, "<br>")}</p></section>` : ""}${stepsListHtml(steps, (s) => stepItemsHtml(itemsOfStep(items, s.step), s.step, s.id === now?.id))}`}`;
+      <span class="acts">${menu}</span></div>${seq.bar}${tabsHtml(id, tab)}
+    ${tab === "profile" ? profileTab(party, map) : tab === "links" ? '<div id="ilinks"></div>' : `<section class="card">${lifecycleStepperHtml(steps)}</section>${it.history_note ? `<section class="card"><small class="muted">${esc(t("intg.history"))}</small><p class="step-sum">${esc(it.history_note).replace(/\n/g, "<br>")}</p></section>` : ""}${stepsListHtml(steps, (s) => stepItemsHtml(itemsOfStep(items, s.step), s.step, s.id === now?.id))}`}${seq.row}`;
   if (tab === "links") renderLinksTab(root.querySelector("#ilinks"), it, items);
   revealCurrentStep(root);
   root.onclick = (e) => {

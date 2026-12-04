@@ -2,6 +2,11 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-04.4", title: { zh: "电脑上字段靠左；上一个 / 下一个挪到页面底部并更显眼；子页标题不换行", en: "Laptop fields left-aligned; Previous / Next moved to the bottom and easier to see; sub-page title on one line" }, items: [
+    { k: "better", zh: "电脑上，字段名和值都靠左对齐，不再一左一右显得散；手机上仍是字段名靠左、值靠右。", en: "On a laptop the field name and value are both left-aligned instead of far apart; on a phone it stays name-left, value-right." },
+    { k: "better", zh: "「上一个 / 下一个」挪到页面底部（客户、集成、链接详情页都一样），不会和右上角的 ⋯ 挨在一起误点；按钮加了底色和边框，一眼看得出是按钮。", en: "Previous / Next now sits at the bottom of the page (client, integration and link details alike) so it is not next to the ⋯ button, and the buttons have a background and border so they look like buttons." },
+    { k: "fix", zh: "电脑上，子页标题和名字放在同一行，如「基本信息 (officetrax)」，不再折成两行。", en: "On a laptop a sub-page title and the name share one line, like Profile (officetrax), instead of wrapping." },
+  ] },
   { v: "2026-12-04.3", title: { zh: "客户页顶部只留名字；基本信息整卡可点；字段统一左名右值", en: "Client page header is just the name; the info card is one tap; fields are name-left, value-right" }, items: [
     { k: "better", zh: "客户 / 供应商页顶部只放返回键和名字（手机上名字太长就只显示「客户」或「供应商」），「编辑」移进 ⋯ 菜单。具体名字和标签放进「基本信息」卡，整张卡点一下进入详情页，不再有「全部信息」链接。", en: "The page header is now just Back and the name (on a phone a very long name shows Client or Vendor instead), and Edit moved into the ⋯ menu. The name and tags sit in the Profile card, and the whole card opens the details page; the All details link is gone." },
     { k: "better", zh: "所有字段列表（基本信息、凭证、链接详情、我的资料）统一成「字段名靠左、值靠右」，备注这类长文字单独占一行。", en: "Every field list (profile, credentials, link details, Me) now shows the field name on the left and the value on the right; long text such as notes gets its own full-width row." },

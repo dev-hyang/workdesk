@@ -33,8 +33,8 @@ export function renderLinkPage(root, id) {
   const back = `<a class="ui-btn" data-tone="ghost" href="#/links" aria-label="${esc(t("common.back"))}">‹ <span>${esc(t("common.back"))}</span></a>`;
   const seq = seqPair("link", id, (x) => data.quick_link.some((q) => q.id === x));
   root.innerHTML = `<div class="page-head"><div class="back-title">${back}<h1>${esc(l.title)}</h1></div></div>
-    ${seq.row}${seq.bar}<section class="card"><div class="card-head"><h3>${esc(t("links.section"))}</h3>
-      <button type="button" class="ui-btn" data-tone="primary" data-act="edit-link">${esc(t("common.edit"))}</button></div><dl class="kv">${rows(l)}</dl></section>`;
+    ${seq.bar}<section class="card"><div class="card-head"><h3>${esc(t("links.section"))}</h3>
+      <button type="button" class="ui-btn" data-tone="primary" data-act="edit-link">${esc(t("common.edit"))}</button></div><dl class="kv">${rows(l)}</dl></section>${seq.row}`;
   const onLink = (e) => { if (e.target.closest("[data-link]")) track("link", id); };
   root.onclick = (e) => { onLink(e); if (e.target.closest("[data-act=edit-link]")) linkForm(l); };
   root.onauxclick = onLink;

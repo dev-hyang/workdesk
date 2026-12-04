@@ -1,20 +1,36 @@
 /* Workdesk-wide control looks (loaded after app.css).
-   1) Field list dl.kv: field name on the left, value right-aligned (profile, credentials, link detail, Me). A long free text
-      (notes) uses class kv-wide on its dt + dd: label above, text below, left-aligned.
-   2) The ⋯ menu button: a visible round button instead of a bare dots glyph. */
-dl.kv{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:0;margin:0}
+   1) Field list dl.kv. Laptop (≥900px): name and value both left-aligned, names in one fixed column. Phone: name on the left,
+      value right-aligned. A long free text (notes) uses class kv-wide on its dt + dd: label above, text below, left-aligned.
+   2) The ⋯ menu button and the Previous / Next buttons: visible buttons (background + border), not bare glyphs.
+   3) Sub-page header: title and (name) on one line on a laptop. */
+dl.kv{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:0;margin:0}
 dl.kv dt,dl.kv dd{display:flex;align-items:center;min-height:44px;margin:0;padding:8px 0;border-bottom:1px solid var(--line)}
 dl.kv dt{color:var(--muted);font-size:14px;padding-right:14px}
-dl.kv dd{justify-content:flex-end;flex-wrap:wrap;gap:4px 10px;text-align:right;overflow-wrap:anywhere}
+dl.kv dd{justify-content:flex-start;flex-wrap:wrap;gap:4px 10px;text-align:left;overflow-wrap:anywhere}
 dl.kv dt:nth-last-of-type(1),dl.kv dd:last-of-type{border-bottom:0}
-dl.kv dd.url-cell{justify-content:flex-end}
 dl.kv dt.kv-wide,dl.kv dd.kv-wide{grid-column:1/-1;display:block;text-align:left}
 dl.kv dt.kv-wide{min-height:0;padding-bottom:0;border-bottom:0}
-@media (max-width:640px){dl.kv{grid-template-columns:minmax(0,45%) minmax(0,1fr)}dl.kv dd{margin-bottom:0}
+@media (max-width:899px){
+  dl.kv{grid-template-columns:minmax(0,45%) minmax(0,1fr)}
+  dl.kv dd{justify-content:flex-end;text-align:right}
+  dl.kv dt.kv-wide,dl.kv dd.kv-wide{justify-content:flex-start;text-align:left}
   /* a URL needs the full row on a phone: label above, address + Open below */
   dl.kv dt:has(+dd.url-cell){grid-column:1/-1;min-height:0;padding-bottom:0;border-bottom:0}
-  dl.kv dd.url-cell{grid-column:1/-1;justify-content:flex-start;text-align:left}}
+  dl.kv dd.url-cell{grid-column:1/-1;justify-content:flex-start;text-align:left}
+}
 
 .ui-more>summary{border:1px solid var(--line);background:var(--surface-2);box-shadow:var(--shadow);font-size:24px;font-weight:700}
 .ui-more>summary:hover{border-color:var(--brand)}
 .ui-more[open]>summary{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+
+.seq-row{justify-content:center;margin:16px 0 0}
+.ui-seq .ui-btn{background:var(--surface-2);border:1px solid color-mix(in srgb,var(--muted) 45%,var(--line));box-shadow:var(--shadow);font-weight:700}
+.ui-seq .ui-btn:not(:disabled):hover{border-color:var(--brand);background:var(--surface)}
+.ui-seq .ui-btn:disabled{opacity:.4;box-shadow:none}
+
+@media (min-width:900px){
+  .sub-head{display:flex;align-items:baseline;gap:8px}
+  .sub-head h1{white-space:nowrap}
+  .sub-head small{font-size:15px;overflow-wrap:anywhere}
+  .sub-head small::before{content:"("}.sub-head small::after{content:")"}
+}
