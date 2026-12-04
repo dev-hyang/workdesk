@@ -40,3 +40,10 @@ dl.kv dt.kv-wide{min-height:0;padding-bottom:0;border-bottom:0}
 
 /* Conditional form fields (showWhen): hidden means gone, even for display:grid labels. */
 [data-when][hidden]{display:none!important}
+
+/* A credential's field list: the secret row sits inside the same dl as Username (display:contents keeps the shared grid) and keeps its hairline. */
+.secret-box{display:contents}
+dl.kv:has(>.secret-box)>dt:last-of-type,dl.kv:has(>.secret-box)>dd:last-of-type{border-bottom:1px solid var(--line)}
+dl.kv>.secret-box>dt:last-of-type,dl.kv>.secret-box>dd:last-of-type{border-bottom:0}
+/* Form header context: which client / vendor and tenant this record belongs to. */
+.form-ctx{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:-4px 0 12px}

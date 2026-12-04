@@ -71,10 +71,6 @@ dl.kv dt{color:var(--muted);font-size:14px}dl.kv dd{margin:0;overflow-wrap:anywh
 .cred-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .cred .kv{margin-top:6px}
 .secret-box{margin-top:8px}
-dl.secrets{margin:0 0 6px;display:grid;gap:6px}
-dl.secrets div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-dl.secrets dt{min-width:110px;color:var(--muted);font-size:14px}
-dl.secrets dd{margin:0;display:flex;align-items:center;gap:8px;min-width:0}
 code{font-family:ui-monospace,Consolas,monospace;font-size:14px;background:var(--surface-2);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
 
 .sheet{border:0;padding:0;border-radius:var(--sheet-r,18px);width:min(580px,calc(100vw - 24px));max-height:90vh;background:var(--surface);color:var(--ink);box-shadow:var(--sheet-shadow)}

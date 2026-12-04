@@ -4,9 +4,19 @@ import { t } from "../core/i18n.js";
 import { decryptJson, onLockChange } from "../core/vault.js";
 import { ensureUnlocked } from "./vaultGate.js";
 import { SECRET_FIELDS } from "./enums.js";
+import { CRED_SHAPE } from "../core/credModel.js";
 
 const AUTO_HIDE_MS = 20_000;
 const timers = new WeakMap();
+
+/** The secret as one more row of the record's field list (same label column and alignment as Username): masked + Reveal, or "not stored". */
+export function secretBoxHtml(rec) {
+  const label = t(`s.${CRED_SHAPE[rec.kind]?.secret[0] || "password"}`);
+  const val = rec.secret_enc
+    ? `<span class="muted" aria-hidden="true">••••••••</span><button type="button" class="ui-btn" data-size="sm" data-tone="soft" data-act="reveal" data-id="${rec.id}" aria-label="${esc(t("common.reveal"))}">${esc(t("secret.show"))}</button>`
+    : `<small>${esc(t("secret.empty"))}</small>`;
+  return `<div class="secret-box"><dt>${esc(label)}</dt><dd>${val}</dd></div>`;
+}
 
 export function hideBox(box) {
   clearTimeout(timers.get(box));
@@ -28,9 +38,9 @@ export async function revealInto(box, cred) {
   box._secrets = obj;
   box.dataset.open = "1";
   const rows = SECRET_FIELDS.filter((k) => obj[k]).map((k) =>
-    `<div><dt>${esc(t(`s.${k}`))}</dt><dd><code>${esc(obj[k])}</code><button type="button" class="ui-btn" data-size="sm" data-act="copy-secret" data-k="${k}">${esc(t("common.copy"))}</button></dd></div>`);
-  box.innerHTML = `<dl class="secrets">${rows.join("") || `<small>${esc(t("secret.empty"))}</small>`}</dl>
-    <small>${esc(t("secret.autoHide"))}</small> <button type="button" class="ui-btn" data-size="sm" data-act="hide">${esc(t("common.hide"))}</button>`;
+    `<dt>${esc(t(`s.${k}`))}</dt><dd><code>${esc(obj[k])}</code><button type="button" class="ui-btn" data-size="sm" data-act="copy-secret" data-k="${k}">${esc(t("common.copy"))}</button></dd>`);
+  box.innerHTML = `${rows.join("") || `<dt>${esc(t("s.password"))}</dt><dd><small>${esc(t("secret.empty"))}</small></dd>`}
+    <dt><small>${esc(t("secret.autoHide"))}</small></dt><dd><button type="button" class="ui-btn" data-size="sm" data-act="hide">${esc(t("common.hide"))}</button></dd>`;
   timers.set(box, setTimeout(() => hideBox(box), AUTO_HIDE_MS));
 }
 

@@ -71,5 +71,5 @@ export const enInt = {
   "hub.trace": "Trace items: {n}", "hub.people": "Contacts: {n}", "hub.lessenPeople": "Lessen contacts: {n}", "hub.quickAdd": "Quick add",
   "sec.cred.scope": "1 · Belongs to", "sec.cred.env": "2 · Environment", "sec.cred.account": "3 · Account", "f.scope": "Applies to",
   "scope.platform": "Whole platform (all tenants)", "scope.hint": "Choose one tenant mapping if this account only works for that tenant.",
-  "env.new": "+ New environment…", "form.again": "Save & add another account"
+  "env.new": "+ New environment…", "form.again": "Save & add another account", "secret.show": "Show"
 };

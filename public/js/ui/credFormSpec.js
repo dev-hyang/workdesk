@@ -3,12 +3,14 @@
 import { t } from "../core/i18n.js";
 import { uuid } from "../core/util.js";
 import { saveRow } from "../core/api.js";
-import { data, childrenOf } from "../core/state.js";
+import { esc } from "../core/util.js";
+import { data, childrenOf, partyById } from "../core/state.js";
 import { mapsOf } from "../core/tenantView.js";
 import { encryptJson, decryptJson } from "../core/vault.js";
 import { NEW_ENV, kindsShowing, mapLabel } from "../core/credModel.js";
 import { ensureUnlocked } from "./vaultGate.js";
 import { ENVS, CRED_KINDS, SECRET_FIELDS, opts } from "./enums.js";
+import { badge } from "./detailParts.js";
 
 /** Secrets typed into the form are merged into the existing encrypted blob; blank inputs keep the current value. */
 export async function packSecrets(v, existing) {
@@ -61,6 +63,13 @@ async function resolveEnv(partyId, v) {
   return id;
 }
 
+/** Under the title: whose credential this is (client / vendor) and what it applies to; follows the relationship select. */
+function contextHtml(partyId, mapId) {
+  const p = partyById(partyId), maps = mapsOf(data, partyId), m = maps.find((x) => x.id === mapId);
+  const scope = !maps.length ? "" : m ? badge("accent", mapLabel(m)) : badge("neutral", t("scope.platform"));
+  return `<strong>${esc(p?.name || "")}</strong>${p ? badge("neutral", t(`kind.${p.kind}`)) : ""}${scope}`;
+}
+
 /** defaults = { environment_id, map_id } for a new credential opened from an environment or a tenant. */
 export function credSpec({ partyId, c = null, defaults = {}, changed, remover, reopen }) {
   const values = { kind: "basic", ...(c || {}), environment_id: (c ? c.environment_id : defaults.environment_id) || "", map_id: (c ? c.map_id : defaults.map_id) || "" };
@@ -72,7 +81,7 @@ export function credSpec({ partyId, c = null, defaults = {}, changed, remover, r
     return { environment_id: environment_id || "", map_id: map_id || "" };
   };
   return {
-    title: t("title.cred"), values, fields: [...scopeFields(partyId), ...envFields(partyId, c), ...accountFields(c)], deleteName: c?.label,
+    title: t("title.cred"), values, context: (v) => contextHtml(partyId, "map_id" in v ? v.map_id : values.map_id), fields: [...scopeFields(partyId), ...envFields(partyId, c), ...accountFields(c)], deleteName: c?.label,
     rebuild: () => reopen(partyId, c, defaults), onSave, onDelete: c && remover("credential", c.id),
     again: c ? null : { label: t("form.again"), next: (res) => credSpec({ partyId, defaults: res, changed, remover, reopen }) },
   };

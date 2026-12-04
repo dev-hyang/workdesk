@@ -15,7 +15,7 @@ function html(spec) {
   const cards = groupFields(spec.fields).map((g) => `<section class="card">${g.title ? `<h2 class="fsec">${esc(g.title)}</h2>` : ""}<div class="grid">${g.fields.map((f) => field(f, spec.values || {})).join("")}</div></section>`).join("");
   const again = spec.again ? { role: "extra", label: spec.again.label, attrs: 'data-act="again"' } : null;
   const bar = formBar("edit", [{ role: "cancel", label: t("common.cancel"), attrs: 'data-act="cancel"' }, again, { role: "save", label: t("common.save"), attrs: 'type="submit"' }]);
-  return `<div class="page-head formhead"><div class="back-title"><button type="button" class="ui-btn" data-tone="ghost" data-act="cancel" aria-label="${esc(t("common.back"))}">‹ <span>${esc(t("common.back"))}</span></button><h1>${esc(spec.title)}</h1></div>${menu}</div>
+  return `<div class="page-head formhead"><div class="back-title"><button type="button" class="ui-btn" data-tone="ghost" data-act="cancel" aria-label="${esc(t("common.back"))}">‹ <span>${esc(t("common.back"))}</span></button><h1>${esc(spec.title)}</h1></div>${menu}</div>${spec.context ? '<div class="form-ctx"></div>' : ""}
     <form class="formpage" autocomplete="off">${cards}<p class="form-err" role="alert" hidden></p>${bar}</form>`;
 }
 
@@ -32,7 +32,8 @@ export function renderFormPage(root, rebuilt = false) {
   if (spec.render) return spec.render(root, hostCtx);
   root.innerHTML = html(spec);
   const form = root.querySelector("form"), err = form.querySelector(".form-err");
-  applyWhen(form); form.addEventListener("change", () => applyWhen(form));
+  const ctx = root.querySelector(".form-ctx"), paintCtx = () => { if (ctx) ctx.innerHTML = spec.context(readForm(form, spec.fields.filter((f) => f.name))); };
+  applyWhen(form); paintCtx(); form.addEventListener("change", () => { applyWhen(form); paintCtx(); });
   const fields = spec.fields.filter((f) => f.name), snap = (rebuilt && baseline) || readForm(form, fields);
   baseline = snap;
   const dirty = () => isDirty(snap, readForm(form, fields));

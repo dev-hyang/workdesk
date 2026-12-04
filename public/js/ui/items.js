@@ -4,7 +4,7 @@ import { t } from "../core/i18n.js";
 import { data } from "../core/state.js";
 import { track } from "../core/track.js";
 import { searchItems } from "../core/search.js";
-import { revealInto, hideBox, copySecret } from "./credView.js";
+import { revealInto, hideBox, copySecret, secretBoxHtml } from "./credView.js";
 import { badge, btn, kvLine, urlLine } from "./detailParts.js";
 import { itemForm } from "./itemForms.js";
 import { ENV_TONE } from "./enums.js";
@@ -16,10 +16,9 @@ const view = { kind: "account", q: "" };
 function cardHtml(it) {
   const hostPort = [it.host, it.port].filter(Boolean).join(":");
   const meta = [kvLine(t("f.tenant"), it.tenant), kvLine(t("f.username"), it.username, "copy"), kvLine(t("f.host"), hostPort, "copy"), kvLine(t("f.dbname"), it.db_name, "copy"), kvLine(t("f.notes"), it.notes)].join("");
-  const secret = it.secret_enc ? btn("reveal", t("common.reveal"), `data-id="${it.id}"`, "soft") : `<small>${esc(t("secret.empty"))}</small>`;
   const tags = `${it.env ? badge(ENV_TONE[it.env], t(`env.${it.env}`), 'data-size="sm"') : ""}${it.engine ? badge("neutral", t(`engine.${it.engine}`), 'data-size="sm" data-outline') : ""}`;
   return `<li class="card item" data-item="${it.id}"><div class="cred-head"><span class="item-title"><strong>${esc(it.label)}</strong> ${tags}</span>${btn("edit-item", t("common.edit"), `data-id="${it.id}"`, "ghost")}</div>
-    ${urlLine(t("f.login_url"), it.url)}${meta ? `<dl class="kv">${meta}</dl>` : ""}<div class="secret-box">${secret}</div></li>`;
+    ${urlLine(t("f.login_url"), it.url)}<dl class="kv">${meta}${secretBoxHtml(it)}</dl></li>`;
 }
 
 function paint(root) {

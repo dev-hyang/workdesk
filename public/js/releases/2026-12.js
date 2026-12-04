@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-04.7", title: { zh: "凭证：密码行与用户名对齐；编辑表单标题下显示所属客户和租户", en: "Credentials: the password row lines up with Username; the form header shows the client and tenant" }, items: [
+    { k: "better", zh: "凭证卡片里，密码（或 Client secret / API key / 令牌）现在和用户名一样是字段列表的一行：字段名靠左、值靠右（电脑上都靠左），不再单独一块。按钮改为更短的「显示」。", en: "On a credential card the password (or client secret / API key / token) is now a row of the same field list as Username, so names and values line up. The button is the shorter Show." },
+    { k: "new", zh: "添加 / 编辑凭证的表单标题下，会显示这是哪个客户或供应商的凭证，以及它属于整个平台还是某个租户；切换「归属关系」时标签随之变化。", en: "Under the Add / Edit credential title the form now shows which client or vendor it is for, and whether it covers the whole platform or one tenant; the tag follows the relationship you pick." },
+  ] },
   { v: "2026-12-04.6", title: { zh: "重新设计「添加凭证」：关系 → 环境 → 账户，一张表单搞定", en: "Add credential redesigned: relationship → environment → account, in one form" }, items: [
     { k: "new", zh: "凭证可以选择归属：整个平台通用，或只属于某一个租户映射。凭证上会显示租户标签，Vaults 里也能按租户名搜到；每个租户下多了「添加凭证」。", en: "A credential can now belong to the whole platform or to one tenant mapping. It shows the tenant as a tag, Vaults search finds it by tenant name, and each tenant has its own Add credential." },
     { k: "better", zh: "表单按业务顺序分三步：1 归属关系 → 2 环境（可直接新建）→ 3 账户。账户部分随凭证类型变化：账号密码、OAuth、API Key、令牌各只显示自己需要的字段，不再共用一套密文。", en: "The form follows the real order: 1 relationship, 2 environment (can be created right there), 3 account. The account part follows the type: password, OAuth, API key and token each show only their own fields instead of one shared secret block." },

@@ -71,5 +71,5 @@ export const zhInt = {
   "hub.trace": "{n} 条追踪", "hub.people": "{n} 位联系人", "hub.lessenPeople": "{n} 位 Lessen 内部联系人", "hub.quickAdd": "快速添加",
   "sec.cred.scope": "1 · 归属关系", "sec.cred.env": "2 · 环境", "sec.cred.account": "3 · 账户", "f.scope": "适用范围",
   "scope.platform": "整个平台（所有租户通用）", "scope.hint": "如果这个账户只对某个租户有效，请选择该租户映射。",
-  "env.new": "+ 新建环境…", "form.again": "保存并继续添加账户"
+  "env.new": "+ 新建环境…", "form.again": "保存并继续添加账户", "secret.show": "显示"
 };
