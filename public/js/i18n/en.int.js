@@ -66,7 +66,7 @@ export const enInt = {
   "map.titleOne": "Mapping to Lessen", "map.titleMany": "Tenant mappings", "map.hintOne": "This platform is one client / vendor in Lessen. Click the card to edit it.", "map.hintMany": "Each tenant on the platform and the Lessen client / vendor it maps to. Click a card to edit it.",
   "map.add": "Add tenant mapping", "map.new": "New mapping", "map.edit": "Edit mapping", "map.remove": "Remove", "map.done": "Done", "map.empty": "No tenant mapped yet.", "map.emptyOne": "Add the one mapping for this platform.",
   "f.src_name": "Source tenant name", "f.src_id": "Source tenant ID", "f.lessen_name": "Lessen client / vendor name", "f.lessen_code": "Lessen client / vendor code", "f.lessen_id": "Lessen client / vendor ID", "f.map_status": "Tenant status",
-  "hub.sections": "Sections", "hub.contacts": "Contacts", "hub.profileMore": "All details", "hub.empty": "Nothing yet",
+  "hub.sections": "Sections", "hub.contacts": "Contacts", "hub.empty": "Nothing yet",
   "hub.intg": "Integrations: {n}", "hub.links": "Links: {n}", "hub.maps": "Tenants: {n}", "hub.envs": "Environments: {n}", "hub.creds": "Credentials: {n}",
   "hub.trace": "Trace items: {n}", "hub.people": "Contacts: {n}", "hub.lessenPeople": "Lessen contacts: {n}", "hub.quickAdd": "Quick add"
 };

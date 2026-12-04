@@ -2,6 +2,11 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-04.3", title: { zh: "客户页顶部只留名字；基本信息整卡可点；字段统一左名右值", en: "Client page header is just the name; the info card is one tap; fields are name-left, value-right" }, items: [
+    { k: "better", zh: "客户 / 供应商页顶部只放返回键和名字（手机上名字太长就只显示「客户」或「供应商」），「编辑」移进 ⋯ 菜单。具体名字和标签放进「基本信息」卡，整张卡点一下进入详情页，不再有「全部信息」链接。", en: "The page header is now just Back and the name (on a phone a very long name shows Client or Vendor instead), and Edit moved into the ⋯ menu. The name and tags sit in the Profile card, and the whole card opens the details page; the All details link is gone." },
+    { k: "better", zh: "所有字段列表（基本信息、凭证、链接详情、我的资料）统一成「字段名靠左、值靠右」，备注这类长文字单独占一行。", en: "Every field list (profile, credentials, link details, Me) now shows the field name on the left and the value on the right; long text such as notes gets its own full-width row." },
+    { k: "better", zh: "⋯ 菜单按钮加了底色和边框，更容易看到（全站）。", en: "The ⋯ menu button now has a background and border so it is easier to spot (everywhere)." },
+  ] },
   { v: "2026-12-04.2", title: { zh: "客户 / 供应商页面改成「首页 + 分区入口」，手机上更清爽", en: "Client / vendor page is now a hub with section entries, cleaner on a phone" }, items: [
     { k: "new", zh: "客户 / 供应商页只保留一张信息卡和几行入口（集成流程、租户映射、环境与凭证、开发追踪、联系人），每行显示数量和概况，点进去才是完整内容。", en: "The page now shows one info card and a few entry rows (Integrations, Tenants, Environments, Trace, Contacts) with counts, and each opens its full content." },
     { k: "new", zh: "右上角 ⋯ 菜单里可以直接添加联系人、环境、凭证、追踪条目和租户映射。", en: "The ⋯ menu can add a contact, environment, credential, trace item or tenant mapping straight away." },

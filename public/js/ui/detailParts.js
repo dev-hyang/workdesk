@@ -12,13 +12,15 @@ const link = (url) => { const h = safeHref(url); return h ? `<a href="${esc(h)}"
 
 export function profileHtml(p) {
   const itypes = (p.integration_types || []).map((k) => badge("accent", t(`itype.${k}`), "data-outline")).join(" ");
+  const wide = (label, html) => (html ? `<dt class="kv-wide">${esc(label)}</dt><dd class="kv-wide">${html}</dd>` : "");
   return `<section class="card"><div class="card-head"><h3>${esc(t("sec.profile"))}</h3></div><dl class="kv">
+    ${kv(t("f.name"), esc(p.name))}${kv(t("f.short_name"), esc(p.short_name))}${kv(t("f.kind"), esc(t(`kind.${p.kind}`)))}
     ${kv(t("f.status"), badge(STATUS_TONE[p.status] || "neutral", t(`status.${p.status}`), 'data-icon="dot"'))}
     ${kv(t("f.stage"), esc(stageLabel(p.stage)))}${kv(t("f.platform_type"), p.platform_type ? esc(t(`platform.${p.platform_type}`)) : "")}
     ${kv(t("f.code"), esc(p.code))}${kv(t("f.external_id"), esc(p.external_id))}
     ${kv(t("f.integration_types"), itypes)}
     ${kv(t("f.onboarding_date"), esc(p.onboarding_date))}${kv(t("f.live_date"), esc(p.live_date))}
-    ${kv(t("f.notes"), esc(p.notes).replace(/\n/g, "<br>"))}</dl></section>`;
+    ${wide(t("f.notes"), esc(p.notes).replace(/\n/g, "<br>"))}</dl></section>`;
 }
 
 /** tag = optional first word of the small line (e.g. "Source contact" for a tenant contact). */

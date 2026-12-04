@@ -3,6 +3,7 @@ import { t } from "../core/i18n.js";
 import { data, partyById } from "../core/state.js";
 import { formMenu } from "../../shared/ui-form.js";
 import { SUBS, entriesHtml, summaryHtml, menuItems, visibleSubs } from "./hubParts.js";
+import { titleIsLong } from "../core/titleLen.js";
 import { toggleActive } from "./partyActions.js";
 import { partyForm, contactForm, envForm, credForm } from "./forms.js";
 import { profileHtml, contactsHtml, envsHtml, badge } from "./detailParts.js";
@@ -32,14 +33,12 @@ export function renderDetail(root, id, sub = "") {
   if (sub && !visibleSubs(p).some(([k]) => k === sub)) sub = "";
   const on = p.status === "activated";
   const menu = formMenu(menuItems(p, on), { label: t("common.more") });
-  const tags = [badge("neutral", t(`kind.${p.kind}`)), badge(STAGE_TONE[p.stage] || "neutral", stageLabel(p.stage), 'data-icon="dot"'),
-    p.platform_type ? badge("neutral", t(`platform.${p.platform_type}`), "data-outline") : "", on ? "" : badge(STATUS_TONE[p.status] || "neutral", t(`status.${p.status}`), 'data-icon="dot"'),
-    p.short_name ? badge("neutral", p.short_name, "data-outline") : ""].join("");
   const backBtn = `<a class="ui-btn" data-tone="ghost" href="${sub ? `#/p/${encodeURIComponent(p.id)}` : back}" aria-label="${esc(t("common.back"))}">‹ <span>${esc(t("common.back"))}</span></a>`;
   const seq = seqPair("party", p.id, (x) => !!partyById(x), sub ? `/${sub}` : "");
-  const head = sub ? `<h1>${esc(t(SUBS.find(([k]) => k === sub)[2]))}</h1><small class="muted">${esc(p.name)}</small>` : `<h1>${esc(p.name)}</h1><div class="badges">${tags}</div>`;
-  const edit = sub ? "" : `<button type="button" class="ui-btn" data-tone="primary" data-act="edit-party">${esc(t("common.edit"))}</button>`;
-  root.innerHTML = `<div class="page-head"><div class="back-title">${backBtn}<div>${head}</div></div><span class="acts">${edit}${menu}</span></div>
+  // Hub: just the name (on a phone a long name gives way to "Client" / "Vendor"; the full name is in the card below). Sub-page: its title + the name.
+  const head = sub ? `<h1>${esc(t(SUBS.find(([k]) => k === sub)[2]))}</h1><small class="muted">${esc(p.name)}</small>`
+    : `<h1 class="hub-title"${titleIsLong(p.name) ? " data-long" : ""}><span class="t-name">${esc(p.name)}</span><span class="t-gen">${esc(t(`kind.${p.kind}`))}</span></h1>`;
+  root.innerHTML = `<div class="page-head"><div class="back-title">${backBtn}<div>${head}</div></div><span class="acts">${menu}</span></div>
     ${seq.row}${seq.bar}${sub ? BODY[sub](p) : summaryHtml(p) + entriesHtml(p)}`;
   root.onclick = (e) => onClick(e, p);
 }

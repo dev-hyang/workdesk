@@ -1,10 +1,18 @@
-/* Client / vendor hub: compact info card + entry rows (each opens a sub-page). Phone = one column, laptop = two columns. */
-.hub-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin-bottom:8px}
-.hub-facts div{display:flex;flex-direction:column;min-width:0}
-.hub-facts strong{overflow-wrap:anywhere}
-.hub-types{margin:0 0 8px;justify-content:flex-start}
-.hub-notes{margin:0 0 8px;color:var(--muted);font-size:14px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.hub-info .ui-btn{min-height:44px}
+/* Client / vendor hub: one clickable info card + entry rows (each opens a sub-page). Phone = one column, laptop = two columns. */
+.hub-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hub-title .t-gen{display:none}
+.page-head .back-title>div{min-width:0}
+@media (max-width:640px){
+  .hub-title[data-long] .t-name{display:none}
+  .hub-title[data-long] .t-gen{display:inline}
+}
+a.hub-info{display:grid;gap:6px;color:inherit;text-decoration:none}
+a.hub-info:hover{border-color:var(--brand)}
+.hub-info-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hub-name{font-size:19px;line-height:1.3;overflow-wrap:anywhere}
+.hub-tags{justify-content:flex-start}
+.hub-meta{overflow-wrap:anywhere}
+.hub-notes{color:var(--muted);font-size:14px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 ul.hub-nav{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .hub-row{padding:0!important}
 .hub-link{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;color:inherit;text-decoration:none;border-radius:var(--radius)}
@@ -12,8 +20,5 @@ ul.hub-nav{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .hub-icon{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--surface-2);font-size:20px}
 .hub-main{flex:1;min-width:0;display:flex;flex-direction:column}
 .hub-main small{overflow-wrap:anywhere}
-.hub-go{flex:none;color:var(--muted);font-size:24px}
-@media (min-width:900px){
-  .hub-facts{grid-template-columns:repeat(5,minmax(0,1fr))}
-  ul.hub-nav{grid-template-columns:1fr 1fr}
-}
+.hub-go{flex:none;color:var(--muted);font-size:24px;line-height:1}
+@media (min-width:900px){ul.hub-nav{grid-template-columns:1fr 1fr}}

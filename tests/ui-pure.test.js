@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { activeCount, filterBarHtml } from "../public/js/ui/filterBar.js";
+import { titleIsLong, titleWidth } from "../public/js/core/titleLen.js";
 
 const fields = [
   { name: "stage", label: "Stage", options: [{ v: "live", l: "Live" }, { v: "building", l: "Building" }] },
@@ -75,4 +76,14 @@ test("filterLinks: search, group, 'no group', sort by created", () => {
   assert.equal(ids({ group: "name:Log", sort: "new" }), "1");
   assert.equal(ids({ group: NO_GROUP, sort: "new" }), "3");
   assert.equal(activeFilters({ group: "Log" }), 1);
+});
+
+test("titleIsLong: CJK counts double; long names give way to the general title on a phone", () => {
+  assert.equal(titleWidth("Acme"), 4);
+  assert.equal(titleWidth("阿里巴巴"), 8);
+  assert.equal(titleIsLong("Acme Property Group"), true);
+  assert.equal(titleIsLong("Acme Group"), false);
+  assert.equal(titleIsLong("一二三四五六七八九"), false);
+  assert.equal(titleIsLong("一二三四五六七八九十"), true);
+  assert.equal(titleIsLong(null), false);
 });

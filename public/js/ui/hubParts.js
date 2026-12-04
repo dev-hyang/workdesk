@@ -1,4 +1,4 @@
-// Client / vendor hub: a compact info card, then one entry row per section (tap = open that sub-page).
+// Client / vendor hub: one clickable info card (name, tags, key facts → full details), then one entry row per section.
 import { esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { data, childrenOf } from "../core/state.js";
@@ -7,7 +7,7 @@ import { integrationsOf, ownIntegration, stepsOf, currentStep } from "../core/li
 import { showMapping } from "../core/wizardLogic.js";
 import { stageLabel } from "../core/enumLabels.js";
 import { badge } from "./detailParts.js";
-import { STATUS_TONE } from "./enums.js";
+import { STATUS_TONE, STAGE_TONE } from "./enums.js";
 
 const dot = (...bits) => bits.filter(Boolean).map(esc).join(" · ");
 
@@ -22,14 +22,13 @@ function summaries(p) {
   const now = own && currentStep(stepsOf(data, own.id));
   const links = data.integration_item.filter((x) => its.some((i) => i.id === x.integration_id)).length;
   const creds = childrenOf("credential", p.id).length, contacts = childrenOf("contact", p.id).filter((c) => !c.map_id);
-  const lessen = contacts.filter((c) => c.side === "lessen").length;
+  const lessen = contacts.filter((c) => c.side === "lessen").length, maps = mapsOf(data, p.id).length, envs = childrenOf("environment", p.id).length;
   return {
     integrations: dot(its.length && t("hub.intg", { n: its.length }), now && t("intg.current", { step: t(`step.${now.step}`) }), links && t("hub.links", { n: links })),
-    tenants: dot(mapsOf(data, p.id).length && t("hub.maps", { n: mapsOf(data, p.id).length })),
-    envs: dot(childrenOf("environment", p.id).length && t("hub.envs", { n: childrenOf("environment", p.id).length }), creds && t("hub.creds", { n: creds })),
+    tenants: dot(maps && t("hub.maps", { n: maps })),
+    envs: dot(envs && t("hub.envs", { n: envs }), creds && t("hub.creds", { n: creds })),
     trace: dot(childrenOf("trace", p.id).length && t("hub.trace", { n: childrenOf("trace", p.id).length })),
     contacts: dot(contacts.length - lessen && t("hub.people", { n: contacts.length - lessen }), lessen && t("hub.lessenPeople", { n: lessen })),
-    profile: dot(p.code, p.external_id, p.notes && p.notes.split("\n")[0]),
   };
 }
 
@@ -43,21 +42,28 @@ export function entriesHtml(p) {
   return `<ul class="hub-nav" aria-label="${esc(t("hub.sections"))}">${visibleSubs(p).filter(([k]) => k !== "profile").map(row).join("")}</ul>`;
 }
 
-/** The info card at the top of the hub: the facts you look up most; the rest is under "All details". */
-export function summaryHtml(p) {
-  const itypes = (p.integration_types || []).map((k) => badge("accent", t(`itype.${k}`), "data-size=\"sm\" data-outline")).join(" ");
-  const fact = (label, v) => (v ? `<div><small>${esc(label)}</small><strong>${esc(v)}</strong></div>` : "");
-  const facts = [fact(t("f.stage"), stageLabel(p.stage)), fact(t("f.code"), p.code), fact(t("f.external_id"), p.external_id), fact(t("f.onboarding_date"), p.onboarding_date), fact(t("f.live_date"), p.live_date)].join("");
-  return `<section class="card hub-info"><div class="card-head"><h3>${esc(t("sec.profile"))}</h3>${p.status !== "activated" ? badge(STATUS_TONE[p.status] || "neutral", t(`status.${p.status}`), 'data-size="sm" data-icon="dot"') : ""}</div>
-    ${facts ? `<div class="hub-facts">${facts}</div>` : ""}${itypes ? `<div class="badges hub-types">${itypes}</div>` : ""}
-    ${p.notes ? `<p class="hub-notes">${esc(p.notes)}</p>` : ""}
-    <a class="ui-btn" data-size="sm" data-tone="ghost" href="#/p/${encodeURIComponent(p.id)}/profile">${esc(t("hub.profileMore"))} ›</a></section>`;
+/** Kind, stage, platform, (status when not active), short name. */
+export function tagsHtml(p) {
+  const on = p.status === "activated";
+  return [badge("neutral", t(`kind.${p.kind}`)), badge(STAGE_TONE[p.stage] || "neutral", stageLabel(p.stage), 'data-icon="dot"'),
+    p.platform_type ? badge("neutral", t(`platform.${p.platform_type}`), "data-outline") : "", on ? "" : badge(STATUS_TONE[p.status] || "neutral", t(`status.${p.status}`), 'data-icon="dot"'),
+    p.short_name ? badge("neutral", p.short_name, "data-outline") : ""].join("");
 }
 
-/** ⋯ menu entries: the party's own actions plus quick adds that open the form straight away. */
+/** The info card: the whole card is one link to the full details page. */
+export function summaryHtml(p) {
+  const meta = dot(p.code, p.external_id, p.onboarding_date && `${t("f.onboarding_date")} ${p.onboarding_date}`, p.live_date && `${t("f.live_date")} ${p.live_date}`);
+  return `<a class="card hub-info" href="#/p/${encodeURIComponent(p.id)}/profile" aria-label="${esc(t("sec.profile"))}: ${esc(p.name)}">
+    <span class="hub-info-head"><h3>${esc(t("sec.profile"))}</h3><span class="hub-go" aria-hidden="true">›</span></span>
+    <strong class="hub-name">${esc(p.name)}</strong><span class="badges hub-tags">${tagsHtml(p)}</span>
+    ${meta ? `<small class="hub-meta">${meta}</small>` : ""}${p.notes ? `<span class="hub-notes">${esc(p.notes)}</span>` : ""}</a>`;
+}
+
+/** ⋯ menu entries: Edit first, then the party's own actions and quick adds that open the form straight away. */
 export function menuItems(p, on) {
   const maps = showMapping(p, childrenOf("tenant_map", p.id));
   return [
+    { label: t("common.edit"), attrs: 'data-act="edit-party"' },
     { label: t("party.vaults"), attrs: 'data-act="vaults"' },
     { label: t("add.contact"), attrs: 'data-act="add-contact" data-side="party"' },
     { label: t("add.env"), attrs: 'data-act="add-env"' },
