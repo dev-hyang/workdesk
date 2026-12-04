@@ -5,6 +5,7 @@ import { SCHEMA, USAGE_COLS } from "./schema.js";
 import { migrateLinkGroups } from "./migrateGroups.js";
 import { addDirectMap, migrateTenants } from "./migrateTenants.js";
 import { migrateContacts } from "./migrateContacts.js";
+import { dropPartyEmailAddress } from "./migratePartyContact.js";
 
 /** Databases created before 2026-12-02 had CHECK (ref_type IN ('link','party')) on usage: rebuild it without the CHECK. */
 function migrateUsage(db) {
@@ -35,5 +36,6 @@ export function openDb(path) {
   migrateContacts(db);   // after SCHEMA: contact.address / contact.notes on older databases
   migrateLinkGroups(db);   // after SCHEMA: quick_link.group_id + default groups + legacy group names
   migrateTenants(db);   // after SCHEMA: default names for the integration stages and tenant mapping statuses
+  dropPartyEmailAddress(db);   // after SCHEMA: party.email / party.address moved into notes, then dropped
   return db;
 }

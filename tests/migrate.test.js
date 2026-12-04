@@ -23,3 +23,37 @@ test("old usage table with CHECK is rebuilt and keeps its rows", () => {
 });
 
 test("personal accounts / DB connections are flagged local-only", () => assert.deepEqual(LOCAL_ONLY_TABLES, ["vault_item"]));
+
+import { notesWithContact } from "../server/migratePartyContact.js";
+
+test("notesWithContact appends only what is filled in", () => {
+  assert.equal(notesWithContact(null, "a@x.test", "1 Main St"), "Email: a@x.test\nAddress: 1 Main St");
+  assert.equal(notesWithContact("old note", "", "1 Main St"), "old note\n\nAddress: 1 Main St");
+  assert.equal(notesWithContact("  ", "a@x.test", null), "Email: a@x.test");
+  assert.equal(notesWithContact("keep", "", null), "keep");
+});
+
+test("old party.email / party.address move into notes, the columns are dropped, and a second start changes nothing", () => {
+  const dir = mkdtempSync(join(tmpdir(), "workdesk-"));
+  const path = join(dir, "old.db");
+  const old = new DatabaseSync(path);
+  old.exec(`CREATE TABLE party (id TEXT PRIMARY KEY, kind TEXT NOT NULL, name TEXT NOT NULL, short_name TEXT, code TEXT, external_id TEXT, onboarding_date TEXT, live_date TEXT,
+    status TEXT NOT NULL DEFAULT 'activated', stage TEXT NOT NULL DEFAULT 'initiated', platform_type TEXT, direct_map INTEGER, integration_types TEXT NOT NULL DEFAULT '[]',
+    address TEXT, email TEXT, notes TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT '2020-01-01 00:00:00');
+    INSERT INTO party (id, kind, name, email, address, notes) VALUES ('a','client','Both','a@x.test','1 Main St','hello'), ('b','vendor','Email only','b@x.test',NULL,NULL), ('c','client','Nothing',NULL,'','keep me');`);
+  old.close();
+  let db = openDb(path);
+  const cols = db.prepare("PRAGMA table_info(party)").all().map((c) => c.name);
+  assert.ok(!cols.includes("email") && !cols.includes("address"));
+  const row = (id) => db.prepare("SELECT notes, updated_at FROM party WHERE id = ?").get(id);
+  assert.equal(row("a").notes, "hello\n\nEmail: a@x.test\nAddress: 1 Main St");
+  assert.equal(row("b").notes, "Email: b@x.test");
+  assert.equal(row("c").notes, "keep me");
+  assert.equal(row("c").updated_at, "2020-01-01 00:00:00", "a party with nothing to move is not touched");
+  assert.notEqual(row("a").updated_at, "2020-01-01 00:00:00", "a changed party gets a new updated_at so sync sends it");
+  db.close();
+  db = openDb(path);   // second start: nothing to do
+  assert.equal(db.prepare("SELECT notes FROM party WHERE id = 'a'").get().notes, "hello\n\nEmail: a@x.test\nAddress: 1 Main St");
+  db.close();
+  rmSync(dir, { recursive: true, force: true });
+});

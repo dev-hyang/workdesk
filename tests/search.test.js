@@ -15,8 +15,13 @@ const data = {
 const ids = (f) => searchParties(data, f).map((p) => p.id);
 
 test("empty query returns all, sorted by name", () => assert.deepEqual(ids({}), ["1", "2", "3"]));
-test("matches name, short name, code, client id, email, address", () => {
-  for (const q of ["acme", "ACM01", "c-1001", "ops@acme", "austin"]) assert.deepEqual(ids({ q }), ["1"], q);
+test("matches name, short name, code, client id", () => {
+  for (const q of ["acme", "ACM01", "c-1001"]) assert.deepEqual(ids({ q }), ["1"], q);
+});
+test("a party no longer has its own email / address: they are not searched (contacts' are)", () => {
+  assert.deepEqual(ids({ q: "ops@acme" }), []);
+  assert.deepEqual(ids({ q: "austin" }), []);
+  assert.deepEqual(ids({ q: "dana@fixit" }), ["2"]);
 });
 test("matches contacts, URLs and credential metadata", () => {
   assert.deepEqual(ids({ q: "dana" }), ["2"]);
@@ -24,7 +29,7 @@ test("matches contacts, URLs and credential metadata", () => {
   assert.deepEqual(ids({ q: "cid-777" }), ["1"]);
 });
 test("multiple words must all match", () => {
-  assert.deepEqual(ids({ q: "acme austin" }), ["1"]);
+  assert.deepEqual(ids({ q: "acme portal" }), ["1"]);
   assert.deepEqual(ids({ q: "acme plumbing" }), []);
 });
 test("tolerates a skipped letter on names (subsequence)", () => assert.deepEqual(ids({ q: "fxit" }), ["2"]));

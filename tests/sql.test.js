@@ -208,3 +208,20 @@ test("no table exists for local-only data", { skip }, async () => {
   const r = await db.query("select table_name from information_schema.tables where table_schema = 'public' and (table_name like 'ws\_%vault%' or table_name like 'ws\_%account%' or table_name like 'ws\_%db%')");
   assert.equal(r.rows.length, 0);
 });
+
+test("014: party email / address move into notes, the columns go, and the migration can run twice", { skip: skip || !existsSync(join(DIR, "014_drop_party_email_address.sql")) }, async () => {
+  const fresh = new PGlite();
+  try {
+    await fresh.exec(STUBS);
+    await fresh.exec(readFileSync(MIGRATION, "utf8"));
+    await fresh.exec("insert into public.ws_party (id, kind, name, email, address, notes) values ('a','client','Both','a@x.test','1 Main St','hello'), ('b','vendor','Email only','b@x.test',null,null), ('c','client','Nothing',null,'','keep me')");
+    const sql = readFileSync(join(DIR, "014_drop_party_email_address.sql"), "utf8");
+    await fresh.exec(sql); await fresh.exec(sql);
+    const cols = (await fresh.query("select column_name from information_schema.columns where table_schema = 'public' and table_name = 'ws_party'")).rows.map((r) => r.column_name);
+    assert.ok(!cols.includes("email") && !cols.includes("address"));
+    const notes = Object.fromEntries((await fresh.query("select id, notes from public.ws_party")).rows.map((r) => [r.id, r.notes]));
+    assert.equal(notes.a, "hello\n\nEmail: a@x.test\nAddress: 1 Main St");
+    assert.equal(notes.b, "Email: b@x.test");
+    assert.equal(notes.c, "keep me");
+  } finally { await fresh.close(); }
+});

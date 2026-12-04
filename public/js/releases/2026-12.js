@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.32", title: { zh: "客户 / 供应商不再有自己的邮箱和地址", en: "Clients / vendors no longer have their own email and address" }, items: [
+    { k: "better", zh: "客户 / 供应商的邮箱和地址彻底去掉（联系人各自有邮箱和地址）；详情页、搜索、确认页都不再出现。", en: "A client's or vendor's own email and address are gone for good (each contact has its own); they no longer appear on the detail page, in search or on the review page." },
+    { k: "better", zh: "以前填过的邮箱和地址不会丢：第一次打开新版本时自动追加到该客户的备注里（「Email: …」「Address: …」）。", en: "Anything entered before is kept: the first time the new version opens, it is added to that client's notes (\"Email: …\", \"Address: …\")." },
+  ] },
   { v: "2026-12-03.31", title: { zh: "步骤条统一：走过的变绿、线变实，铺满页面宽度；表单不再靠左", en: "One step bar: finished steps turn green, the line turns solid, full page width; forms no longer hug the left" }, items: [
     { k: "new", zh: "新建客户 / 供应商的向导和集成详情页用同一种步骤条：走过的步骤变绿并打勾，已走过的连线变实线，后面的仍是虚线，当前步骤高亮；所有步骤平均铺满页面宽度（手机上可左右滑动）。", en: "The new client / vendor wizard and the integration page share one step bar: finished steps turn green with a check, the line behind them turns solid while the rest stay dashed, the current step is highlighted; all steps share the page width (swipe sideways on a phone)." },
     { k: "better", zh: "集成详情页的「流程」顶部多了整条流程的总览。", en: "The integration Procedure tab now starts with an overview of the whole lifecycle." },

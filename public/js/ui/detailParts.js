@@ -18,8 +18,7 @@ export function profileHtml(p) {
     ${kv(t("f.code"), esc(p.code))}${kv(t("f.external_id"), esc(p.external_id))}
     ${kv(t("f.integration_types"), itypes)}
     ${kv(t("f.onboarding_date"), esc(p.onboarding_date))}${kv(t("f.live_date"), esc(p.live_date))}
-    ${kv(t("f.email"), p.email ? `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : "")}
-    ${kv(t("f.address"), esc(p.address))}${kv(t("f.notes"), esc(p.notes).replace(/\n/g, "<br>"))}</dl></section>`;
+    ${kv(t("f.notes"), esc(p.notes).replace(/\n/g, "<br>"))}</dl></section>`;
 }
 
 /** tag = optional first word of the small line (e.g. "Source contact" for a tenant contact). */
