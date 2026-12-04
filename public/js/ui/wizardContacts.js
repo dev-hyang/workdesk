@@ -4,12 +4,14 @@ import { t } from "../core/i18n.js";
 import { contactsOf, tenantContactsOf, CONTACT_SIDES, blankContact } from "../core/wizardLogic.js";
 import { field } from "./formFields.js";
 import { contactFields, contactLine } from "./contactFields.js";
+import { pickHtml } from "./contactPick.js";
 
 const TITLE = { party: "wiz.cParty", lessen: "wiz.cLessen" };
 
 export function editorHtml(w) {
   const { draft, isNew, side } = w.cedit;
-  const grid = `<div class="grid">${contactFields(side).map((f) => field(f, draft)).join("")}</div>`;
+  const pick = isNew ? pickHtml(w) : "";
+  const grid = `<div class="grid">${pick}${contactFields(side).map((f) => field(f, draft)).join("")}</div>`;
   const remove = isNew ? "" : `<button type="button" class="ui-btn" data-tone="danger" data-act="contact-remove">${esc(t("map.remove"))}</button>`;
   return `<li class="map-editor-li"><form class="map-editor contact-editor" autocomplete="off" aria-label="${esc(t(isNew ? "contact.new" : "contact.edit"))}">${grid}
     <div class="map-editor-acts">${remove}<span class="grow"></span><button type="button" class="ui-btn" data-tone="ghost" data-act="contact-cancel">${esc(t("common.cancel"))}</button><button type="submit" class="ui-btn" data-tone="primary">${esc(t("map.done"))}</button></div></form></li>`;

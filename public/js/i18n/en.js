@@ -13,6 +13,7 @@ export const en = {
   "status.activated": "Activated", "status.deactivated": "Deactivated", "status.suspended": "Suspended",
   "itype.api": "API consumer", "itype.webhook": "Webhook subscriber", "itype.portal": "Portal user",
   "f.kind": "Type", "f.name": "Name", "f.short_name": "Short name", "f.code": "Client / vendor code", "f.external_id": "Client ID / Vendor ID",
+  "map.onboarding": "Onboarding date", "map.viaPlatform": "platform live date",
   "f.onboarding_date": "Onboarding date", "f.live_date": "Integration live date", "f.status": "Status", "f.integration_types": "Integration type",
   "f.notesPlain": "Notes (NOT encrypted: keep secrets in the fields above)", "f.address": "Address", "f.email": "Email", "f.notes": "Notes", "f.phone": "Phone", "f.full_name": "Full name", "f.role": "Role",
   "f.login_url": "Login URL", "f.api_url": "API / base URL", "f.env": "Environment", "f.label": "Label", "f.credkind": "Credential type",

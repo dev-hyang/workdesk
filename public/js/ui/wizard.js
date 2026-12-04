@@ -12,6 +12,7 @@ import { wizardHtml } from "./wizardView.js";
 import { revealCurrentStep } from "./stepper.js";
 import { openContactEditor, commitContact, removeContact } from "./wizardContacts.js";
 import { defaultStageId } from "./mapFields.js";
+import { applyPick } from "./contactPick.js";
 
 const REVIEW_SECTIONS = 4;
 
@@ -47,7 +48,7 @@ function draw(root, host, w) {
   if (w.errors.includes("wiz.errEditing")) root.querySelector(".contact-editor,.map-editor")?.scrollIntoView({ block: "center", behavior: "smooth" });   // blocked by an open editor: show which one
   const run = (act, el) => runAct(act, el, root, host, w, again);
   root.onclick = (e) => { const b = e.target.closest("[data-act]"); if (b) run(b.dataset.act, b); };
-  root.oninput = root.onchange = (e) => onEdit(e, w);
+  root.oninput = root.onchange = (e) => { if (e.target.matches("[data-pick]")) { applyPick(w, e.target.value); return again(); } onEdit(e, w); };
   root.onsubmit = (e) => {   // Enter inside a form: finish the open editor, else go on
     e.preventDefault();
     if (e.target.matches(".contact-editor")) return commitEditor(root, w, again, ".contact-editor", () => commitContact(w));

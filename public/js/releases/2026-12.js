@@ -2,6 +2,14 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.34", title: { zh: "联系人可直接选已有的人（可搜索）", en: "Pick an existing contact (searchable)" }, items: [
+    { k: "new", zh: "新建联系人时，顶部有个可输入搜索的下拉：选该平台已添加过的联系人（Lessen 侧选已有的 Lessen 联系人），不用重复录入；第一项始终是「添加新联系人」。", en: "A new contact now starts with a searchable dropdown of people already added on this platform (Lessen side: known Lessen contacts), so no retyping; the first option is always Add new contact." },
+    { k: "better", zh: "下拉控件与 home-pantry 统一（同一份共享代码）。", en: "The dropdown is the same shared control as home-pantry." },
+  ] },
+  { v: "2026-12-03.33", title: { zh: "租户映射：箭头更长、左右对齐；卡片显示上线日期", en: "Tenant mapping: longer arrow, left/right aligned; cards show the onboarding date" }, items: [
+    { k: "better", zh: "租户映射一行：来源信息靠左、Lessen 信息靠右，中间是一条长双向箭头（向导和详情页一致）。", en: "A mapping row now has the source on the left, Lessen on the right and a long two-headed arrow between them (wizard and details alike)." },
+    { k: "new", zh: "客户首页的租户卡片显示上线日期：取该租户集成里 Go live 步骤的日期，没有就用平台的集成上线日期。", en: "Tenant cards on the Clients page show the onboarding date: the Go live date of the tenant's integration, else the platform's live date." },
+  ] },
   { v: "2026-12-03.32", title: { zh: "客户 / 供应商不再有自己的邮箱和地址", en: "Clients / vendors no longer have their own email and address" }, items: [
     { k: "better", zh: "客户 / 供应商的邮箱和地址彻底去掉（联系人各自有邮箱和地址）；详情页、搜索、确认页都不再出现。", en: "A client's or vendor's own email and address are gone for good (each contact has its own); they no longer appear on the detail page, in search or on the review page." },
     { k: "better", zh: "以前填过的邮箱和地址不会丢：第一次打开新版本时自动追加到该客户的备注里（「Email: …」「Address: …」）。", en: "Anything entered before is kept: the first time the new version opens, it is added to that client's notes (\"Email: …\", \"Address: …\")." },

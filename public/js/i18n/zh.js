@@ -13,6 +13,7 @@ export const zh = {
   "status.activated": "已启用", "status.deactivated": "已停用", "status.suspended": "已暂停",
   "itype.api": "API 调用方", "itype.webhook": "Webhook 订阅方", "itype.portal": "门户用户",
   "f.kind": "类型", "f.name": "名称", "f.short_name": "简称", "f.code": "客户 / 供应商代码", "f.external_id": "Client ID / Vendor ID",
+  "map.onboarding": "上线日期", "map.viaPlatform": "取平台上线日期",
   "f.onboarding_date": "入驻日期", "f.live_date": "集成上线日期", "f.status": "状态", "f.integration_types": "集成类型",
   "f.notesPlain": "备注（不加密：密钥请填在上面的密钥栏）", "f.address": "地址", "f.email": "邮箱", "f.notes": "备注", "f.phone": "电话", "f.full_name": "姓名", "f.role": "角色",
   "f.login_url": "登录网址", "f.api_url": "API / 基础网址", "f.env": "环境", "f.label": "名称标签", "f.credkind": "凭证类型",

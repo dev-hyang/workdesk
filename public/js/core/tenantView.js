@@ -12,6 +12,15 @@ export const tenantContacts = (data, mapId) => (data.contact || []).filter((c) =
 /** Name of the source tenant's contact, for the one-line summaries ("" when there is none). */
 export const sourceContactName = (data, mapId) => tenantContacts(data, mapId).find((c) => c.side === "party")?.full_name || "";
 
+/** Onboarding (go-live) date of one tenant mapping: its own integration's Go live step; falls back to the platform's live date. Returns { date, fromPlatform } or null. */
+export function tenantOnboarding(data, m, party) {
+  const it = (data.integration || []).find((i) => i.map_id === m.id);
+  const step = it && (data.integration_step || []).find((s) => s.integration_id === it.id && s.step === "go_live");
+  const own = step && (step.done_on || step.started_on);
+  if (own) return { date: own.slice(0, 10), fromPlatform: false };
+  return party?.live_date ? { date: party.live_date.slice(0, 10), fromPlatform: true } : null;
+}
+
 const haystack = (m, p, data) => norm([m.src_name, m.src_id, ...tenantContacts(data, m.id).flatMap((c) => [c.full_name, c.email]), m.lessen_name, m.lessen_code, m.lessen_id, p.name, p.short_name, p.code].filter(Boolean).join(" "));
 
 /**
