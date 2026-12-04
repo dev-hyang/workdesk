@@ -1,8 +1,10 @@
-# OPTIONAL. Pages currently deploys from the main branch (app at /workdesk/public/). Use this workflow only if you switch
-# Settings → Pages → Source to "GitHub Actions": it publishes just public/ at the site root. MANUAL ONLY (Actions tab → Run workflow).
+# Publishes public/ at the site root: https://dev-hyang.github.io/workdesk/
+# Needs Settings → Pages → Source = "GitHub Actions". Runs on every push to main (and can still be started by hand from the Actions tab).
 # public/js/cloud/config.js is committed: it holds only the public project URL and the public anon key (access is enforced by login + MFA + RLS).
 name: Deploy to GitHub Pages
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
