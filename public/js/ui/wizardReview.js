@@ -23,7 +23,7 @@ function details(v) {
 const contacts = (w) => CONTACT_SIDES.map((s) => `<h4 class="fsec">${esc(t(s === "party" ? "wiz.cParty" : "wiz.cLessen"))}</h4>${list(contactsOf(w.contacts, s).map(contactLine))}`).join("");
 
 function mapping(w) {
-  const line = (m) => `${w.values.name || "—"}${m.src_name ? ` : ${m.src_name}` : ""}${m.src_id ? ` (ID ${m.src_id})` : ""}  ⇄  ${[m.lessen_name, m.lessen_code].filter(Boolean).join(" ") || "—"}${m.stage_id ? ` · ${tenantStageLabel(m.stage_id)}` : ""}`;
+  const line = (m) => `${w.values.name || "—"}${m.src_name ? ` : ${m.src_name}` : ""}${m.src_id ? ` (ID ${m.src_id})` : ""}  ⇄  ${[m.lessen_name, m.lessen_code].filter(Boolean).join(" ") || "—"}${m.tenant_type ? ` · ${t(`tenantType.${m.tenant_type}`)}` : ""}${m.stage_id ? ` · ${tenantStageLabel(m.stage_id)}` : ""}`;
   const people = (m) => tenantContactsOf(w.contacts, m.id).map((c) => `${t(c.side === "party" ? "wiz.srcShort" : "wiz.ownerShort")}: ${contactLine(c)}`);
   return list(w.maps.map((m) => [line(m), ...people(m)].join("\n")));
 }

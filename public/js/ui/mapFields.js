@@ -1,6 +1,7 @@
 // Field list of ONE tenant mapping (source side · Lessen side · status; its contacts are separate contact rows). Used inline in the wizard and as a page on the detail screen.
 import { t, getLang } from "../core/i18n.js";
 import { data } from "../core/state.js";
+import { opts, TENANT_TYPES } from "./enums.js";
 import { selectableOptions, optionName } from "../core/enumOptions.js";
 
 /** direct = the platform maps to one client / vendor: then the source tenant ID is required. */
@@ -14,6 +15,7 @@ export function mapFields({ direct = false, keepStage = "" } = {}) {
     { section: t("map.lessen") },
     { name: "lessen_name", label: t("f.lessen_name"), full: true },
     { name: "lessen_code", label: t("f.lessen_code") }, { name: "lessen_id", label: t("f.lessen_id") },
+    { name: "tenant_type", label: t("f.tenant_type"), type: "select", options: [{ v: "", l: "—" }, ...opts("tenantType", TENANT_TYPES)] },
     { section: t("map.status") },
     { name: "stage_id", label: t("f.map_status"), type: "select", options: [{ v: "", l: "—" }, ...stages], hint: t("map.statusHint") },
     { name: "notes", label: t("f.notes"), type: "textarea", full: true },

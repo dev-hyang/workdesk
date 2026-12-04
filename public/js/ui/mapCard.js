@@ -21,5 +21,5 @@ export function mapCardHtml(m, platformName, open = false) {
   return `<li class="ui-row map-card" data-variant="card"><button type="button" class="map-open" data-act="open-map" data-id="${esc(m.id)}" aria-expanded="${open}">
     <span class="map-side"><small>${esc(t("map.src"))}</small><strong>${esc(src)}</strong><small>${line(m.src_id && `ID ${m.src_id}`, sourceContactName(data, m.id))}</small></span>
     <span class="map-mid"><span class="xarrow" aria-hidden="true"></span>${statusBadge(m)}</span>
-    <span class="map-side"><small>${esc(t("map.lessen"))}</small><strong>${esc(m.lessen_name || "—")}</strong><small>${line(m.lessen_code, m.lessen_id && `ID ${m.lessen_id}`)}</small></span></button></li>`;
+    <span class="map-side"><small>${esc(t("map.lessen"))}</small><strong>${esc(m.lessen_name || "—")}</strong><small>${line(m.lessen_code, m.lessen_id && `ID ${m.lessen_id}`, m.tenant_type && t(`tenantType.${m.tenant_type}`))}</small></span></button></li>`;
 }

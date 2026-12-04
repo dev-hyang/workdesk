@@ -16,7 +16,14 @@ function moveLegacyContacts(db) {
   db.prepare("INSERT INTO meta (key, value) VALUES (?, '1')").run(FLAG);
 }
 
+/** Older databases: tenant_map.tenant_type (residential / commercial, optional). */
+function addTenantType(db) {
+  const cols = db.prepare("PRAGMA table_info(tenant_map)").all().map((c) => c.name);
+  if (!cols.includes("tenant_type")) db.exec("ALTER TABLE tenant_map ADD COLUMN tenant_type TEXT CHECK (tenant_type IS NULL OR tenant_type IN ('residential','commercial'))");
+}
+
 export function migrateContacts(db) {
   addColumns(db);
+  addTenantType(db);
   moveLegacyContacts(db);
 }

@@ -21,7 +21,7 @@ export function tenantOnboarding(data, m, party) {
   return party?.live_date ? { date: party.live_date.slice(0, 10), fromPlatform: true } : null;
 }
 
-const haystack = (m, p, data) => norm([m.src_name, m.src_id, ...tenantContacts(data, m.id).flatMap((c) => [c.full_name, c.email]), m.lessen_name, m.lessen_code, m.lessen_id, p.name, p.short_name, p.code].filter(Boolean).join(" "));
+const haystack = (m, p, data) => norm([m.src_name, m.src_id, ...tenantContacts(data, m.id).flatMap((c) => [c.full_name, c.email]), m.lessen_name, m.lessen_code, m.tenant_type, m.lessen_id, p.name, p.short_name, p.code].filter(Boolean).join(" "));
 
 /**
  * Entries of the Client view.

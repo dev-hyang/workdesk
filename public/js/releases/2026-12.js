@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.35", title: { zh: "租户可以设置类型：住宅 / 商业", en: "Tenants can be residential or commercial" }, items: [
+    { k: "new", zh: "租户映射多了「租户类型」（住宅 / 商业，可不填）；映射卡片、客户页的租户行、确认页和搜索里都能看到。", en: "A tenant mapping now has an optional Tenant type (Residential / Commercial), shown on the mapping cards, the Clients rows and the review page, and searchable." },
+    { k: "better", zh: "已有数据不受影响（新增一个可空字段，启动时自动加上）；线上库需要另跑一次迁移 015。", en: "Existing data is untouched (one new empty field, added automatically on start); the online database needs migration 015 once." },
+  ] },
   { v: "2026-12-03.34", title: { zh: "联系人可直接选已有的人（可搜索）", en: "Pick an existing contact (searchable)" }, items: [
     { k: "new", zh: "新建联系人时，顶部有个可输入搜索的下拉：选该平台已添加过的联系人（Lessen 侧选已有的 Lessen 联系人），不用重复录入；第一项始终是「添加新联系人」。", en: "A new contact now starts with a searchable dropdown of people already added on this platform (Lessen side: known Lessen contacts), so no retyping; the first option is always Add new contact." },
     { k: "better", zh: "下拉控件与 home-pantry 统一（同一份共享代码）。", en: "The dropdown is the same shared control as home-pantry." },

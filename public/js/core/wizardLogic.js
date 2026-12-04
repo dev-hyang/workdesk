@@ -1,6 +1,6 @@
 // Pure rules of the client / vendor onboarding wizard (no DOM): what changed, what gets saved.
 // Steps: 0 basics · 1 details · 2 contacts · 3 tenant mapping · 4 review.
-export const MAP_COLS = ["src_name", "src_id", "lessen_name", "lessen_code", "lessen_id", "stage_id", "notes"];
+export const MAP_COLS = ["src_name", "src_id", "lessen_name", "lessen_code", "lessen_id", "tenant_type", "stage_id", "notes"];
 export const PARTY_COLS = ["kind", "name", "short_name", "code", "external_id", "onboarding_date", "live_date", "stage", "platform_type", "direct_map", "status", "integration_types", "notes"];
 export const STEP_KEYS = ["basics", "details", "contacts", "mapping", "review"];
 export const LAST_STEP = STEP_KEYS.length - 1;

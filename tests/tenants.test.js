@@ -96,7 +96,7 @@ test("wizard rows: the old box keeps its value, only known columns are sent, rem
   assert.equal(partyRow({ name: "A", platform_type: "multi", direct_map: 0 }).direct_map, 0);
   assert.equal(partyRow({ name: "A", platform_type: null, direct_map: 1 }).direct_map, null);
   assert.equal("junk" in partyRow({ name: "A", junk: 1 }), false);
-  assert.deepEqual(mapRow({ id: "m", src_id: "", lessen_code: "W" }, "p"), { party_id: "p", src_name: null, src_id: null, lessen_name: null, lessen_code: "W", lessen_id: null, stage_id: null, notes: null });
+  assert.deepEqual(mapRow({ id: "m", src_id: "", lessen_code: "W" }, "p"), { party_id: "p", src_name: null, src_id: null, lessen_name: null, lessen_code: "W", lessen_id: null, tenant_type: null, stage_id: null, notes: null });
   const a = blankMap("a"), b = blankMap("b");
   assert.deepEqual(mapChanges([a, b], [b]).remove, ["a"]);
   assert.equal(showMapping({ platform_type: null }, []), false);
@@ -174,4 +174,20 @@ test("database: a contact can belong to a mapping and goes with it; old source-t
     d.close();
   }
   rmSync(dir, { recursive: true, force: true });
+});
+test("tenantOnboarding: the tenant's own Go live date, else the platform's live date, else nothing", async () => {
+  const { tenantOnboarding } = await import("../public/js/core/tenantView.js");
+  const data = { integration: [{ id: "i1", map_id: "m1" }], integration_step: [{ integration_id: "i1", step: "go_live", done_on: "2026-06-10", started_on: null }] };
+  assert.deepEqual(tenantOnboarding(data, { id: "m1" }, { live_date: "2026-05-20" }), { date: "2026-06-10", fromPlatform: false });
+  assert.deepEqual(tenantOnboarding(data, { id: "m2" }, { live_date: "2026-05-20" }), { date: "2026-05-20", fromPlatform: true });
+  assert.equal(tenantOnboarding(data, { id: "m2" }, {}), null);
+});
+
+test("tenant_type: stored on a mapping, anything but residential / commercial is rejected", async () => {
+  const { openDb } = await import("../server/db.js");
+  const db = openDb(":memory:");
+  route(db, "PUT", "/api/party/pt", { kind: "client", name: "P" });
+  route(db, "PUT", "/api/tenant_map/tm", { party_id: "pt", tenant_type: "commercial" });
+  assert.equal(db.prepare("SELECT tenant_type FROM tenant_map WHERE id = 'tm'").get().tenant_type, "commercial");
+  assert.throws(() => route(db, "PUT", "/api/tenant_map/tm", { party_id: "pt", tenant_type: "industrial" }));
 });

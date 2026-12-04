@@ -10,7 +10,7 @@ export const TABLES = {
   trace: ["party_id", "jira_key", "title", "service", "repo_url", "owner", "developer", "doc_url", "status", "notes"],
   vault_item: ["kind", "label", "env", "tenant", "url", "username", "engine", "host", "port", "db_name", "secret_enc", "notes"],
   enum_option: ["domain", "base", "name_zh", "name_en", "enabled", "sort"],
-  tenant_map: ["party_id", "src_name", "src_id", "contact_name", "contact_email", "contact_phone", "lessen_name", "lessen_code", "lessen_id", "stage_id", "notes"],
+  tenant_map: ["party_id", "src_name", "src_id", "contact_name", "contact_email", "contact_phone", "lessen_name", "lessen_code", "lessen_id", "tenant_type", "stage_id", "notes"],
   integration: ["party_id", "map_id", "name", "established", "history_note", "notes"],
   integration_step: ["integration_id", "step", "state", "started_on", "done_on", "summary"],
   integration_item: ["integration_id", "step", "kind", "title", "url", "body", "role", "email", "phone", "link_type", "happened_on"],
@@ -116,6 +116,7 @@ CREATE TABLE IF NOT EXISTS tenant_map (
   party_id TEXT NOT NULL REFERENCES party(id) ON DELETE CASCADE,
   src_name TEXT, src_id TEXT, contact_name TEXT, contact_email TEXT, contact_phone TEXT,
   lessen_name TEXT, lessen_code TEXT, lessen_id TEXT,
+  tenant_type TEXT CHECK (tenant_type IS NULL OR tenant_type IN ('residential','commercial')),
   stage_id TEXT REFERENCES enum_option(id) ON DELETE SET NULL,
   notes TEXT,
   ${STAMPS}

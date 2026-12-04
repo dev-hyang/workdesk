@@ -24,3 +24,5 @@ export const STAGES = ["initiated", "building", "released", "live"];
 export const STAGE_TONE = { initiated: "neutral", building: "caution", released: "accent", live: "ok" };
 /** Platform type (party.platform_type): single-tenant = one client; multi-tenant = several clients map to it (e.g. ServiceChannel). */
 export const PLATFORMS = ["single", "multi"];
+/** Tenant type (tenant_map.tenant_type): who the tenant serves. */
+export const TENANT_TYPES = ["residential", "commercial"];
