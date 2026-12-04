@@ -72,6 +72,9 @@ export const zhInt = {
   "sec.cred.scope": "1 · 归属关系", "sec.cred.env": "2 · 环境", "sec.cred.account": "3 · 账户", "f.scope": "适用范围",
   "scope.platform": "整个平台（所有租户通用）", "scope.hint": "如果这个账户只对某个租户有效，请选择该租户映射。",
   "env.new": "+ 新建环境…", "form.again": "保存并继续添加", "secret.show": "显示",
+  "env.search": "搜索账户、租户、链接…", "env.allEnvs": "全部环境", "env.allKinds": "全部类型", "env.sort.name": "排序：名称 A–Z", "env.sort.expires": "排序：即将到期", "env.sort.updated": "排序：最近修改",
+  "env.sortBy": "排序", "env.collapseAll": "全部折叠", "env.expandAll": "全部展开", "env.count": "共 {n} 个账户", "env.countOf": "符合 {n} / 共 {m} 个账户", "env.accounts": "{n} 个账户", "env.account1": "1 个账户", "env.login": "登录", "env.api": "API",
+  "col.name": "名称", "col.account": "账户", "col.secret": "密码 / 密文", "col.expires": "到期", "secret.none": "—",
   "env.platformUrls": "平台链接", "env.platformTitle": "平台（共用链接）", "env.platformHint": "没有自己环境的租户，都使用这里的链接。",
   "env.useOwn": "改用自己的链接", "env.newOwn": "+ 为该租户新建环境…", "env.tenantEmpty": "还没有自己的环境或账户；使用平台链接。",
   "env.fallbackHint": "租户没有某类自己的环境时，使用平台的链接；也可以随时为它新建自己的。", "env.scopeHint": "平台 = 所有租户共用的链接；选某个租户，则给它单独的链接。"

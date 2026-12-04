@@ -3,7 +3,6 @@ import { esc, safeHref } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { childrenOf, data } from "../core/state.js";
 import { credMap, mapLabel } from "../core/credModel.js";
-import { secretBoxHtml } from "./credView.js";
 import { stageLabel } from "../core/enumLabels.js";
 import { STATUS_TONE } from "./enums.js";
 
@@ -43,12 +42,6 @@ export function contactsHtml(p) {
 
 /** Which tenant mapping a credential belongs to; nothing for a platform-wide one. */
 export const scopeBadge = (c) => { const m = credMap(data, c); return m ? badge("accent", mapLabel(m), 'data-size="sm"') : ""; };
-
-export function credHtml(c, showScope = true) {
-  const meta = [kvLine(t("f.username"), c.username, "copy"), kvLine(t("f.client_id"), c.client_id, "copy"), kvLine(t("f.expires_on"), c.expires_on), kvLine(t("f.last_verified"), c.last_verified), kvLine(t("f.notes"), c.notes)].join("");
-  return `<div class="cred"><div class="cred-head"><span><strong>${esc(c.label)}</strong> ${badge("neutral", t(`ckind.${c.kind}`), 'data-size="sm"')}${showScope ? scopeBadge(c) : ""}</span>${btn("edit-cred", t("common.edit"), `data-id="${c.id}"`, "ghost")}</div>
-    <dl class="kv">${meta}${secretBoxHtml(c)}</dl></div>`;
-}
 
 export function kvLine(label, value, copy = "") {
   if (!value) return "";

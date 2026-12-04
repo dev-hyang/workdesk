@@ -1,0 +1,70 @@
+/* Environments & credentials page: toolbar, collapsible platform / tenant sections, compact account rows (table on a laptop, cards on a phone). */
+.env-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.env-bar .q{flex:1 1 260px;min-width:0;min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink)}
+.env-bar select{flex:0 1 auto;max-width:100%;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink)}
+.env-bar .ui-btn{min-height:44px}
+.env-count{display:block;margin:0 0 8px;color:var(--muted)}
+
+.env-sec{padding:0;margin-top:12px}
+.env-sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 12px 4px 6px}
+.env-sec-toggle{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:48px;padding:6px 10px;background:none;border:0;border-radius:var(--radius-sm);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.env-sec-toggle:hover{background:var(--surface-2)}
+.env-sec-toggle h3{margin:0;font-size:17px;overflow-wrap:anywhere}
+.env-sec-toggle .chev::before{content:"▾";color:var(--muted)}
+.env-sec-toggle[aria-expanded=false] .chev::before{content:"▸"}
+.env-meta{font-size:13px}
+.env-sec-body{padding:0 14px 12px}
+.env-sec-body>.cred-row.head{margin-top:2px}
+.env-sec-body[hidden]{display:none}
+
+.env-grp{margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+.env-grp:first-child{border-top:0;padding-top:2px}
+.env-grp{padding-left:10px}
+.env-grp[data-env=live]{box-shadow:inset 3px 0 0 var(--out)}
+.env-grp-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:4px}
+.env-name{display:inline-flex;align-items:center;gap:6px}
+.env-urls{display:flex;flex-wrap:wrap;gap:2px 16px;flex:1;min-width:0}
+.env-urls .url-line{display:inline-flex;align-items:center;gap:6px;margin:0;min-width:0}
+.env-urls a{flex:0 1 auto;min-width:0;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.env-urls .url-line>small{flex:none}
+.env-urls .ui-btn[data-act=copy]{flex:none;width:32px;min-height:32px;padding:0;font-size:0}
+.env-urls .ui-btn[data-act=copy]::before{content:"⧉";font-size:16px}
+
+.cred-row{display:grid;grid-template-columns:minmax(180px,1.5fr) minmax(170px,1.4fr) minmax(160px,1.3fr) 112px 64px;gap:6px 14px;align-items:center;min-height:48px;padding:6px 8px;border-bottom:1px solid var(--line)}
+.cred-row:last-child{border-bottom:0}
+.cred-row:not(.head):hover{background:var(--surface-2)}
+.cred-row.head{min-height:30px;padding-top:2px;padding-bottom:2px;color:var(--muted);font-size:12px;border-bottom:1px solid var(--line)}
+.c-name{min-width:0;overflow-wrap:anywhere}
+.c-note{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.c-acct{display:flex;align-items:center;gap:6px;min-width:0}
+.c-val{overflow-wrap:anywhere}
+.c-acct .ui-btn[data-act=copy]{flex:none;width:32px;min-height:32px;padding:0;font-size:0}
+.c-acct .ui-btn[data-act=copy]::before{content:"⧉";font-size:16px}
+.secret-box[data-compact]{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0}
+.sec-item{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.sec-item code{overflow-wrap:anywhere}
+.c-act{justify-self:end}
+
+@media (max-width:899px){
+  .env-sec-body{padding:0 12px 10px}
+  .env-bar{display:grid;grid-template-columns:1fr 1fr}
+  .env-bar .q{grid-column:1/-1}
+  .env-bar select{width:100%}
+  .env-sec-head{flex-wrap:wrap;padding:4px 8px 8px 4px}
+  .env-sec-toggle{flex:1 1 100%}
+  .env-meta{flex-basis:100%;margin-left:26px;margin-top:-6px}
+  .env-sec-toggle{flex-wrap:wrap}
+  .env-grp-head{flex-direction:column;align-items:stretch}
+  .env-urls{flex:none;flex-direction:column;gap:2px}
+  .env-urls .url-line{display:flex;flex-wrap:nowrap}
+  .env-grp-head .acts{display:flex;flex-wrap:wrap;gap:8px}
+  .env-grp{padding-left:8px}
+  .cred-row.head,.c-empty{display:none}
+  .cred-row{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0}
+  .c-name{grid-column:1;grid-row:1}
+  .c-act{grid-column:2;grid-row:1}
+  .c-acct,.c-secret,.c-exp{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}
+  .c-acct::before,.c-secret::before,.c-exp::before{content:attr(data-label);color:var(--muted);font-size:14px;flex:none}
+  .c-acct .c-val{margin-left:auto;text-align:right}
+  .secret-box[data-compact]{justify-content:flex-end}
+}

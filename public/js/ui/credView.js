@@ -10,7 +10,8 @@ const AUTO_HIDE_MS = 20_000;
 const timers = new WeakMap();
 
 /** The secret as one more row of the record's field list (same label column and alignment as Username): masked + Reveal, or "not stored". */
-export function secretBoxHtml(rec) {
+export function secretBoxHtml(rec, compact = false) {
+  if (compact) return `<div class="secret-box" data-compact="1">${rec.secret_enc ? `<span class="muted" aria-hidden="true">••••••••</span><button type="button" class="ui-btn" data-size="sm" data-tone="soft" data-act="reveal" data-id="${rec.id}" aria-label="${esc(t("common.reveal"))}">${esc(t("secret.show"))}</button>` : `<small class="muted">${esc(t("secret.none"))}</small>`}</div>`;
   const label = t(`s.${CRED_SHAPE[rec.kind]?.secret[0] || "password"}`);
   const val = rec.secret_enc
     ? `<span class="muted" aria-hidden="true">••••••••</span><button type="button" class="ui-btn" data-size="sm" data-tone="soft" data-act="reveal" data-id="${rec.id}" aria-label="${esc(t("common.reveal"))}">${esc(t("secret.show"))}</button>`
@@ -37,6 +38,12 @@ export async function revealInto(box, cred) {
   box._orig = box.innerHTML;
   box._secrets = obj;
   box.dataset.open = "1";
+  if (box.dataset.compact) {   // one table cell: each secret as "name value ⧉", then Hide
+    const items = SECRET_FIELDS.filter((k) => obj[k]).map((k) => `<span class="sec-item"><small class="muted">${esc(t(`s.${k}`))}</small><code>${esc(obj[k])}</code><button type="button" class="ui-btn" data-size="sm" data-act="copy-secret" data-k="${k}" aria-label="${esc(t("common.copy"))}">${esc(t("common.copy"))}</button></span>`);
+    box.innerHTML = `${items.join("") || `<small>${esc(t("secret.empty"))}</small>`}<button type="button" class="ui-btn" data-size="sm" data-act="hide">${esc(t("common.hide"))}</button>`;
+    timers.set(box, setTimeout(() => hideBox(box), AUTO_HIDE_MS));
+    return;
+  }
   const rows = SECRET_FIELDS.filter((k) => obj[k]).map((k) =>
     `<dt>${esc(t(`s.${k}`))}</dt><dd><code>${esc(obj[k])}</code><button type="button" class="ui-btn" data-size="sm" data-act="copy-secret" data-k="${k}">${esc(t("common.copy"))}</button></dd>`);
   box.innerHTML = `${rows.join("") || `<dt>${esc(t("s.password"))}</dt><dd><small>${esc(t("secret.empty"))}</small></dd>`}

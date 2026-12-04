@@ -2,6 +2,11 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-04.10", title: { zh: "环境与凭证页重新设计：可搜索 / 筛选 / 排序，租户可折叠，账户一行一条", en: "Environments & credentials redesigned: search, filter, sort, collapsible tenants, one compact row per account" }, items: [
+    { k: "new", zh: "页面顶部新增搜索框（账户、租户、链接都能搜），可按环境、凭证类型筛选，可按名称 / 即将到期 / 最近修改排序，显示「符合 x / 共 y 个账户」。", en: "A toolbar on top: search (accounts, tenants and links), filters by environment and by type, sort by name / expiring soon / recently changed, and a count such as 2 of 6 accounts." },
+    { k: "new", zh: "平台和每个租户映射各是一个可折叠的区块，标题上显示账户数和环境；有「全部折叠 / 全部展开」，折叠状态在本次浏览中会记住。", en: "The platform and each tenant mapping are collapsible sections showing the account count and environments; Collapse all / Expand all is there, and the state is remembered for this visit." },
+    { k: "better", zh: "每个环境下的账户改成紧凑的一行：名称、账户、密码（点「显示」）、到期日、编辑；链接和复制按钮放在环境标题行。即将到期（30 天内）标黄，已过期标红。手机上自动变成卡片。", en: "Accounts under an environment are one compact row: name, account, password (Show), expiry, Edit; links and copy sit on the environment line. Expiring within 30 days is yellow, expired is red. On a phone the rows become cards." },
+  ] },
   { v: "2026-12-04.9", title: { zh: "手机上字段名与值之间不再有固定分隔：按内容自适应，邮箱等不再无谓换行", en: "On a phone the split between field name and value is no longer fixed: it follows the content, so emails stop wrapping needlessly" }, items: [
     { k: "better", zh: "字段名那一列的宽度改为按最长字段名自适应（最多占 48%），不再是固定的 45%；值拿到剩下的全部空间。", en: "The name column is now as wide as the longest name (up to 48%) instead of a fixed 45%; the value gets all the rest." },
     { k: "better", zh: "手机上，带「复制」的值（邮箱、账号、ID）把复制按钮缩成方形小图标并排在值右侧，值不再因为按钮而提前换行。", en: "On a phone, a value with Copy (email, account, ID) keeps a small square copy button beside it, so the value stops wrapping early because of the button." },

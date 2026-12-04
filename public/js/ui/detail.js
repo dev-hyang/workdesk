@@ -7,7 +7,7 @@ import { titleIsLong } from "../core/titleLen.js";
 import { toggleActive } from "./partyActions.js";
 import { partyForm, contactForm, envForm, credForm } from "./forms.js";
 import { profileHtml, contactsHtml, badge } from "./detailParts.js";
-import { envsHtml } from "./envsView.js";
+import { envsHtml, bindEnvs, envsClick } from "./envsView.js";
 import { traceHtml } from "./traceParts.js";
 import { mapsHtml } from "./detailMaps.js";
 import { mapForm } from "./mapForm.js";
@@ -42,9 +42,11 @@ export function renderDetail(root, id, sub = "") {
   root.innerHTML = `<div class="page-head"><div class="back-title">${backBtn}<div>${head}</div></div><span class="acts">${menu}</span></div>
     ${seq.bar}${sub ? BODY[sub](p) : summaryHtml(p) + entriesHtml(p)}${seq.row}`;
   root.onclick = (e) => onClick(e, p);
+  if (sub === "envs") bindEnvs(root, p);
 }
 
 async function onClick(e, p) {
+  if (envsClick(e, p)) return;
   const b = e.target.closest("[data-act]");
   if (!b) return;
   const { act, id, side, env, val, k } = b.dataset;
