@@ -23,8 +23,8 @@ const sub = (...bits) => bits.filter(Boolean).map(esc).join(" · ");
 export function nestedTenantHtml(m, party) {
   const when = onboardingText(m, party);
   const src = [m.src_name, m.src_id && `ID ${m.src_id}`].filter(Boolean).join(" · ") || t("map.src");
-  return `<li><a class="tenant" href="#/p/${encodeURIComponent(party.id)}"><span class="tenant-src">${esc(src)}</span><span class="xarrow" aria-hidden="true"></span>
-    <span class="tenant-lessen"><strong>${esc(m.lessen_name || "—")}</strong>${m.lessen_code ? ` <small>${esc(m.lessen_code)}</small>` : ""}${m.tenant_type ? ` <small>· ${esc(t(`tenantType.${m.tenant_type}`))}</small>` : ""}</span>${statusBadge(m)}${when ? `<small class="tenant-date">${esc(when)}</small>` : ""}</a></li>`;
+  return `<li><a class="tenant" href="#/p/${encodeURIComponent(party.id)}"><span class="tenant-src">${esc(src)}</span><span class="tenant-mid"><span class="xarrow" aria-hidden="true"></span>${statusBadge(m)}</span>
+    <span class="tenant-lessen"><strong>${esc(m.lessen_name || "—")}</strong>${m.lessen_code ? ` <small>${esc(m.lessen_code)}</small>` : ""}${m.tenant_type ? ` <small>· ${esc(t(`tenantType.${m.tenant_type}`))}</small>` : ""}</span>${when ? `<small class="tenant-date">${esc(when)}</small>` : ""}</a></li>`;
 }
 
 /** Client view card: the Lessen tenant first, then where it comes from; the platform is a tag. */

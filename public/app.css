@@ -286,17 +286,26 @@ ul.rows{list-style:none;margin:0;padding:0}
 /* Platform view: tenants nested in the platform card */
 .pcard{flex-wrap:wrap}
 .tenants{flex:0 0 100%;list-style:none;margin:0;padding:0 12px 12px 14px;display:grid;gap:6px}
-.tenant{display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,200px) minmax(0,1fr) auto;align-items:center;gap:6px 12px;min-height:44px;padding:6px 10px;border-radius:8px;background:var(--surface-2);color:inherit;text-decoration:none}
+.tenant{display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,200px) minmax(0,1fr);align-items:center;gap:6px 16px;min-height:44px;padding:6px 10px;border-radius:8px;background:var(--surface-2);color:inherit;text-decoration:none}
 .tenant:hover{outline:1px solid var(--brand)}
 .tenant-src{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 .tenant-lessen{text-align:right;overflow-wrap:anywhere}
+.tenant-mid{display:grid;justify-items:center;gap:6px;min-width:0}
 .tenant-date{grid-column:1/-1;color:var(--muted)}
-@media (max-width:640px){.tenant{grid-template-columns:1fr auto}.tenant .xarrow{display:none}.tenant-lessen{text-align:left;grid-column:1}}
 /* long two-headed arrow between the source and the Lessen side of a tenant mapping */
 .xarrow{position:relative;display:block;width:100%;height:2px;min-width:24px;background:var(--muted);opacity:.7}
 .xarrow::before,.xarrow::after{content:"";position:absolute;top:50%;width:8px;height:8px;border:solid var(--muted);border-width:2px 2px 0 0}
 .xarrow::before{left:0;transform:translateY(-50%) rotate(-135deg)}
 .xarrow::after{right:0;transform:translateY(-50%) rotate(45deg)}
+/* narrow screens: the arrow points up / down and the status sits to its right */
+@media (max-width:640px){
+  .tenant{grid-template-columns:1fr}
+  .tenant-lessen{text-align:left}
+  .tenant-mid{grid-auto-flow:column;justify-content:start;justify-items:start;align-items:center;gap:10px}
+  .map-mid .xarrow,.tenant-mid .xarrow{width:2px;height:30px;min-width:0;margin:0 7px}
+  .map-mid .xarrow::before,.tenant-mid .xarrow::before{left:50%;top:0;transform:translateX(-50%) rotate(-45deg)}
+  .map-mid .xarrow::after,.tenant-mid .xarrow::after{left:50%;top:auto;right:auto;bottom:0;transform:translateX(-50%) rotate(135deg)}
+}
 
 /* Integrations: party page section, integration page, lifecycle steps */
 .int-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}

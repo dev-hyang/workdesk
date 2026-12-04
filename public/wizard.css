@@ -50,5 +50,4 @@
   .map-open{grid-template-columns:1fr;gap:6px}
   .map-side:last-child{text-align:left}
   .map-mid{justify-items:start;grid-auto-flow:column;justify-content:start;align-items:center;gap:10px}
-  .map-mid .xarrow{width:44px}
 }

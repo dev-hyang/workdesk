@@ -2,6 +2,9 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-03.36", title: { zh: "租户映射箭头：宽屏横着、窄屏竖着，状态跟在箭头旁", en: "Mapping arrow: horizontal on wide screens, vertical on narrow ones, status beside it" }, items: [
+    { k: "fix", zh: "宽屏：长横箭头，状态放在箭头下面；窄屏：竖箭头，状态放在箭头右边（映射卡片和客户页的租户行都一样）。", en: "Wide: long horizontal arrow with the status under it. Narrow: vertical arrow with the status to its right (mapping cards and Clients rows alike)." },
+  ] },
   { v: "2026-12-03.35", title: { zh: "租户可以设置类型：住宅 / 商业", en: "Tenants can be residential or commercial" }, items: [
     { k: "new", zh: "租户映射多了「租户类型」（住宅 / 商业，可不填）；映射卡片、客户页的租户行、确认页和搜索里都能看到。", en: "A tenant mapping now has an optional Tenant type (Residential / Commercial), shown on the mapping cards, the Clients rows and the review page, and searchable." },
     { k: "better", zh: "已有数据不受影响（新增一个可空字段，启动时自动加上）；线上库需要另跑一次迁移 015。", en: "Existing data is untouched (one new empty field, added automatically on start); the online database needs migration 015 once." },
