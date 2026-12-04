@@ -68,5 +68,8 @@ export const zhInt = {
   "f.src_name": "来源租户名称", "f.src_id": "来源租户 ID", "f.lessen_name": "Lessen 客户 / 供应商名称", "f.lessen_code": "Lessen 客户 / 供应商代码", "f.lessen_id": "Lessen 客户 / 供应商 ID", "f.map_status": "租户状态",
   "hub.sections": "分区", "hub.contacts": "联系人", "hub.empty": "还没有内容",
   "hub.intg": "{n} 个集成", "hub.links": "{n} 条链接", "hub.maps": "{n} 个租户", "hub.envs": "{n} 个环境", "hub.creds": "{n} 个凭据",
-  "hub.trace": "{n} 条追踪", "hub.people": "{n} 位联系人", "hub.lessenPeople": "{n} 位 Lessen 内部联系人", "hub.quickAdd": "快速添加"
+  "hub.trace": "{n} 条追踪", "hub.people": "{n} 位联系人", "hub.lessenPeople": "{n} 位 Lessen 内部联系人", "hub.quickAdd": "快速添加",
+  "sec.cred.scope": "1 · 归属关系", "sec.cred.env": "2 · 环境", "sec.cred.account": "3 · 账户", "f.scope": "适用范围",
+  "scope.platform": "整个平台（所有租户通用）", "scope.hint": "如果这个账户只对某个租户有效，请选择该租户映射。",
+  "env.new": "+ 新建环境…", "form.again": "保存并继续添加账户"
 };

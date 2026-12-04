@@ -62,7 +62,7 @@ async function onClick(e, p) {
     case "edit-contact": return contactForm(p.id, side, byId("contact", id));
     case "add-env": return envForm(p.id);
     case "edit-env": return envForm(p.id, byId("environment", id));
-    case "add-cred": return credForm(p.id, env);
+    case "add-cred": return credForm(p.id, env, null, b.dataset.map || null);
     case "edit-cred": return credForm(p.id, null, byId("credential", id));
     case "copy": return toast((await copyText(val)) ? t("common.copied") : t("err.generic", { msg: "clipboard" }));
     case "reveal": return revealInto(box, byId("credential", id));

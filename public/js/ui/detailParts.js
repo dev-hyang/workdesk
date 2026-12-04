@@ -1,7 +1,8 @@
 // HTML builders for the client/vendor detail page. Everything from the database goes through esc().
 import { esc, safeHref } from "../core/util.js";
 import { t } from "../core/i18n.js";
-import { childrenOf } from "../core/state.js";
+import { childrenOf, data } from "../core/state.js";
+import { credMap, mapLabel } from "../core/credModel.js";
 import { stageLabel } from "../core/enumLabels.js";
 import { ENVS, STATUS_TONE, ENV_TONE } from "./enums.js";
 
@@ -39,10 +40,13 @@ export function contactsHtml(p) {
   return block("party", t("sec.contacts")) + block("lessen", t("sec.lessen"));
 }
 
+/** Which tenant mapping a credential belongs to; nothing for a platform-wide one. */
+export const scopeBadge = (c) => { const m = credMap(data, c); return m ? badge("accent", mapLabel(m), 'data-size="sm"') : ""; };
+
 function credHtml(c) {
   const meta = [kvLine(t("f.username"), c.username, "copy"), kvLine(t("f.client_id"), c.client_id, "copy"), kvLine(t("f.expires_on"), c.expires_on), kvLine(t("f.last_verified"), c.last_verified), kvLine(t("f.notes"), c.notes)].join("");
   const secret = c.secret_enc ? btn("reveal", t("common.reveal"), `data-id="${c.id}"`, "soft") : `<small>${esc(t("secret.empty"))}</small>`;
-  return `<div class="cred"><div class="cred-head"><span><strong>${esc(c.label)}</strong> ${badge("neutral", t(`ckind.${c.kind}`), 'data-size="sm"')}</span>${btn("edit-cred", t("common.edit"), `data-id="${c.id}"`, "ghost")}</div>
+  return `<div class="cred"><div class="cred-head"><span><strong>${esc(c.label)}</strong> ${badge("neutral", t(`ckind.${c.kind}`), 'data-size="sm"')}${scopeBadge(c)}</span>${btn("edit-cred", t("common.edit"), `data-id="${c.id}"`, "ghost")}</div>
     ${meta ? `<dl class="kv">${meta}</dl>` : ""}<div class="secret-box">${secret}</div></div>`;
 }
 

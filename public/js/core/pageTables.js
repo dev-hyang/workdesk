@@ -11,7 +11,7 @@ export const PAGE_TABLES = {
   list: PARTY_SET,
   party: PARTY_SET,
   integration: PARTY_SET,
-  vaults: ["party", "environment", "credential"],
+  vaults: ["party", "environment", "tenant_map", "credential"],
   settings: ["party", "enum_option", "tenant_map"],
   "enum-names": ["party", "enum_option", "tenant_map"],
   "me-profile": [], "me-settings": [], "me-releases": [],

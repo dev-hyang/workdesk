@@ -2,6 +2,12 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-04.6", title: { zh: "重新设计「添加凭证」：关系 → 环境 → 账户，一张表单搞定", en: "Add credential redesigned: relationship → environment → account, in one form" }, items: [
+    { k: "new", zh: "凭证可以选择归属：整个平台通用，或只属于某一个租户映射。凭证上会显示租户标签，Vaults 里也能按租户名搜到；每个租户下多了「添加凭证」。", en: "A credential can now belong to the whole platform or to one tenant mapping. It shows the tenant as a tag, Vaults search finds it by tenant name, and each tenant has its own Add credential." },
+    { k: "better", zh: "表单按业务顺序分三步：1 归属关系 → 2 环境（可直接新建）→ 3 账户。账户部分随凭证类型变化：账号密码、OAuth、API Key、令牌各只显示自己需要的字段，不再共用一套密文。", en: "The form follows the real order: 1 relationship, 2 environment (can be created right there), 3 account. The account part follows the type: password, OAuth, API key and token each show only their own fields instead of one shared secret block." },
+    { k: "new", zh: "同一个环境可以有多个账户：新增时点「保存并继续添加账户」，归属和环境保持不变，直接填下一个。", en: "One environment can hold several accounts: use Save & add another account to keep the relationship and environment and fill in the next one." },
+    { k: "better", zh: "旧凭证不受影响，仍是「整个平台」。删除某个租户映射时，只会一并删掉它自己的凭证。", en: "Existing credentials are unchanged and stay platform-wide. Removing a tenant mapping removes only its own credentials." },
+  ] },
   { v: "2026-12-04.5", title: { zh: "集成概览的小卡片全部可点：总数、在用、单租户 / 多租户也能筛选了", en: "Every overview tile now filters: Total, Active, Single-tenant and Multi-tenant too" }, items: [
     { k: "better", zh: "客户 / 供应商页顶部的数字卡片以前只有四个阶段卡能点。现在「在用」按状态筛选，「单租户 / 多租户」按平台类型筛选，「总数」一键清掉这些筛选；再点一次已选中的卡片就取消筛选，下面的下拉框同步显示。", en: "Only the four stage tiles used to work. Now Active filters by status, Single-tenant and Multi-tenant filter by platform type, and Total clears those filters; tapping a selected tile again removes the filter, and the dropdowns below follow." },
     { k: "fix", zh: "手机上小卡片里的「已发布」不再被拆成两行（「已发 / 布」式的断字）。", en: "On a phone the tile label Released no longer breaks into Release / d." },

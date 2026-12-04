@@ -2,7 +2,8 @@
 import { esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { formBar, formMenu } from "../../shared/ui-form.js";
-import { getForm, clearForm, lastReturnHash, groupFields, isDirty, FORM_HASH } from "../core/formState.js";
+import { applyWhen } from "./formWhen.js";
+import { getForm, setForm, clearForm, lastReturnHash, groupFields, isDirty, FORM_HASH } from "../core/formState.js";
 import { field, readForm } from "./formFields.js";
 import { openConfirm } from "./confirmDialog.js";
 import { rebuildForm } from "./formKit.js";
@@ -12,11 +13,13 @@ const leave = () => { window.onbeforeunload = null; if (location.hash === FORM_H
 function html(spec) {
   const menu = spec.onDelete ? formMenu([{ label: t("common.delete"), attrs: 'data-act="del"', tone: "danger" }], { label: t("common.more") }) : "";
   const cards = groupFields(spec.fields).map((g) => `<section class="card">${g.title ? `<h2 class="fsec">${esc(g.title)}</h2>` : ""}<div class="grid">${g.fields.map((f) => field(f, spec.values || {})).join("")}</div></section>`).join("");
-  const bar = formBar("edit", [{ role: "cancel", label: t("common.cancel"), attrs: 'data-act="cancel"' }, { role: "save", label: t("common.save"), attrs: 'type="submit"' }]);
+  const again = spec.again ? { role: "extra", label: spec.again.label, attrs: 'data-act="again"' } : null;
+  const bar = formBar("edit", [{ role: "cancel", label: t("common.cancel"), attrs: 'data-act="cancel"' }, again, { role: "save", label: t("common.save"), attrs: 'type="submit"' }]);
   return `<div class="page-head formhead"><div class="back-title"><button type="button" class="ui-btn" data-tone="ghost" data-act="cancel" aria-label="${esc(t("common.back"))}">‹ <span>${esc(t("common.back"))}</span></button><h1>${esc(spec.title)}</h1></div>${menu}</div>
     <form class="formpage" autocomplete="off">${cards}<p class="form-err" role="alert" hidden></p>${bar}</form>`;
 }
 
+let againNext = false;   // the "save and add another" button was pressed
 let baseline = null;   // what the form held when it was first opened (survives a language rebuild)
 
 /** Wizard-style specs draw themselves: spec.render(root, { leave, guard(dirty) }). */
@@ -29,6 +32,7 @@ export function renderFormPage(root, rebuilt = false) {
   if (spec.render) return spec.render(root, hostCtx);
   root.innerHTML = html(spec);
   const form = root.querySelector("form"), err = form.querySelector(".form-err");
+  applyWhen(form); form.addEventListener("change", () => applyWhen(form));
   const fields = spec.fields.filter((f) => f.name), snap = (rebuilt && baseline) || readForm(form, fields);
   baseline = snap;
   const dirty = () => isDirty(snap, readForm(form, fields));
@@ -37,14 +41,19 @@ export function renderFormPage(root, rebuilt = false) {
   root.onclick = (e) => {
     const act = e.target.closest("[data-act]")?.dataset.act;
     if (act === "cancel") cancel();
+    if (act === "again") { againNext = true; form.requestSubmit(); }
     if (act === "del") openConfirm({ title: t("common.confirmDelete", { name: spec.deleteName || "" }), message: t("common.confirmDeleteMsg"), okLabel: t("common.delete"), onOk: async () => { await spec.onDelete(); leave(); } });
   };
   form.onsubmit = async (e) => {
     e.preventDefault();
     err.hidden = true;
     const btn = form.querySelector("[type=submit]"); btn.disabled = true;
-    try { await spec.onSave(readForm(form, fields)); leave(); }
-    catch (ex) { err.textContent = t("err.generic", { msg: ex.message }); err.hidden = false; btn.disabled = false; }
+    const keep = againNext; againNext = false;
+    try {
+      const res = await spec.onSave(readForm(form, fields));
+      if (!keep) return leave();
+      setForm(spec.again.next(res), cur.returnHash); baseline = null; renderFormPage(root);   // same page, next account, scope and environment kept
+    } catch (ex) { err.textContent = t("err.generic", { msg: ex.message }); err.hidden = false; btn.disabled = false; }
   };
   guardLinks(root, dirty);
   if (!rebuilt) form.querySelector("input,select,textarea")?.focus();

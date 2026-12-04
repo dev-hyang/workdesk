@@ -1,5 +1,6 @@
 // Field markup shared by the form page: describe fields, get accessible controls.
 import { esc } from "../core/util.js";
+import { whenAttrs } from "./formWhen.js";
 
 export function control(f, v) {
   const a = `name="${f.name}"${f.required ? " required" : ""}${f.placeholder ? ` placeholder="${esc(f.placeholder)}"` : ""}`;
@@ -14,10 +15,10 @@ export function field(f, values) {
   const v = values[f.name];
   if (f.type === "checks") {
     const boxes = f.options.map((o) => `<label class="chk"><input type="checkbox" name="${f.name}" value="${esc(o.v)}"${(v || []).includes(o.v) ? " checked" : ""}> ${esc(o.l)}</label>`);
-    return `<fieldset class="fld full"><legend>${esc(f.label)}</legend><div>${boxes.join("")}</div></fieldset>`;
+    return `<fieldset class="fld full"${whenAttrs(f)}><legend>${esc(f.label)}</legend><div>${boxes.join("")}</div></fieldset>`;
   }
   const hint = f.hint ? `<small>${esc(f.hint)}</small>` : "";
-  return `<label class="fld${f.full ? " full" : ""}"><span>${esc(f.label)}${f.required ? " *" : ""}</span>${control(f, v)}${hint}</label>`;
+  return `<label class="fld${f.full ? " full" : ""}"${whenAttrs(f)}><span>${esc(f.label)}${f.required ? " *" : ""}</span>${control(f, v)}${hint}</label>`;
 }
 
 /** Form values: empty text -> null, checkbox groups -> arrays. */

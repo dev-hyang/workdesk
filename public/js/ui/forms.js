@@ -3,10 +3,9 @@ import { t } from "../core/i18n.js";
 import { uuid, toast } from "../core/util.js";
 import { saveRow, deleteRow } from "../core/api.js";
 import { refresh, childrenOf } from "../core/state.js";
-import { encryptJson, decryptJson } from "../core/vault.js";
 import { openForm } from "./formKit.js";
-import { ensureUnlocked } from "./vaultGate.js";
-import { ENVS, CRED_KINDS, SECRET_FIELDS, opts } from "./enums.js";
+import { credSpec } from "./credFormSpec.js";
+import { ENVS, opts } from "./enums.js";
 import { contactFields } from "./contactFields.js";
 
 export const changed = async (msg) => { await refresh(); window.dispatchEvent(new Event("data-changed")); toast(t(msg)); };
@@ -41,36 +40,7 @@ export function envForm(partyId, e = null) {
   });
 }
 
-/** Secrets typed into the form are merged into the existing encrypted blob; blank inputs keep the current value. */
-export async function packSecrets(v, existing) {
-  const typed = Object.fromEntries(SECRET_FIELDS.filter((k) => v[`s_${k}`]).map((k) => [k, v[`s_${k}`]]));
-  if (!Object.keys(typed).length) return {};
-  const key = await ensureUnlocked();
-  const merged = { ...(existing?.secret_enc ? await decryptJson(key, existing.secret_enc) : {}), ...typed };
-  return { secret_enc: await encryptJson(key, merged) };
+export function credForm(partyId, envId, c = null, mapId = null) {
+  openForm(credSpec({ partyId, c, defaults: { environment_id: envId, map_id: mapId }, changed, remover, reopen: (p, cc, d) => credForm(p, d.environment_id, cc, d.map_id) }));
 }
-
-export function credForm(partyId, envId, c = null) {
-  const envs = childrenOf("environment", partyId);
-  const fields = [
-    { section: t("sec.access") },
-    { name: "label", label: t("f.label"), required: true, full: true },
-    { name: "kind", label: t("f.credkind"), type: "select", options: opts("ckind", CRED_KINDS) },
-    { name: "environment_id", label: t("f.environment"), type: "select", options: [{ v: "", l: t("env.general") }, ...envs.map((e) => ({ v: e.id, l: t(`env.${e.env}`) }))] },
-    { name: "username", label: t("f.username") }, { name: "client_id", label: t("f.client_id") },
-    { section: t("sec.secrets") },
-    ...SECRET_FIELDS.map((k) => ({ name: `s_${k}`, label: t(`s.${k}`), type: "secret", full: k === "other", hint: k === "password" ? t(c ? "secret.hint" : "secret.hintNew") : "" })),
-    { section: t("sec.datesNotes") },
-    { name: "expires_on", label: t("f.expires_on"), type: "date" }, { name: "last_verified", label: t("f.last_verified"), type: "date" },
-    { name: "notes", label: t("f.notesPlain"), type: "textarea", full: true },
-  ];
-  openForm({
-    title: t("title.cred"), fields, values: { kind: "basic", ...(c || {}), environment_id: c ? c.environment_id : envId }, deleteName: c?.label, rebuild: () => credForm(partyId, envId, c),
-    onSave: async (v) => {
-      const row = { party_id: partyId, environment_id: v.environment_id, kind: v.kind, label: v.label, username: v.username, client_id: v.client_id, expires_on: v.expires_on, last_verified: v.last_verified, notes: v.notes };
-      await saveRow("credential", c?.id || uuid(), { ...row, ...(await packSecrets(v, c)) });
-      await changed("common.saved");
-    },
-    onDelete: c && remover("credential", c.id),
-  });
-}
+export { packSecrets } from "./credFormSpec.js";

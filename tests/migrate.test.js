@@ -57,3 +57,20 @@ test("old party.email / party.address move into notes, the columns are dropped, 
   db.close();
   rmSync(dir, { recursive: true, force: true });
 });
+
+test("old credential table gains map_id, keeps its rows, and a mapping takes only its own credentials", () => {
+  const dir = mkdtempSync(join(tmpdir(), "workdesk-"));
+  const path = join(dir, "cred.db");
+  const db0 = openDb(path);
+  db0.exec("PRAGMA foreign_keys = OFF; ALTER TABLE credential DROP COLUMN map_id; PRAGMA foreign_keys = ON;");
+  db0.exec("INSERT INTO party (id, kind, name) VALUES ('p','vendor','V'); INSERT INTO credential (id, party_id, kind, label) VALUES ('c0','p','basic','old')");
+  db0.close();
+  const db = openDb(path);   // second start adds the column back
+  assert.equal(db.prepare("SELECT map_id FROM credential WHERE id='c0'").get().map_id, null);
+  db.exec("INSERT INTO tenant_map (id, party_id, src_name) VALUES ('m','p','T'); INSERT INTO credential (id, party_id, map_id, kind, label) VALUES ('c1','p','m','basic','tenant')");
+  db.exec("DELETE FROM tenant_map WHERE id='m'");
+  assert.deepEqual(db.prepare("SELECT id FROM credential").all().map((r) => r.id), ["c0"]);
+  db.close();
+  openDb(path).close();   // and a third start changes nothing
+  rmSync(dir, { recursive: true, force: true });
+});

@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 
 const DIR = join(import.meta.dirname, "..", "supabase", "migrations");
-const MIGRATION = join(DIR, "001_workdesk_cloud.sql"), MIGRATION2 = join(DIR, "002_party_stage_platform.sql"), MIGRATION3 = join(DIR, "003_signin_log.sql"), MIGRATION4 = join(DIR, "004_link_groups.sql"), MIGRATION5 = join(DIR, "005_tenant_mapping.sql"), MIGRATION6 = join(DIR, "006_integrations.sql"), MIGRATION7 = join(DIR, "007_integration_items.sql"), MIGRATION8 = join(DIR, "008_link_note.sql"), MIGRATION9 = join(DIR, "009_link_subgroups.sql"), MIGRATION10 = join(DIR, "010_contact_address_notes.sql"), MIGRATION11 = join(DIR, "011_contact_map.sql"), MIGRATION15 = join(DIR, "015_tenant_type.sql");
+const MIGRATION = join(DIR, "001_workdesk_cloud.sql"), MIGRATION2 = join(DIR, "002_party_stage_platform.sql"), MIGRATION3 = join(DIR, "003_signin_log.sql"), MIGRATION4 = join(DIR, "004_link_groups.sql"), MIGRATION5 = join(DIR, "005_tenant_mapping.sql"), MIGRATION6 = join(DIR, "006_integrations.sql"), MIGRATION7 = join(DIR, "007_integration_items.sql"), MIGRATION8 = join(DIR, "008_link_note.sql"), MIGRATION9 = join(DIR, "009_link_subgroups.sql"), MIGRATION10 = join(DIR, "010_contact_address_notes.sql"), MIGRATION11 = join(DIR, "011_contact_map.sql"), MIGRATION15 = join(DIR, "015_tenant_type.sql"), MIGRATION16 = join(DIR, "016_credential_map.sql");
 const skip = !existsSync(MIGRATION) && "supabase/migrations/001_workdesk_cloud.sql not present (git-ignored, local only)";
 const OWNER = "11111111-1111-1111-1111-111111111111", OTHER = "22222222-2222-2222-2222-222222222222";
 const CIPHER = "v1.AAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAA";
@@ -37,6 +37,7 @@ before(async () => {
   if (existsSync(MIGRATION10)) { await db.exec(readFileSync(MIGRATION10, "utf8")); await db.exec(readFileSync(MIGRATION10, "utf8")); }   // and 010 (contact address + notes)
   if (existsSync(MIGRATION11)) { await db.exec(readFileSync(MIGRATION11, "utf8")); await db.exec(readFileSync(MIGRATION11, "utf8")); }   // and 011 (contact.map_id)
   if (existsSync(MIGRATION15)) { await db.exec(readFileSync(MIGRATION15, "utf8")); await db.exec(readFileSync(MIGRATION15, "utf8")); }   // and 015 (tenant_type)
+  if (existsSync(MIGRATION16)) { await db.exec(readFileSync(MIGRATION16, "utf8")); await db.exec(readFileSync(MIGRATION16, "utf8")); }   // and 016 (credential.map_id)
 });
 after(async () => { await db?.close(); });
 
@@ -159,6 +160,9 @@ test("tenant mapping: owner with MFA can map tenants; status names are free text
   await as("authenticated", OWNER, "aal2", async () => {
     await db.query("delete from public.ws_enum_option where id = 'ts-a'");   // the mapping keeps existing, only loses its status
     assert.equal((await db.query("select stage_id from public.ws_tenant_map where id = 'm1'")).rows[0].stage_id, null);
+    await db.query("insert into public.ws_credential (id, party_id, map_id, kind, label) values ('c1','plat','m1','basic','tenant login'), ('c2','plat',null,'basic','platform login')");
+    await db.query("delete from public.ws_tenant_map where id = 'm1'");
+    assert.deepEqual((await db.query("select id from public.ws_credential")).rows.map((r) => r.id), ["c2"]);   // a mapping takes only its own credentials with it
     await db.query("delete from public.ws_party where id = 'plat'");
     assert.equal(await count("ws_tenant_map"), 0);   // removing the platform removes its mappings
     await db.query("delete from public.ws_enum_option");

@@ -5,7 +5,7 @@ import { data, partyById } from "../core/state.js";
 import { onLockChange } from "../core/vault.js";
 import { searchCreds, credEnv } from "../core/credSearch.js";
 import { track } from "../core/track.js";
-import { badge, btn, kvLine } from "./detailParts.js";
+import { badge, btn, kvLine, scopeBadge } from "./detailParts.js";
 import { revealInto, hideBox, copySecret } from "./credView.js";
 import { credForm } from "./forms.js";
 import { filterBarHtml, syncFilterBar } from "./filterBar.js";
@@ -27,7 +27,7 @@ function cardHtml({ cred, party }) {
   const meta = [kvLine(t("f.username"), cred.username, "copy"), kvLine(t("f.client_id"), cred.client_id, "copy"), kvLine(t("f.expires_on"), cred.expires_on), kvLine(t("f.notes"), cred.notes)].join("");
   const secret = cred.secret_enc ? btn("reveal", t("common.reveal"), `data-id="${cred.id}"`, "soft") : `<small>${esc(t("secret.empty"))}</small>`;
   return `<li class="card item" data-cred="${cred.id}"><div class="cred-head"><span class="item-title"><strong>${esc(cred.label)}</strong>
-    ${badge("neutral", t(`ckind.${cred.kind}`), 'data-size="sm"')}${env ? badge(ENV_TONE[env], t(`env.${env}`), 'data-size="sm"') : ""}</span>${btn("edit-cred", t("common.edit"), `data-id="${cred.id}"`, "ghost")}</div>
+    ${badge("neutral", t(`ckind.${cred.kind}`), 'data-size="sm"')}${env ? badge(ENV_TONE[env], t(`env.${env}`), 'data-size="sm"') : ""}${scopeBadge(cred)}</span>${btn("edit-cred", t("common.edit"), `data-id="${cred.id}"`, "ghost")}</div>
     <a class="vault-party" href="#/p/${encodeURIComponent(party.id)}">${esc(party.name)} · ${esc(t(`kind.${party.kind}`))}</a>
     ${meta ? `<dl class="kv">${meta}</dl>` : ""}<div class="secret-box">${secret}</div></li>`;
 }

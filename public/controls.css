@@ -37,3 +37,6 @@ dl.kv dt.kv-wide{min-height:0;padding-bottom:0;border-bottom:0}
 
 /* Overview tiles on a phone: four per row, so keep each label whole ("Released", not "Release / d"); only a hyphen may break. */
 @media (max-width:640px){.stat small{font-size:12px;overflow-wrap:normal;word-break:normal}}
+
+/* Conditional form fields (showWhen): hidden means gone, even for display:grid labels. */
+[data-when][hidden]{display:none!important}

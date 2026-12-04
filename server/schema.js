@@ -14,14 +14,14 @@ export const TABLES = {
   integration: ["party_id", "map_id", "name", "established", "history_note", "notes"],
   integration_step: ["integration_id", "step", "state", "started_on", "done_on", "summary"],
   integration_item: ["integration_id", "step", "kind", "title", "url", "body", "role", "email", "phone", "link_type", "happened_on"],
-  credential: ["party_id", "environment_id", "kind", "label", "username", "client_id", "secret_enc", "expires_on", "last_verified", "notes"],
+  credential: ["party_id", "environment_id", "map_id", "kind", "label", "username", "client_id", "secret_enc", "expires_on", "last_verified", "notes"],
 };
 
 /** Tables that must NEVER be synced to a cloud copy (personal test accounts, DB connections). Read by the future cloud-sync code. */
 export const LOCAL_ONLY_TABLES = ["vault_item"];
 
 /** Tables mirrored to the cloud, parents before children (apply order). Never includes LOCAL_ONLY_TABLES. */
-export const SYNC_TABLES = ["party", "environment", "credential", "link_group", "quick_link", "trace", "enum_option", "tenant_map", "contact", "integration", "integration_step", "integration_item"];
+export const SYNC_TABLES = ["party", "environment", "link_group", "quick_link", "trace", "enum_option", "tenant_map", "credential", "contact", "integration", "integration_step", "integration_item"];
 /** Settings rows (meta) that are synced. The vault entry is write-once: see public/js/cloud/plan.js. */
 export const SYNC_META_KEYS = ["vault", "plan_url", "jira_base"];
 
@@ -73,6 +73,7 @@ CREATE TABLE IF NOT EXISTS credential (
   id TEXT PRIMARY KEY,
   party_id TEXT NOT NULL REFERENCES party(id) ON DELETE CASCADE,
   environment_id TEXT REFERENCES environment(id) ON DELETE SET NULL,
+  map_id TEXT REFERENCES tenant_map(id) ON DELETE CASCADE,   -- null = the whole platform; set = one tenant mapping
   kind TEXT NOT NULL CHECK (kind IN ('basic','oauth','apikey','token')),
   label TEXT NOT NULL,
   username TEXT, client_id TEXT,

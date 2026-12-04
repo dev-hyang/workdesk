@@ -68,5 +68,8 @@ export const enInt = {
   "f.src_name": "Source tenant name", "f.src_id": "Source tenant ID", "f.lessen_name": "Lessen client / vendor name", "f.lessen_code": "Lessen client / vendor code", "f.lessen_id": "Lessen client / vendor ID", "f.map_status": "Tenant status",
   "hub.sections": "Sections", "hub.contacts": "Contacts", "hub.empty": "Nothing yet",
   "hub.intg": "Integrations: {n}", "hub.links": "Links: {n}", "hub.maps": "Tenants: {n}", "hub.envs": "Environments: {n}", "hub.creds": "Credentials: {n}",
-  "hub.trace": "Trace items: {n}", "hub.people": "Contacts: {n}", "hub.lessenPeople": "Lessen contacts: {n}", "hub.quickAdd": "Quick add"
+  "hub.trace": "Trace items: {n}", "hub.people": "Contacts: {n}", "hub.lessenPeople": "Lessen contacts: {n}", "hub.quickAdd": "Quick add",
+  "sec.cred.scope": "1 · Belongs to", "sec.cred.env": "2 · Environment", "sec.cred.account": "3 · Account", "f.scope": "Applies to",
+  "scope.platform": "Whole platform (all tenants)", "scope.hint": "Choose one tenant mapping if this account only works for that tenant.",
+  "env.new": "+ New environment…", "form.again": "Save & add another account"
 };
