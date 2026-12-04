@@ -74,3 +74,28 @@ test("old credential table gains map_id, keeps its rows, and a mapping takes onl
   openDb(path).close();   // and a third start changes nothing
   rmSync(dir, { recursive: true, force: true });
 });
+
+test("old environment table (one per party) is rebuilt: rows and credential links survive, tenants get their own, still one per scope and type", () => {
+  const dir = mkdtempSync(join(tmpdir(), "workdesk-"));
+  const path = join(dir, "env.db");
+  const db0 = openDb(path);
+  db0.exec(`PRAGMA foreign_keys = OFF; DROP INDEX IF EXISTS uq_env_scope; DROP TABLE environment;
+    CREATE TABLE environment (id TEXT PRIMARY KEY, party_id TEXT NOT NULL REFERENCES party(id) ON DELETE CASCADE, env TEXT NOT NULL CHECK (env IN ('dev','sandbox','live')), login_url TEXT, api_url TEXT, notes TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE (party_id, env));
+    PRAGMA foreign_keys = ON;
+    INSERT INTO party (id, kind, name) VALUES ('p','vendor','V');
+    INSERT INTO environment (id, party_id, env, login_url) VALUES ('e1','p','dev','https://dev.example.test');
+    INSERT INTO credential (id, party_id, environment_id, kind, label) VALUES ('c1','p','e1','basic','x')`);
+  db0.close();
+  const db = openDb(path);
+  assert.equal(db.prepare("SELECT login_url, map_id FROM environment WHERE id='e1'").get().login_url, "https://dev.example.test");
+  assert.equal(db.prepare("SELECT environment_id FROM credential WHERE id='c1'").get().environment_id, "e1");
+  db.exec("INSERT INTO tenant_map (id, party_id, src_name) VALUES ('m','p','T'); INSERT INTO environment (id, party_id, map_id, env) VALUES ('e2','p','m','dev')");
+  assert.throws(() => db.exec("INSERT INTO environment (id, party_id, map_id, env) VALUES ('e3','p','m','dev')"), /UNIQUE/);
+  assert.throws(() => db.exec("INSERT INTO environment (id, party_id, env) VALUES ('e4','p','dev')"), /UNIQUE/);
+  db.exec("DELETE FROM tenant_map WHERE id='m'");
+  assert.deepEqual(db.prepare("SELECT id FROM environment").all().map((r) => r.id), ["e1"]);   // a mapping takes only its own environments
+  db.close();
+  openDb(path).close();   // a second start changes nothing
+  rmSync(dir, { recursive: true, force: true });
+});

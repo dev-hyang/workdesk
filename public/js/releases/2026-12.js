@@ -2,6 +2,12 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-04.8", title: { zh: "环境也分平台和租户：租户可以有自己的 Dev / Stage / Prod 链接，没有就用平台的", en: "Environments belong to the platform or to a tenant: a tenant can have its own Dev / Stage / Prod links, or use the platform's" }, items: [
+    { k: "new", zh: "环境（登录网址、API 网址）现在可以属于「平台」或「某一个租户映射」。同一个租户可以有自己的 Dev / Stage / Prod，各有各的链接。", en: "An environment (login URL, API URL) now belongs to the platform or to one tenant mapping, so a tenant can have its own Dev / Stage / Prod, each with its own links." },
+    { k: "new", zh: "租户没有某类自己的环境时，自动使用平台同类环境的链接（标注「平台链接」），账户仍然是自己的；点「改用自己的链接」或新建环境，它的账户会自动切到自己的链接。", en: "A tenant with no environment of its own for a type uses the platform's links (tagged Platform links) but keeps its own accounts; use own links or add an environment and its accounts switch over by themselves." },
+    { k: "better", zh: "环境与凭证页分成「平台（共用链接）」和每个租户各一张卡；添加凭证时，环境下拉会跟着所选的归属变化，可直接为该租户新建环境。「保存并继续」按钮缩短，手机上不再被截断。", en: "The page now has a Platform card and one card per tenant; in Add credential the environment list follows the chosen relationship and can create the tenant's own environment on the spot. The Save & add more button is shorter so it fits on a phone." },
+    { k: "better", zh: "旧环境不受影响，都仍是平台的；删除租户映射时，只会带走它自己的环境和凭证。", en: "Existing environments stay with the platform; removing a tenant mapping removes only its own environments and credentials." },
+  ] },
   { v: "2026-12-04.7", title: { zh: "凭证：密码行与用户名对齐；编辑表单标题下显示所属客户和租户", en: "Credentials: the password row lines up with Username; the form header shows the client and tenant" }, items: [
     { k: "better", zh: "凭证卡片里，密码（或 Client secret / API key / 令牌）现在和用户名一样是字段列表的一行：字段名靠左、值靠右（电脑上都靠左），不再单独一块。按钮改为更短的「显示」。", en: "On a credential card the password (or client secret / API key / token) is now a row of the same field list as Username, so names and values line up. The button is the shorter Show." },
     { k: "new", zh: "添加 / 编辑凭证的表单标题下，会显示这是哪个客户或供应商的凭证，以及它属于整个平台还是某个租户；切换「归属关系」时标签随之变化。", en: "Under the Add / Edit credential title the form now shows which client or vendor it is for, and whether it covers the whole platform or one tenant; the tag follows the relationship you pick." },

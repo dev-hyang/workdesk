@@ -4,7 +4,7 @@
 export const TABLES = {
   party: ["kind", "name", "short_name", "code", "external_id", "onboarding_date", "live_date", "status", "stage", "platform_type", "direct_map", "integration_types", "notes"],
   contact: ["party_id", "map_id", "side", "role", "full_name", "email", "phone", "address", "notes"],
-  environment: ["party_id", "env", "login_url", "api_url", "notes"],
+  environment: ["party_id", "map_id", "env", "login_url", "api_url", "notes"],
   link_group: ["name_zh", "name_en", "parent_id", "enabled", "sort"],
   quick_link: ["group_id", "group_name", "title", "url", "note", "tags", "sort"],
   trace: ["party_id", "jira_key", "title", "service", "repo_url", "owner", "developer", "doc_url", "status", "notes"],
@@ -21,7 +21,7 @@ export const TABLES = {
 export const LOCAL_ONLY_TABLES = ["vault_item"];
 
 /** Tables mirrored to the cloud, parents before children (apply order). Never includes LOCAL_ONLY_TABLES. */
-export const SYNC_TABLES = ["party", "environment", "link_group", "quick_link", "trace", "enum_option", "tenant_map", "credential", "contact", "integration", "integration_step", "integration_item"];
+export const SYNC_TABLES = ["party", "link_group", "quick_link", "trace", "enum_option", "tenant_map", "environment", "credential", "contact", "integration", "integration_step", "integration_item"];
 /** Settings rows (meta) that are synced. The vault entry is write-once: see public/js/cloud/plan.js. */
 export const SYNC_META_KEYS = ["vault", "plan_url", "jira_base"];
 
@@ -30,6 +30,16 @@ export const USAGE_COLS = "ref_type TEXT NOT NULL, ref_id TEXT NOT NULL, count I
 
 /** Columns stored as JSON text but exposed as arrays. */
 export const JSON_COLS = { party: ["integration_types"], quick_link: ["tags"] };
+
+/** One environment of a platform (map_id null: its shared links) or of one tenant mapping (its own links). Unique per scope + type (index in migrateEnvironments). */
+export const envDdl = (name) => `CREATE TABLE IF NOT EXISTS ${name} (
+  id TEXT PRIMARY KEY,
+  party_id TEXT NOT NULL REFERENCES party(id) ON DELETE CASCADE,
+  map_id TEXT REFERENCES tenant_map(id) ON DELETE CASCADE,
+  env TEXT NOT NULL CHECK (env IN ('dev','sandbox','live')),
+  login_url TEXT, api_url TEXT, notes TEXT,
+  ${STAMPS}
+)`;
 
 const STAMPS = `created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now'))`;
 
@@ -60,14 +70,7 @@ CREATE TABLE IF NOT EXISTS contact (
   ${STAMPS}
 );
 
-CREATE TABLE IF NOT EXISTS environment (
-  id TEXT PRIMARY KEY,
-  party_id TEXT NOT NULL REFERENCES party(id) ON DELETE CASCADE,
-  env TEXT NOT NULL CHECK (env IN ('dev','sandbox','live')),
-  login_url TEXT, api_url TEXT, notes TEXT,
-  ${STAMPS},
-  UNIQUE (party_id, env)
-);
+${envDdl("environment")};
 
 CREATE TABLE IF NOT EXISTS credential (
   id TEXT PRIMARY KEY,

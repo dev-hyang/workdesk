@@ -1,9 +1,9 @@
 // Search for the Integrations › Vaults page: credentials of every client / vendor, by metadata only (never secrets).
 import { norm, scoreFields } from "./search.js";
-import { credMap, mapLabel } from "./credModel.js";
+import { credMap, mapLabel, resolveEnv } from "./credModel.js";
 
 /** The environment type ("dev" | "sandbox" | "live" | "") a credential belongs to. */
-export const credEnv = (data, c) => data.environment.find((e) => e.id === c.environment_id)?.env || "";
+export const credEnv = (data, c) => resolveEnv(data, c)?.env || "";
 
 const mapName = (data, c) => { const m = credMap(data, c); return m ? mapLabel(m) : ""; };
 

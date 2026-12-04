@@ -5,7 +5,7 @@ import { childrenOf, data } from "../core/state.js";
 import { credMap, mapLabel } from "../core/credModel.js";
 import { secretBoxHtml } from "./credView.js";
 import { stageLabel } from "../core/enumLabels.js";
-import { ENVS, STATUS_TONE, ENV_TONE } from "./enums.js";
+import { STATUS_TONE } from "./enums.js";
 
 export const badge = (tone, text, extra = "") => `<span class="ui-badge" data-tone="${tone}" ${extra}>${esc(text)}</span>`;
 export const btn = (act, label, attrs = "", tone = "") => `<button type="button" class="ui-btn" data-size="sm"${tone ? ` data-tone="${tone}"` : ""} data-act="${act}" ${attrs}>${esc(label)}</button>`;
@@ -44,9 +44,9 @@ export function contactsHtml(p) {
 /** Which tenant mapping a credential belongs to; nothing for a platform-wide one. */
 export const scopeBadge = (c) => { const m = credMap(data, c); return m ? badge("accent", mapLabel(m), 'data-size="sm"') : ""; };
 
-function credHtml(c) {
+export function credHtml(c, showScope = true) {
   const meta = [kvLine(t("f.username"), c.username, "copy"), kvLine(t("f.client_id"), c.client_id, "copy"), kvLine(t("f.expires_on"), c.expires_on), kvLine(t("f.last_verified"), c.last_verified), kvLine(t("f.notes"), c.notes)].join("");
-  return `<div class="cred"><div class="cred-head"><span><strong>${esc(c.label)}</strong> ${badge("neutral", t(`ckind.${c.kind}`), 'data-size="sm"')}${scopeBadge(c)}</span>${btn("edit-cred", t("common.edit"), `data-id="${c.id}"`, "ghost")}</div>
+  return `<div class="cred"><div class="cred-head"><span><strong>${esc(c.label)}</strong> ${badge("neutral", t(`ckind.${c.kind}`), 'data-size="sm"')}${showScope ? scopeBadge(c) : ""}</span>${btn("edit-cred", t("common.edit"), `data-id="${c.id}"`, "ghost")}</div>
     <dl class="kv">${meta}${secretBoxHtml(c)}</dl></div>`;
 }
 
@@ -58,18 +58,4 @@ export function kvLine(label, value, copy = "") {
 
 export function urlLine(label, url) {
   return url ? `<div class="url-line"><small>${esc(label)}</small> ${link(url)} ${btn("copy", t("common.copy"), `data-val="${esc(url)}"`, "ghost")}</div>` : "";
-}
-
-export function envsHtml(p) {
-  const envs = ENVS.map((k) => childrenOf("environment", p.id).find((e) => e.env === k)).filter(Boolean);
-  const creds = childrenOf("credential", p.id);
-  const card = (e) => `<div class="env" data-env="${e.env}"><div class="card-head"><span>${badge(ENV_TONE[e.env], t(`env.${e.env}`))}</span>
-      <span class="acts">${btn("add-cred", t("add.cred"), `data-env="${e.id}"`)}${btn("edit-env", t("common.edit"), `data-id="${e.id}"`, "ghost")}</span></div>
-      ${e.env === "live" ? `<small>${esc(t("env.liveWarn"))}</small>` : ""}${urlLine(t("f.login_url"), e.login_url)}${urlLine(t("f.api_url"), e.api_url)}
-      ${e.notes ? `<small>${esc(e.notes)}</small>` : ""}${creds.filter((c) => c.environment_id === e.id).map(credHtml).join("") || `<small>${esc(t("env.noCreds"))}</small>`}</div>`;
-  const general = creds.filter((c) => !c.environment_id || !envs.some((e) => e.id === c.environment_id));
-  const canAddEnv = envs.length < ENVS.length;
-  return `<section class="card"><div class="card-head"><h3>${esc(t("sec.environments"))}</h3><span class="acts">${canAddEnv ? btn("add-env", t("add.env")) : ""}${btn("add-cred", t("add.cred"), 'data-env=""')}</span></div>
-    ${envs.map(card).join("") || `<small>${esc(t("env.empty"))}</small>`}
-    ${general.length ? `<div class="env"><div class="card-head"><span>${badge("neutral", t("env.general"))}</span></div>${general.map(credHtml).join("")}</div>` : ""}</section>`;
 }

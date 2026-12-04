@@ -71,5 +71,8 @@ export const enInt = {
   "hub.trace": "Trace items: {n}", "hub.people": "Contacts: {n}", "hub.lessenPeople": "Lessen contacts: {n}", "hub.quickAdd": "Quick add",
   "sec.cred.scope": "1 · Belongs to", "sec.cred.env": "2 · Environment", "sec.cred.account": "3 · Account", "f.scope": "Applies to",
   "scope.platform": "Whole platform (all tenants)", "scope.hint": "Choose one tenant mapping if this account only works for that tenant.",
-  "env.new": "+ New environment…", "form.again": "Save & add another account", "secret.show": "Show"
+  "env.new": "+ New environment…", "form.again": "Save & add more", "secret.show": "Show",
+  "env.platformUrls": "Platform links", "env.platformTitle": "Platform (shared links)", "env.platformHint": "Links shared by every tenant that has none of its own.",
+  "env.useOwn": "Use own links", "env.newOwn": "+ New environment for this tenant…", "env.tenantEmpty": "No environments or accounts of its own yet; it uses the platform links.",
+  "env.fallbackHint": "A tenant without its own environment of a type uses the platform links; add its own any time.", "env.scopeHint": "Platform = links shared by all tenants. Choose a tenant to give it its own links."
 };

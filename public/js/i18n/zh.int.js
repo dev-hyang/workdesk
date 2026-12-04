@@ -71,5 +71,8 @@ export const zhInt = {
   "hub.trace": "{n} 条追踪", "hub.people": "{n} 位联系人", "hub.lessenPeople": "{n} 位 Lessen 内部联系人", "hub.quickAdd": "快速添加",
   "sec.cred.scope": "1 · 归属关系", "sec.cred.env": "2 · 环境", "sec.cred.account": "3 · 账户", "f.scope": "适用范围",
   "scope.platform": "整个平台（所有租户通用）", "scope.hint": "如果这个账户只对某个租户有效，请选择该租户映射。",
-  "env.new": "+ 新建环境…", "form.again": "保存并继续添加账户", "secret.show": "显示"
+  "env.new": "+ 新建环境…", "form.again": "保存并继续添加", "secret.show": "显示",
+  "env.platformUrls": "平台链接", "env.platformTitle": "平台（共用链接）", "env.platformHint": "没有自己环境的租户，都使用这里的链接。",
+  "env.useOwn": "改用自己的链接", "env.newOwn": "+ 为该租户新建环境…", "env.tenantEmpty": "还没有自己的环境或账户；使用平台链接。",
+  "env.fallbackHint": "租户没有某类自己的环境时，使用平台的链接；也可以随时为它新建自己的。", "env.scopeHint": "平台 = 所有租户共用的链接；选某个租户，则给它单独的链接。"
 };

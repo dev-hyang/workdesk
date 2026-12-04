@@ -6,7 +6,8 @@ import { SUBS, entriesHtml, summaryHtml, menuItems, visibleSubs } from "./hubPar
 import { titleIsLong } from "../core/titleLen.js";
 import { toggleActive } from "./partyActions.js";
 import { partyForm, contactForm, envForm, credForm } from "./forms.js";
-import { profileHtml, contactsHtml, envsHtml, badge } from "./detailParts.js";
+import { profileHtml, contactsHtml, badge } from "./detailParts.js";
+import { envsHtml } from "./envsView.js";
 import { traceHtml } from "./traceParts.js";
 import { mapsHtml } from "./detailMaps.js";
 import { mapForm } from "./mapForm.js";
@@ -60,7 +61,7 @@ async function onClick(e, p) {
     case "jira-base": return jiraBaseForm();
     case "add-contact": return contactForm(p.id, side, null, b.dataset.map || null);
     case "edit-contact": return contactForm(p.id, side, byId("contact", id));
-    case "add-env": return envForm(p.id);
+    case "add-env": return envForm(p.id, null, b.dataset.map || null, b.dataset.type || null);
     case "edit-env": return envForm(p.id, byId("environment", id));
     case "add-cred": return credForm(p.id, env, null, b.dataset.map || null);
     case "edit-cred": return credForm(p.id, null, byId("credential", id));

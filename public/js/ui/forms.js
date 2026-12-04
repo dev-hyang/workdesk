@@ -2,10 +2,11 @@
 import { t } from "../core/i18n.js";
 import { uuid, toast } from "../core/util.js";
 import { saveRow, deleteRow } from "../core/api.js";
-import { refresh, childrenOf } from "../core/state.js";
+import { refresh, data } from "../core/state.js";
+import { mapsOf } from "../core/tenantView.js";
 import { openForm } from "./formKit.js";
 import { credSpec } from "./credFormSpec.js";
-import { ENVS, opts } from "./enums.js";
+import { scopeOptions, freeTypeMap } from "./envChoices.js";
 import { contactFields } from "./contactFields.js";
 
 export const changed = async (msg) => { await refresh(); window.dispatchEvent(new Event("data-changed")); toast(t(msg)); };
@@ -24,18 +25,19 @@ export function contactForm(partyId, side, c = null, mapId = null) {
   });
 }
 
-export function envForm(partyId, e = null) {
-  const used = childrenOf("environment", partyId).map((x) => x.env);
-  const free = ENVS.filter((k) => k === e?.env || !used.includes(k));
+/** An environment belongs to the platform (shared links) or to one tenant mapping (its own links; mapId pre-selects it). */
+export function envForm(partyId, e = null, mapId = null, preset = null) {
+  const maps = mapsOf(data, partyId), free = freeTypeMap(partyId, e?.id), scope = (e ? e.map_id : mapId) || "";
   const fields = [
-    { name: "env", label: t("f.env"), type: "select", options: opts("env", free) },
+    ...(maps.length ? [{ name: "map_id", label: t("f.scope"), type: "select", full: true, hint: t("env.scopeHint"), options: scopeOptions(partyId) }] : []),
+    { name: "env", label: t("f.env"), type: "select", options: free[scope] || free[""], optionsBy: { name: "map_id", map: free } },
     { name: "login_url", label: t("f.login_url"), type: "url", full: true, placeholder: "https://" },
     { name: "api_url", label: t("f.api_url"), type: "url", full: true, placeholder: "https://" },
     { name: "notes", label: t("f.notes"), type: "textarea", full: true },
   ];
   openForm({
-    title: t("title.env"), fields, values: e || { env: free[0] }, deleteName: e ? t(`env.${e.env}`) : "", rebuild: () => envForm(partyId, e),
-    onSave: async (v) => { await saveRow("environment", e?.id || uuid(), { ...v, party_id: partyId }); await changed("common.saved"); },
+    title: t("title.env"), fields, values: { ...(e || { env: preset || (free[scope] || free[""])[0]?.v }), map_id: scope }, deleteName: e ? t(`env.${e.env}`) : "", rebuild: () => envForm(partyId, e, mapId, preset),
+    onSave: async (v) => { await saveRow("environment", e?.id || uuid(), { ...v, party_id: partyId, map_id: "map_id" in v ? v.map_id : null }); await changed("common.saved"); },
     onDelete: e && remover("environment", e.id),
   });
 }
