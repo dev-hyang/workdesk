@@ -2,6 +2,9 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-06.1", title: { zh: "下拉框：手机上分类层级更清楚，多选支持关键词搜索", en: "Dropdowns: clearer category levels on phones; multi-select supports keyword search" }, items: [
+    { k: "better", zh: "下拉面板里，分组和层级的缩进在手机上恢复；多选下拉里输入关键词也能找到选项（和爱家小助手同步）。其余界面和用法不变。", en: "Dropdown panels show group and level indents again on phones, and multi-select dropdowns can be searched by keyword (synced with Home Pantry). Nothing else changes." },
+  ] },
   { v: "2026-12-04.10", title: { zh: "环境与凭证页重新设计：可搜索 / 筛选 / 排序，租户可折叠，账户一行一条", en: "Environments & credentials redesigned: search, filter, sort, collapsible tenants, one compact row per account" }, items: [
     { k: "new", zh: "页面顶部新增搜索框（账户、租户、链接都能搜），可按环境、凭证类型筛选，可按名称 / 即将到期 / 最近修改排序，显示「符合 x / 共 y 个账户」。", en: "A toolbar on top: search (accounts, tenants and links), filters by environment and by type, sort by name / expiring soon / recently changed, and a count such as 2 of 6 accounts." },
     { k: "new", zh: "平台和每个租户映射各是一个可折叠的区块，标题上显示账户数和环境；有「全部折叠 / 全部展开」，折叠状态在本次浏览中会记住。", en: "The platform and each tenant mapping are collapsible sections showing the account count and environments; Collapse all / Expand all is there, and the state is remembered for this visit." },
