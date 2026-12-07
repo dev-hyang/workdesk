@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-07.4", title: { zh: "宽屏收尾：平台客户卡片占整行，表单和新建向导不再拉满整屏", en: "Wide-screen polish: platform cards take a full row, forms and the new-client wizard stop stretching" }, items: [
+    { k: "fix", zh: "带租户的平台客户卡片在列表里占整行，租户名不再被挤得换行。", en: "A platform client card with tenants takes a full row in the list, so tenant names no longer wrap." },
+    { k: "better", zh: "宽屏上，添加 / 编辑表单和新建客户向导最宽 880px，输入框不再拉到一屏那么长。", en: "On wide screens the add / edit forms and the new-client wizard are at most 880px wide, so a text box no longer runs across the whole screen." },
+  ] },
   { v: "2026-12-07.3", title: { zh: "宽屏下常用入口、客户 / 供应商列表和客户页的版面", en: "Wide-screen layout for Quick Links, the client / vendor lists and the client page" }, items: [
     { k: "better", zh: "常用入口页：各分组并排成多列，一眼看到更多链接（窄屏仍是一列）。", en: "Quick Links page: groups sit side by side in several columns, so more links are in view (still one column on narrow screens)." },
     { k: "better", zh: "客户 / 供应商列表：卡片排成多列网格，不再一条拉得很长。", en: "Client / vendor lists: cards are laid out in a grid instead of one long stretched row each." },

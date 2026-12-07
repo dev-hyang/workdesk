@@ -14,3 +14,9 @@
 
 /* key / value lists (profile, credentials): keep the value near its name instead of across a 1500px card */
 @media (min-width:1200px){dl.kv{max-width:860px}}
+
+/* a platform card with its tenant rows inside needs the whole row; in half a row the tenant names wrap */
+@media (min-width:900px){ul.pcards>.pcard:has(>.tenants){grid-column:1/-1}}
+
+/* forms and the new-client stepper: do not stretch a text field across 1500px (same cap as home-pantry's form pages) */
+@media (min-width:1200px){main .formpage{max-width:880px}}
