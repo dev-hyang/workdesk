@@ -40,7 +40,7 @@ export function renderDetail(root, id, sub = "") {
   const head = sub ? `<div class="sub-head"><h1>${esc(t(SUBS.find(([k]) => k === sub)[2]))}</h1><small class="muted">${esc(p.name)}</small></div>`
     : `<h1 class="hub-title"${titleIsLong(p.name) ? " data-long" : ""}><span class="t-name">${esc(p.name)}</span><span class="t-gen">${esc(t(`kind.${p.kind}`))}</span></h1>`;
   root.innerHTML = `<div class="page-head"><div class="back-title">${backBtn}<div>${head}</div></div><span class="acts">${menu}</span></div>
-    ${seq.bar}${sub ? BODY[sub](p) : summaryHtml(p) + entriesHtml(p)}${seq.row}`;
+    ${seq.bar}${sub ? BODY[sub](p) : `<div class="hub-wide">${summaryHtml(p)}${entriesHtml(p)}</div>`}${seq.row}`;
   root.onclick = (e) => onClick(e, p);
   if (sub === "envs") bindEnvs(root, p);
 }

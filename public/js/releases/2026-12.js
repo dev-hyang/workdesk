@@ -2,6 +2,11 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-07.3", title: { zh: "宽屏下常用入口、客户 / 供应商列表和客户页的版面", en: "Wide-screen layout for Quick Links, the client / vendor lists and the client page" }, items: [
+    { k: "better", zh: "常用入口页：各分组并排成多列，一眼看到更多链接（窄屏仍是一列）。", en: "Quick Links page: groups sit side by side in several columns, so more links are in view (still one column on narrow screens)." },
+    { k: "better", zh: "客户 / 供应商列表：卡片排成多列网格，不再一条拉得很长。", en: "Client / vendor lists: cards are laid out in a grid instead of one long stretched row each." },
+    { k: "better", zh: "客户页：左边是固定的资料卡，右边是各个栏目入口；资料页等键值列表不再拉满整行。", en: "Client page: the profile card stays on the left with the section entries on the right; key / value lists such as the profile no longer stretch across the whole row." },
+  ] },
   { v: "2026-12-07.2", title: { zh: "今天页重新排版：常用链接放最前面，概览、常用客户和报告收到右栏", en: "Today page rearranged: quick links first, overview, frequent clients and report in a side column" }, items: [
     { k: "better", zh: "常用链接成为今天页的主角：最常用的链接做成大按钮，下面按分组列出所有链接，屏幕越宽排的列越多。点链接直接在新标签页打开；某个分组放不下时点「另外 n 个」跳到该分组。", en: "Quick links are the main part of Today: the most used ones are big buttons, then every group below, in more columns on wider screens. A click opens the link in a new tab; when a group has more than fit, \"+n more\" jumps to that group." },
     { k: "better", zh: "右栏集中放概览（各阶段的集成数量、客户 / 供应商 / 保险库 / 链接的数量，点一下就进入）、常用客户和每日报告链接。", en: "A side column holds the overview (integrations per stage and counts for clients / vendors / vaults / links, each one a shortcut), frequently opened clients and the report link." },

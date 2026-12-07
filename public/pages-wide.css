@@ -1,0 +1,16 @@
+/* Wide layouts for the list pages (from 900px, where the content column is wide enough; phone = one column as before):
+ * Quick Links groups flow into columns, client / vendor cards sit in a grid, and the client hub keeps its info card beside the section rows. */
+@media (min-width:900px){
+  #linksBody{column-width:400px;column-gap:14px}
+  #linksBody>.card{break-inside:avoid;margin:0 0 14px}
+  #linksBody>.empty{column-span:all}
+
+  ul.pcards{grid-template-columns:repeat(auto-fill,minmax(420px,1fr));align-items:start}
+
+  .hub-wide{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:14px;align-items:start}
+  .hub-wide>.hub-info{position:sticky;top:calc(var(--topbar-h) + 16px);margin:0}
+  .hub-wide ul.hub-nav{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+}
+
+/* key / value lists (profile, credentials): keep the value near its name instead of across a 1500px card */
+@media (min-width:1200px){dl.kv{max-width:860px}}
