@@ -2,6 +2,7 @@
 import { track } from "../core/track.js";
 import { t, getLang } from "../core/i18n.js";
 import { data } from "../core/state.js";
+import { linksState } from "../core/linksState.js";
 import { filterLinks } from "../core/linkFilter.js";
 import { NO_GROUP, filterGroupOptions, groupLabelOf, groupParentIdOf } from "../core/linkGroups.js";
 import { linksHeadHtml, linksBodyHtml, bindLinksCard } from "./links.js";
@@ -9,8 +10,7 @@ import { filterBarHtml, syncFilterBar } from "./filterBar.js";
 import { fabHtml } from "./fab.js";
 import { linksStatsHtml } from "./linksStats.js";
 
-// Module-level so filters survive re-renders after saving.
-const state = { q: "", group: "", sort: "new" };
+const state = linksState;   // module-level so filters survive re-renders after saving
 
 const lang = () => (getLang() === "zh" ? "zh" : "en");
 
@@ -29,6 +29,7 @@ export function renderLinksPage(root) {
     const filtering = !!(state.q.trim() || state.group);
     body.innerHTML = linksBodyHtml(filterLinks(data.quick_link.map((l) => ({ ...l, group_label: groupLabelOf(l, data.link_group, lang()), group_parent: groupParentIdOf(l, data.link_group) })), state), filtering);
     syncFilterBar(root, state, fields());
+    window.dispatchEvent(new Event("links-filter"));   // the wide-screen sidebar highlights the chosen group
     const stats = root.querySelector("#lstats");
     stats.innerHTML = linksStatsHtml(data.quick_link, data.link_group, lang(), state.group);
     stats.hidden = !stats.innerHTML;

@@ -77,5 +77,6 @@ export const zhInt = {
   "col.name": "名称", "col.account": "账户", "col.secret": "密码 / 密文", "col.expires": "到期", "secret.none": "—",
   "env.platformUrls": "平台链接", "env.platformTitle": "平台（共用链接）", "env.platformHint": "没有自己环境的租户，都使用这里的链接。",
   "env.useOwn": "改用自己的链接", "env.newOwn": "+ 为该租户新建环境…", "env.tenantEmpty": "还没有自己的环境或账户；使用平台链接。",
-  "env.fallbackHint": "租户没有某类自己的环境时，使用平台的链接；也可以随时为它新建自己的。", "env.scopeHint": "平台 = 所有租户共用的链接；选某个租户，则给它单独的链接。"
+  "env.fallbackHint": "租户没有某类自己的环境时，使用平台的链接；也可以随时为它新建自己的。", "env.scopeHint": "平台 = 所有租户共用的链接；选某个租户，则给它单独的链接。",
+  "side.allLinks": "全部链接", "side.collapse": "收起菜单", "side.expand": "展开菜单"
 };

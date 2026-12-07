@@ -1,4 +1,4 @@
-// App chrome. Laptop (≥900px): top bar with the three main menus. Phone: slim top bar + bottom tab bar (Today · Links · Integrations).
+// App chrome. Laptop (900–1199px): top bar with the three main menus; wide (≥1200px): sidebar (ui/sideNav.js) + top-bar search. Phone: slim top bar + bottom tab bar (Today · Links · Integrations).
 // Top-right on both: language switch + the 我的 button, which opens Profile / Settings / Release notes / Sign out.
 // Integrations pages also get a sub-tab strip (Clients · Vendors · Vaults · Settings).
 import { esc } from "../core/util.js";
@@ -7,10 +7,10 @@ import { MODE } from "../core/mode.js";
 import { isUnlocked, lock } from "../core/vault.js";
 import { INT_TABS, subTab } from "../core/route.js";
 import { APP_VERSION } from "../core/version.js";
+import { MAIN, ICONS, SUB_HREF } from "../core/navItems.js";
+import { renderSide } from "./sideNav.js";
+import { topSearchHtml } from "./topSearch.js";
 
-const ICONS = { today: "🏠", links: "🔗", integrations: "🧩" };
-const MAIN = [["today", "#/", "nav.today"], ["links", "#/links", "nav.links"], ["integrations", "#/int/clients", "nav.integrations"]];
-const SUB_HREF = { clients: "#/int/clients", vendors: "#/int/vendors", vaults: "#/int/vaults", settings: "#/int/settings" };
 const ME_ITEMS = [["profile", "👤", "me.profile"], ["settings", "⚙️", "me.settings"], ["releases", "📝", "me.releases"], ["sites", "🔗", "me.sites"]];
 
 const cur = (on) => (on ? ' aria-current="page"' : "");
@@ -35,6 +35,7 @@ function topHtml(route) {
   const links = MAIN.map(([k, href, key]) => `<a href="${href}"${cur(route.section === k)}>${esc(t(key))}</a>`).join("");
   return `<a class="brand" href="#/">🗂️ <span class="brand-name">${esc(t("app.title"))}</span> <small class="ver" title="${esc(t("rel.version"))}">v${esc(APP_VERSION)}</small></a>
     <nav class="nav desk-only" aria-label="Main">${links}</nav>
+    ${topSearchHtml()}
     <div class="top-tools">${langSwitch()}${meMenu(route)}</div>`;
 }
 
@@ -54,6 +55,7 @@ export function renderChrome(route, party) {
   document.getElementById("top").innerHTML = topHtml(route);
   document.getElementById("tabbar").innerHTML = tabsHtml(route);
   document.getElementById("subnav").innerHTML = subnavHtml(route, party);
+  renderSide(route, party);
 }
 
 function setPop(open) {

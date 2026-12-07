@@ -1,0 +1,57 @@
+/* Wide-screen shell (≥1200px): left sidebar (main menus + sub-pages of the current one) replaces the top-bar menus and the Integrations
+ * sub-nav; the top bar is full width with a search box; content fills the space right of the sidebar (centred only beyond --col-w).
+ * Phone (<900px: bottom tabs) and 900–1199px (top bar menus) are untouched. --side-w is 0 where there is no sidebar.
+ * The sidebar can collapse to a 64px icon rail (html[data-side=collapsed], remembered by ui/sideNav.js). Same idea as home-pantry's shell-wide.css. */
+:root{--side-w:0px;--col-w:1560px;--topbar-h:65px}
+.side,.tsearch{display:none}
+
+@media (min-width:1200px){
+  :root{--side-w:232px}
+  html[data-side=collapsed]{--side-w:64px}
+
+  /* top bar: full width, brand left, search in the middle, tools right; the menus now live in the sidebar */
+  .top{padding-left:20px;padding-right:24px;gap:16px}
+  .nav.desk-only{display:none!important}
+  .tsearch{position:relative;display:block;flex:1 1 auto;max-width:560px;margin:0 auto 0 12px}
+  .tsq{width:100%;min-height:44px;padding:8px 40px 8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px}
+  .tsq::-webkit-search-cancel-button{margin-right:-24px}
+  .tsearch kbd{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;padding:0 7px;border:1px solid var(--line);border-radius:6px;font:13px/20px var(--font);color:var(--muted)}
+  .tsearch:focus-within kbd,.tsq:not(:placeholder-shown)~kbd{display:none}
+  .tsres{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;max-height:min(70vh,560px);overflow:auto;padding:4px 14px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  .tsres h4{margin:12px 0 6px;font-size:14px;color:var(--muted)}
+
+  /* the page's own big search box is replaced by the top-bar one */
+  #main #tq{display:none}
+
+  /* content: fills the space right of the sidebar */
+  .main{max-width:var(--col-w);margin:0 0 0 calc(var(--side-w) + max(0px,(100vw - var(--side-w) - var(--col-w))/2));padding:24px 32px 56px}
+  .subnav{display:none}
+
+  /* sidebar */
+  .side{position:fixed;top:var(--topbar-h);left:0;bottom:0;z-index:21;width:var(--side-w);box-sizing:border-box;display:flex;flex-direction:column;gap:2px;padding:16px 10px 12px;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border-right:1px solid var(--line)}
+  .side-nav{display:flex;flex-direction:column;gap:2px}
+  .side-a,.side-toggle{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;text-decoration:none;cursor:pointer}
+  .side-a:hover,.side-toggle:hover,.side-b:hover{background:var(--surface-2)}
+  .side-a[aria-current=page]{background:var(--surface-2);font-weight:700}
+  .side-a[aria-current=page]::after{content:"";position:absolute;left:0;top:50%;width:3px;height:20px;transform:translateY(-50%);border-radius:2px;background:var(--brand)}
+  .side-ico{flex:none;width:24px;font-size:19px;text-align:center}
+  .side-a:focus-visible,.side-b:focus-visible,.side-toggle:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+  .side-toggle{margin-top:auto;color:var(--muted);font-weight:500}
+
+  /* sub-pages of the current menu (Integrations tabs, Links groups) */
+  .side-tree{list-style:none;margin:2px 0 10px 22px;padding:0 0 0 6px;border-left:1px solid var(--line)}
+  .side-b{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 8px;border-radius:8px;color:var(--ink);font-size:14px;line-height:1.35;text-decoration:none}
+  .side-b[aria-current=page]{background:var(--surface-2);color:var(--brand);font-weight:600}
+  .side-b[data-sub]{padding-left:22px}
+  .side-b .side-lbl{flex:1;min-width:0;overflow-wrap:anywhere}
+  .side-n{flex:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  /* collapsed: icon rail only */
+  html[data-side=collapsed] .side{padding-inline:8px}
+  html[data-side=collapsed] .side-lbl,html[data-side=collapsed] .side-tree{display:none}
+  html[data-side=collapsed] .side-a,html[data-side=collapsed] .side-toggle{justify-content:center;padding-inline:0}
+
+  /* floating bits centre on the content area, not the whole window */
+  .toast{left:calc(50% + var(--side-w)/2)}
+  .fbar{scroll-margin-top:calc(var(--topbar-h) + 12px)}
+}

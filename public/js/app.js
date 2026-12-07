@@ -9,6 +9,8 @@ import { parseRoute } from "./core/route.js";
 import { watchFormMenus } from "../shared/ui-form.js";
 import { setSelectT, initSelectSearch } from "../shared/ui-select.js";
 import { renderChrome, initShell } from "./ui/shell.js";
+import { initSide } from "./ui/sideNav.js";
+import { initTopSearch } from "./ui/topSearch.js";
 import { renderToday } from "./ui/today.js";
 import { renderPartyList } from "./ui/partyList.js";
 import { renderLinksPage } from "./ui/linksPage.js";
@@ -79,6 +81,8 @@ onLockChange(chrome);
 initI18n();
 watchFormMenus();
 setSelectT(t); initSelectSearch();   // searchable dropdowns (shared with home-pantry): long lists and any <select data-search>
+initSide();
+initTopSearch();
 initShell({ onLang: () => { if (route().name === "form") { chrome(); rerenderForm(main); } else render().catch(showLoadError); } });   // a form is redrawn in place, keeping what was typed
 chrome();
 try {

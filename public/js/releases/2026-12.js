@@ -2,6 +2,11 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-07.1", title: { zh: "宽屏新外壳：左侧菜单栏 + 顶栏搜索，内容铺满屏幕", en: "New wide-screen shell: left sidebar and top-bar search, content fills the screen" }, items: [
+    { k: "new", zh: "屏幕够宽（1200px 以上）时，三个主菜单移到左侧菜单栏：集成下面直接列出客户 / 供应商 / 保险库 / 设置，常用入口下面列出各分组和数量，点分组就筛选。菜单栏可以收成图标条，下次打开仍记得。", en: "On wide screens (1200px and up) the three menus move to a left sidebar: Integrations lists Clients / Vendors / Vaults / Settings, Quick Links lists its groups with counts and a click filters by group. The sidebar can collapse to an icon strip and remembers it." },
+    { k: "new", zh: "顶栏中间新增搜索框，任何页面都能搜客户、供应商和链接；按 / 键直接跳到搜索框，回车打开第一条结果。", en: "A search box in the top bar finds clients, vendors and links from any page; press / to jump to it and Enter to open the first result." },
+    { k: "better", zh: "内容不再挤在中间，铺满菜单栏右边的整个空间。手机和中等宽度的屏幕保持原样。", en: "Content no longer sits in a narrow middle column; it fills the space beside the sidebar. Phones and mid-width screens look the same as before." },
+  ] },
   { v: "2026-12-06.1", title: { zh: "下拉框：手机上分类层级更清楚，多选支持关键词搜索", en: "Dropdowns: clearer category levels on phones; multi-select supports keyword search" }, items: [
     { k: "better", zh: "下拉面板里，分组和层级的缩进在手机上恢复；多选下拉里输入关键词也能找到选项（和爱家小助手同步）。其余界面和用法不变。", en: "Dropdown panels show group and level indents again on phones, and multi-select dropdowns can be searched by keyword (synced with Home Pantry). Nothing else changes." },
   ] },

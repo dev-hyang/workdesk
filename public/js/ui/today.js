@@ -19,7 +19,7 @@ function searchLinks(q) {
     .filter((x) => x.s).sort((a, b) => b.s - a.s).slice(0, RESULTS_MAX).map((x) => x.l);
 }
 
-function resultsHtml(q) {
+export function resultsHtml(q) {
   const parties = searchParties(data, { q }).slice(0, RESULTS_MAX), links = searchLinks(q);
   if (!parties.length && !links.length) return `<p class="muted">${esc(t("today.noResults"))}</p>`;
   const linkRow = (l) => `<li class="ui-row"><a class="party-link" href="${esc(safeHref(l.url) || "#")}" target="_blank" rel="noopener noreferrer" data-link="${l.id}"><span class="pr-main"><strong>${esc(l.title)}</strong><small>${esc(l.group_name || "")}</small></span><span class="ui-chev" aria-hidden="true">↗</span></a></li>`;
