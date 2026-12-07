@@ -1,5 +1,5 @@
 // Quick links: most-used row, grouped row cards (each opens the link detail page), add / bulk import; chips for Today.
-import { esc, safeHref } from "../core/util.js";
+import { esc } from "../core/util.js";
 import { t, getLang } from "../core/i18n.js";
 import { data } from "../core/state.js";
 import { topUsed } from "../core/rank.js";
@@ -13,14 +13,7 @@ export { linkForm, importForm };
 
 const MOST_USED = 6;
 
-const tagBadges = (l) => (l.tags || []).map((k) => `<span class="ui-badge" data-tone="warn" data-size="sm">${esc(KNOWN_TAGS.includes(k) ? t(`tag.${k}`) : k)}</span>`).join("");
-
-function chip(l) {
-  const href = safeHref(l.url);
-  const body = `${esc(l.title)}${tagBadges(l)}`;
-  const link = href ? `<a class="chip" href="${esc(href)}" target="_blank" rel="noopener noreferrer" data-link="${l.id}" title="${esc(l.url)}">${body}</a>` : `<span class="chip">${body}</span>`;
-  return `<span class="chip-wrap">${link}</span>`;
-}
+export const tagBadges = (l) => (l.tags || []).map((k) => `<span class="ui-badge" data-tone="warn" data-size="sm">${esc(KNOWN_TAGS.includes(k) ? t(`tag.${k}`) : k)}</span>`).join("");
 
 /** One link as a row card: title, badges, what it is for; the whole card opens the detail page. */
 function rowCard(l) {
@@ -47,13 +40,6 @@ export function linksBodyHtml(links, filtering) {
   const section = (title, own, subs = [], count = null) => `<section class="card grp"><h4>${esc(title)}${count == null ? "" : ` ${countBadge(count)}`}</h4>${own.length ? list(own) : ""}${subs.map(sub).join("")}</section>`;
   const lang = getLang() === "zh" ? "zh" : "en";
   return `${used.length ? section(`★ ${t("links.mostUsed")}`, used) : ""}${sectionsOf(links, data.link_group, lang).map((g) => section(g.label || t("links.other"), g.own, g.subs, sectionCount(g))).join("")}`;
-}
-
-/** Compact "most used" chips for the Today page (nothing when no link was ever opened). */
-export function topLinksHtml() {
-  const used = topUsed(data.quick_link, "link", data.usage, MOST_USED * 2);
-  const body = used.length ? `<div class="chips">${used.map(chip).join("")}</div>` : `<p class="muted">${esc(t("links.empty"))}</p>`;
-  return `<div class="card-head"><h3>★ ${esc(t("links.mostUsed"))}</h3><a href="#/links">${esc(t("nav.links"))} ›</a></div>${body}`;
 }
 
 /** Wire the add / import / manage buttons inside `el`. */

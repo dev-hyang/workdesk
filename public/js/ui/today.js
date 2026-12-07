@@ -6,8 +6,8 @@ import { track } from "../core/track.js";
 import { topUsed } from "../core/rank.js";
 import { norm, scoreFields, searchParties } from "../core/search.js";
 import { renderPlanCard } from "./planCard.js";
-import { topLinksHtml } from "./links.js";
-import { remindersHtml, entriesHtml, highlightHtml } from "./todayParts.js";
+import { todayLinksHtml } from "./todayLinks.js";
+import { remindersHtml, overviewHtml } from "./todayParts.js";
 
 const RESULTS_MAX = 6;
 
@@ -38,9 +38,9 @@ export function renderToday(root) {
   const freq = frequentHtml();
   root.innerHTML = `<div class="page-head"><div><h1>${esc(t("nav.today"))}</h1><small>${esc(date)}</small></div></div>
     <input class="q big" type="search" id="tq" placeholder="${esc(t("today.search"))}" aria-label="${esc(t("today.search"))}" autocomplete="off">
-    <div id="tres" class="tres" aria-live="polite" hidden></div>${highlightHtml()}${remindersHtml()}
-    <div class="today"><div class="col"><section class="card" id="plan"></section>${freq ? `<section class="card" id="freq">${freq}</section>` : ""}</div>
-    <div class="col">${entriesHtml()}<section class="card" id="links">${topLinksHtml()}</section></div></div>`;
+    <div id="tres" class="tres" aria-live="polite" hidden></div>${remindersHtml()}
+    <div class="today"><section class="card" id="links">${todayLinksHtml()}</section>
+    <div class="t-rail">${overviewHtml()}${freq ? `<section class="card" id="freq">${freq}</section>` : ""}<section class="card" id="plan"></section></div></div>`;
   renderPlanCard(root.querySelector("#plan"));
 
   const q = root.querySelector("#tq"), res = root.querySelector("#tres");

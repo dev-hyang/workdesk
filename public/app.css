@@ -100,9 +100,6 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:14px;background:var(-
 .brand-name{white-space:nowrap}
 input.q.big{width:100%;min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink);font-size:16px}
 .tres{margin:10px 0 4px}.tres h4{margin:10px 0 6px;font-size:14px;color:var(--muted)}
-.today{display:grid;gap:14px;margin-top:14px;align-items:start}
-.today .col{display:grid;gap:14px}.today .card{margin:0}
-@media (min-width:900px){.today{grid-template-columns:1.1fr 1fr}}
 .grp{margin-top:10px}.grp h4{margin:0 0 6px;font-size:14px;color:var(--muted)}
 .subgrp{margin:12px 0 6px;font-size:13px;color:var(--ink);padding-left:2px}.subgrp+.lrows{padding-left:8px;border-left:2px solid var(--line)}.grp>.lrows+.subgrp{margin-top:14px}
 .lrows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -196,14 +193,10 @@ ul.pcards{background:none;border:0;border-radius:0;overflow:visible;display:grid
 .scope{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
 
 /* ── Today ── */
-.entries{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.entry{display:flex;flex-direction:column;gap:2px;min-height:76px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink);text-decoration:none;box-shadow:var(--shadow)}
-.entry>span{font-size:22px}.entry:hover{border-color:var(--brand)}
 .banner{border-color:var(--warn);background:var(--low-bg);margin:12px 0 0}
 .rem{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .rem li{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .rem a{color:var(--ink)}
-.highlight{margin:10px 2px 0;color:var(--muted);font-weight:600}
 #fcount:empty{display:none}
 
 /* ── Top-right: version, language switch, 我的 ── */
