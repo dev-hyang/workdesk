@@ -1,6 +1,6 @@
 // Hash routes. Pure (takes the hash string and the mode) so it can be unit-tested.
 //   #/                      Today              #/links                 Quick links
-//   #/int/clients|vendors   party lists        #/int/vaults[/<partyId>]  credentials vault
+//   #/int/clients|vendors   party lists        #/int/vaults[/<partyId>]  client / vendor credentials (Vaults menu)
 //   #/int/settings[/names]  settings (status names)           #/p/<id>[/profile|integrations|tenants|envs|trace|contacts]  party hub + its sub-pages
 //   #/me/profile|settings|releases|sites   "我的" pages
 //   #/links/<id>            one quick link (detail)
@@ -8,18 +8,29 @@
 //   #/i/<id>[/procedure|profile|links]   one integration (lifecycle)
 //   #/form                  create / edit page (content set by ui/formKit.js openForm)
 //   local mode only: #/accounts (personal accounts & DBs), #/cloud (sync)
-export const INT_TABS = ["clients", "vendors", "vaults", "settings"];
-const LOCAL_ONLY = { "/accounts": "accounts", "/cloud": "cloud" };
+export const INT_TABS = ["clients", "vendors", "settings"];   // sub-tabs of Integrations; Vaults is a main menu of its own
+const INT_PATHS = [...INT_TABS, "vaults"];
+const NEEDS = { links: "links", link: "links", "link-groups": "links", list: "integrations", party: "integrations", integration: "integrations", settings: "integrations", "enum-names": "integrations", accounts: "vault", vaults: "vault" };
+const LOCAL_ONLY = { "/accounts": { name: "accounts", section: "vault" }, "/cloud": { name: "cloud", section: "integrations" } };
 
-export function parseRoute(hash, mode = "local") {
+/** features = the employer's modules (core/features.js); a page of a switched-off module opens Today instead. */
+export function parseRoute(hash, mode = "local", features = ["links", "vault", "integrations"]) {
+  const r = routeOf(hash, mode);
+  const need = NEEDS[r.name];
+  if (need && !features.includes(need)) return { name: "today", section: "today" };
+  if (r.name === "vaults" && !features.includes("integrations")) return mode === "local" ? { name: "accounts", section: "vault" } : { name: "today", section: "today" };   // no clients: only my accounts remain
+  return r;
+}
+
+function routeOf(hash, mode) {
   const h = (hash || "").replace(/^#/, "") || "/";
   const party = h.match(/^\/p\/([^/]+)(?:\/(profile|integrations|tenants|envs|trace|contacts))?$/);
   if (party) return { name: "party", id: decodeURIComponent(party[1]), sub: party[2] || "", section: "integrations" };
   if (h === "/clients" || h === "/vendors") return { name: "list", kind: h.slice(1, -1), section: "integrations" };   // old links
   const int = h.match(/^\/int\/(\w+)(?:\/(.+))?$/);
-  if (int && INT_TABS.includes(int[1])) {
+  if (int && INT_PATHS.includes(int[1])) {
     const tab = int[1];
-    if (tab === "vaults") return { name: "vaults", partyId: int[2] ? decodeURIComponent(int[2]) : "", section: "integrations" };
+    if (tab === "vaults") return { name: "vaults", partyId: int[2] ? decodeURIComponent(int[2]) : "", section: "vault" };
     if (tab === "settings") return int[2] === "names" ? { name: "enum-names", section: "integrations" } : { name: "settings", section: "integrations" };
     return { name: "list", kind: tab === "clients" ? "client" : "vendor", section: "integrations" };
   }
@@ -33,7 +44,7 @@ export function parseRoute(hash, mode = "local") {
   if (link) return { name: "link", id: decodeURIComponent(link[1]), section: "links" };
   if (h === "/links") return { name: "links", section: "links" };
   if (mode === "local" && h === "/me/employers") return { name: "me-employers", section: "me" };
-  if (mode === "local" && LOCAL_ONLY[h]) return { name: LOCAL_ONLY[h], section: "integrations" };
+  if (mode === "local" && LOCAL_ONLY[h]) return { ...LOCAL_ONLY[h] };
   return { name: "today", section: "today" };
 }
 
@@ -42,7 +53,7 @@ export function subTab(route, party) {
   if (route.name === "list") return route.kind === "vendor" ? "vendors" : "clients";
   if (route.name === "integration") return party?.kind === "vendor" ? "vendors" : "clients";
   if (route.name === "party") return party?.kind === "vendor" ? "vendors" : "clients";
-  if (route.name === "vaults" || route.name === "accounts") return "vaults";   // my accounts live under Vaults
+  // Vaults is a main menu (section "vault"), not an Integrations tab
   if (["settings", "enum-names", "cloud"].includes(route.name)) return "settings";
   return "";
 }

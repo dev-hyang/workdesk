@@ -14,13 +14,14 @@ export function remindersHtml(now = new Date()) {
 }
 
 /** Overview card: integrations per stage (activated ones) and a count per main area, each row a shortcut. */
-export function overviewHtml() {
+export function overviewHtml(features = ["links", "vault", "integrations"]) {
+  const has = (k) => features.includes(k);
   const stage = (s) => data.party.filter((p) => p.status === "activated" && p.stage === s).length;
   const kind = (k) => data.party.filter((p) => (k === "vendor" ? p.kind === "vendor" : p.kind !== "vendor")).length;
   const num = (s) => `<div class="ov-n"><b>${stage(s)}</b><small>${esc(t(`stage.${s}`))}</small></div>`;
   const row = (href, icon, label, count) => `<a class="ov-row" href="${href}"><span aria-hidden="true">${icon}</span><span class="ov-l">${esc(label)}</span><b>${count}</b></a>`;
   return `<section class="card"><div class="card-head"><h3>${esc(t("today.overview"))}</h3></div>
-    ${data.party.length ? `<div class="ov-nums">${["live", "building", "initiated"].map(num).join("")}</div>` : ""}
-    ${row("#/int/clients", "🏢", t("int.clients"), kind("client"))}${row("#/int/vendors", "🔌", t("int.vendors"), kind("vendor"))}
-    ${row("#/int/vaults", "🔐", t("int.vaults"), data.credential.length)}${row("#/links", "🔗", t("nav.links"), data.quick_link.length)}</section>`;
+    ${has("integrations") && data.party.length ? `<div class="ov-nums">${["live", "building", "initiated"].map(num).join("")}</div>` : ""}
+    ${has("integrations") ? row("#/int/clients", "🏢", t("int.clients"), kind("client")) + row("#/int/vendors", "🔌", t("int.vendors"), kind("vendor")) : ""}
+    ${has("vault") ? row(has("integrations") ? "#/int/vaults" : "#/accounts", "🔐", t("int.vaults"), (has("integrations") ? data.credential.length : 0) + data.vault_item.length) : ""}${has("links") ? row("#/links", "🔗", t("nav.links"), data.quick_link.length) : ""}</section>`;
 }

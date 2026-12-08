@@ -9,6 +9,7 @@ import { renderPlanCard } from "./planCard.js";
 import { todayLinksHtml } from "./todayLinks.js";
 import { remindersHtml, overviewHtml } from "./todayParts.js";
 import { quickAddHtml, onQuickAdd } from "./quickAdd.js";
+import { featuresOf } from "../core/features.js";
 
 const RESULTS_MAX = 6;
 
@@ -21,7 +22,8 @@ function searchLinks(q) {
 }
 
 export function resultsHtml(q) {
-  const parties = searchParties(data, { q }).slice(0, RESULTS_MAX), links = searchLinks(q);
+  const f = featuresOf(data);
+  const parties = f.includes("integrations") ? searchParties(data, { q }).slice(0, RESULTS_MAX) : [], links = f.includes("links") ? searchLinks(q) : [];
   if (!parties.length && !links.length) return `<p class="muted">${esc(t("today.noResults"))}</p>`;
   const linkRow = (l) => `<li class="ui-row"><a class="party-link" href="${esc(safeHref(l.url) || "#")}" target="_blank" rel="noopener noreferrer" data-link="${l.id}"><span class="pr-main"><strong>${esc(l.title)}</strong><small>${esc(l.group_name || "")}</small></span><span class="ui-chev" aria-hidden="true">↗</span></a></li>`;
   return `${parties.length ? `<h4>${esc(t("today.clients"))}</h4><ul class="list">${parties.map(partyRow).join("")}</ul>` : ""}${links.length ? `<h4>${esc(t("today.links"))}</h4><ul class="list">${links.map(linkRow).join("")}</ul>` : ""}`;
@@ -36,12 +38,12 @@ function frequentHtml() {
 
 export function renderToday(root) {
   const date = new Date().toLocaleDateString(getLang() === "zh" ? "zh-CN" : "en-US", { weekday: "long", month: "long", day: "numeric" });
-  const freq = frequentHtml();
+  const f = featuresOf(data), freq = f.includes("integrations") ? frequentHtml() : "", rail = `${overviewHtml(f)}${freq ? `<section class="card" id="freq">${freq}</section>` : ""}`;
   root.innerHTML = `<div class="page-head"><div><h1>${esc(t("nav.today"))}</h1><small>${esc(date)}${data.workspace.length > 1 ? ` · ${esc(data.workspace.find((w) => w.id === data.current)?.name || "")}` : ""}</small></div></div>
-    <input class="q big" type="search" id="tq" placeholder="${esc(t("today.search"))}" aria-label="${esc(t("today.search"))}" autocomplete="off">
-    <div id="tres" class="tres" aria-live="polite" hidden></div><section class="card plan-flat" id="plan"></section>${quickAddHtml()}${remindersHtml()}
-    <div class="today"><section class="card" id="links">${todayLinksHtml()}</section>
-    <div class="t-rail">${overviewHtml()}${freq ? `<section class="card" id="freq">${freq}</section>` : ""}</div></div>`;
+    <input class="q big" type="search" id="tq" placeholder="${esc(t(f.includes("integrations") ? "today.search" : "today.searchLinks"))}" aria-label="${esc(t("today.search"))}" autocomplete="off">
+    <div id="tres" class="tres" aria-live="polite" hidden></div><section class="card plan-flat" id="plan"></section>${quickAddHtml(f)}${f.includes("integrations") ? remindersHtml() : ""}
+    <div class="today${f.includes("links") ? "" : " no-main"}">${f.includes("links") ? `<section class="card" id="links">${todayLinksHtml()}</section>` : ""}
+    <div class="t-rail">${rail}</div></div>`;
   renderPlanCard(root.querySelector("#plan"));
 
   const q = root.querySelector("#tq"), res = root.querySelector("#tres");

@@ -4,7 +4,9 @@ import { esc } from "../core/util.js";
 import { t, getLang } from "../core/i18n.js";
 import { data } from "../core/state.js";
 import { INT_TABS, subTab } from "../core/route.js";
-import { MAIN, ICONS, SUB_HREF } from "../core/navItems.js";
+import { mainItems, ICONS, SUB_HREF } from "../core/navItems.js";
+import { featuresOf } from "../core/features.js";
+import { MODE } from "../core/mode.js";
 import { linkTreeItems } from "../core/sideTree.js";
 import { linksState } from "../core/linksState.js";
 
@@ -30,7 +32,7 @@ function integrationsTree(route, party) {
 
 export function sideHtml(route, party) {
   const trees = { links: linksTree, integrations: integrationsTree };
-  const nav = MAIN.map(([k, href, key]) => {
+  const nav = mainItems(featuresOf(data), MODE).map(([k, href, key]) => {
     const here = route.section === k, tree = here && trees[k] ? `<ul class="side-tree">${trees[k](route, party)}</ul>` : "";
     return `<a class="side-a" href="${href}" title="${esc(t(key))}"${cur(here)}><span class="side-ico" aria-hidden="true">${ICONS[k]}</span><span class="side-lbl">${esc(t(key))}</span></a>${tree}`;
   }).join("");

@@ -43,7 +43,9 @@ test("routes: main menus, integrations tabs, old links, local-only pages", () =>
   assert.equal(parseRoute("#/p/a").sub, "");
   assert.equal(parseRoute("#/p/a/nope").name, "today");
   assert.equal(subTab(parseRoute("#/cloud", "local")), "settings");
-  assert.equal(subTab(parseRoute("#/accounts", "local")), "vaults");   // my accounts are a tab of Vaults
+  assert.equal(parseRoute("#/accounts", "local").section, "vault");   // my accounts are part of the Vaults menu
+  assert.equal(parseRoute("#/int/vaults").section, "vault");
+  assert.equal(subTab(parseRoute("#/accounts", "local")), "");
 });
 
 test("stats: counts by stage / platform, time periods", () => {

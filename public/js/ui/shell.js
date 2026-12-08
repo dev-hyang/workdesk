@@ -7,12 +7,14 @@ import { MODE } from "../core/mode.js";
 import { isUnlocked, lock } from "../core/vault.js";
 import { INT_TABS, subTab } from "../core/route.js";
 import { APP_VERSION } from "../core/version.js";
-import { MAIN, ICONS, SUB_HREF } from "../core/navItems.js";
+import { mainItems, ICONS, SUB_HREF } from "../core/navItems.js";
+import { featuresOf } from "../core/features.js";
+import { data } from "../core/state.js";
 import { renderSide } from "./sideNav.js";
 import { topSearchHtml } from "./topSearch.js";
 import { workspaceMenuHtml } from "./workspaceMenu.js";
 
-const ME_ITEMS = [["profile", "👤", "me.profile"], ...(MODE === "local" ? [["employers", "🏢", "me.employers"]] : []), ["settings", "⚙️", "me.settings"], ["releases", "📝", "me.releases"], ["sites", "🔗", "me.sites"]];
+const ME_ITEMS = [["profile", "👤", "me.profile"], ...(MODE === "local" ? [["employers", "🏢", "me.employers"]] : []), ["settings", "⚙️", "me.settings"], ["releases", "📝", "me.releases"], ...(MODE === "local" ? [["cloud", "☁️", "cloud.title", "#/cloud"]] : []), ["sites", "🔗", "me.sites"]];
 
 const cur = (on) => (on ? ' aria-current="page"' : "");
 
@@ -26,14 +28,14 @@ function lockItem() {
 }
 
 function meMenu(route) {
-  const item = ([k, icon, key]) => `<a role="menuitem" class="ui-opt" href="#/me/${k}"${cur(route.name === `me-${k}`)}><span aria-hidden="true">${icon}</span>${esc(t(key))}</a>`;
+  const item = ([k, icon, key, href]) => `<a role="menuitem" class="ui-opt" href="${href || `#/me/${k}`}"${cur(route.name === (href ? k : `me-${k}`))}><span aria-hidden="true">${icon}</span>${esc(t(key))}</a>`;
   const out = MODE === "cloud" ? `<button type="button" role="menuitem" class="ui-opt" data-act="signout"><span aria-hidden="true">🚪</span>${esc(t("auth.signOut"))}</button>` : "";
   return `<div class="me-wrap"><button type="button" class="ui-btn me-btn" data-act="me" aria-haspopup="menu" aria-expanded="false"${cur(route.section === "me")}><span aria-hidden="true">👤</span><span class="me-label">${esc(t("me.title"))}</span></button>
     <div class="me-pop" role="menu" hidden>${ME_ITEMS.map(item).join("")}${lockItem()}${out}</div></div>`;
 }
 
 function topHtml(route) {
-  const links = MAIN.map(([k, href, key]) => `<a href="${href}"${cur(route.section === k)}>${esc(t(key))}</a>`).join("");
+  const links = mainItems(featuresOf(data), MODE).map(([k, href, key]) => `<a href="${href}"${cur(route.section === k)}>${esc(t(key))}</a>`).join("");
   return `<a class="brand" href="#/">🗂️ <span class="brand-name">${esc(t("app.title"))}</span> <small class="ver" title="${esc(t("rel.version"))}">v${esc(APP_VERSION)}</small></a>
     <nav class="nav desk-only" aria-label="Main">${links}</nav>
     ${topSearchHtml()}
@@ -41,7 +43,7 @@ function topHtml(route) {
 }
 
 function tabsHtml(route) {
-  return MAIN.map(([k, href, key]) => `<a class="tab" href="${href}"${cur(route.section === k)}><span aria-hidden="true">${ICONS[k]}</span><small>${esc(t(key))}</small></a>`).join("");
+  return mainItems(featuresOf(data), MODE).map(([k, href, key]) => `<a class="tab" href="${href}"${cur(route.section === k)}><span aria-hidden="true">${ICONS[k]}</span><small>${esc(t(key))}</small></a>`).join("");
 }
 
 function subnavHtml(route, party) {

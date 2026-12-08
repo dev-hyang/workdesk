@@ -2,6 +2,11 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-07.10", title: { zh: "每个雇主可以只开用得到的功能：菜单、今日页和搜索随之变化；保险库升为一级菜单", en: "Each employer uses only the features it needs: menus, Today and search follow; Vaults becomes a main menu" }, items: [
+    { k: "new", zh: "新建 / 编辑雇主时可勾选「使用的功能」：快捷链接、保险库、集成。没勾的功能从菜单、今日页、快速添加和搜索里隐藏，数据保留，随时可以再勾上。", en: "When you add or edit an employer you tick the features it uses: Quick Links, Vaults, Integrations. Unticked ones disappear from the menus, Today, Quick add and search; their data stays and you can tick them again." },
+    { k: "better", zh: "保险库成为独立的一级菜单（不再藏在「集成」里）；没有集成的雇主，保险库只显示「我的账号与数据库」。", en: "Vaults is now a main menu of its own (no longer inside Integrations); an employer without Integrations sees only My accounts & databases there." },
+    { k: "better", zh: "直接打开已关闭功能的网址会回到今日页；云同步入口移到「我的」菜单，关掉集成后也能找到。", en: "Opening the address of a switched-off feature takes you to Today; the cloud sync entry moved to the Me menu so it stays reachable when Integrations is off." },
+  ] },
   { v: "2026-12-07.9", title: { zh: "多个雇主：顶栏切换，每个雇主有自己的客户、供应商、链接和保险库", en: "Several employers: switch in the top bar, each with its own clients, vendors, links and vault" }, items: [
     { k: "new", zh: "顶栏多了雇主切换（本机版）：选一个雇主，页面只显示它的客户、供应商、链接、保险库账号和状态名称；也可以在这里新建雇主。", en: "An employer switcher in the top bar (this computer): pick one and every page shows only its clients, vendors, links, vault accounts and status names; add a new employer there too." },
     { k: "new", zh: "我的 › 雇主：改名、标为「已结束」（以往的雇主会单独列出，数据保留，不删除）。", en: "Me › Employers: rename, or mark as Ended (past employers are listed separately, their data stays and is never deleted)." },

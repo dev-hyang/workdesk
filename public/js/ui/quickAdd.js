@@ -12,16 +12,17 @@ import { fabHtml } from "./fab.js";
 
 /** Shortcuts in display order. `pick` = needs a client / vendor first; `local` = only exists on this computer. */
 const ACTIONS = [
-  { k: "link", icon: "🔗" }, { k: "client", icon: "🏢" }, { k: "vendor", icon: "🔌" },
-  { k: "integration", icon: "🧩", pick: true }, { k: "cred", icon: "🔐", pick: true }, { k: "account", icon: "👤", local: true },
+  { k: "link", icon: "🔗", need: "links" }, { k: "client", icon: "🏢", need: "integrations" }, { k: "vendor", icon: "🔌", need: "integrations" },
+  { k: "integration", icon: "🧩", pick: true, need: "integrations" }, { k: "cred", icon: "🔐", pick: true, need: "integrations" }, { k: "account", icon: "👤", local: true, need: "vault" },
 ];
-const visible = () => ACTIONS.filter((a) => !a.local || MODE === "local");
+const visible = (features) => ACTIONS.filter((a) => (!a.local || MODE === "local") && features.includes(a.need));
 
 const activeParties = () => data.party.filter((p) => p.status === "activated").sort((a, b) => a.name.localeCompare(b.name));
 
-export function quickAddHtml() {
+export function quickAddHtml(features = ["links", "vault", "integrations"]) {
+  if (!visible(features).length) return "";
   const b = (a) => `<button type="button" class="ui-btn qa-btn" data-qa="${a.k}"><span aria-hidden="true">${a.icon}</span> ${esc(t(`qa.${a.k}`))}</button>`;
-  return `<section class="qadd" aria-label="${esc(t("qa.title"))}"><strong class="qa-t">＋ ${esc(t("qa.title"))}</strong><div class="qa-btns">${visible().map(b).join("")}</div><div class="qa-pick" hidden></div></section>${fabHtml("qa-toggle", t("qa.title"))}`;
+  return `<section class="qadd" aria-label="${esc(t("qa.title"))}"><strong class="qa-t">＋ ${esc(t("qa.title"))}</strong><div class="qa-btns">${visible(features).map(b).join("")}</div><div class="qa-pick" hidden></div></section>${fabHtml("qa-toggle", t("qa.title"))}`;
 }
 
 function showPicker(root, kind) {
@@ -52,6 +53,7 @@ function setSheet(root, open) {
 /** Click handler for the strip; returns true when the click was for it. */
 export function onQuickAdd(e, root) {
   const sheet = root.querySelector(".qadd");
+  if (!sheet) return false;
   if (e.target.closest("[data-act=qa-toggle]")) { setSheet(root, !sheet.hasAttribute("data-open")); return true; }
   if (sheet.hasAttribute("data-open") && !e.target.closest(".qadd")) setSheet(root, false);   // tap outside closes the sheet
   const go = e.target.closest("[data-qa-go]");

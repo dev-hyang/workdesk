@@ -70,3 +70,4 @@
   .plan-row input{flex:1 1 0}
   .plan-row .plan-t{font-size:15px}
 }
+.today.no-main{grid-template-columns:minmax(0,1fr)}

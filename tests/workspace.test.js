@@ -88,3 +88,11 @@ test("cloud sync mirrors only the first employer, without the employer column", 
   assert.equal("workspace_id" in parties[0], false);
   assert.equal([...(sb.tables.ws_quick_link?.values() ?? [])].some((l) => l.id === "l2"), false);
 });
+
+test("an employer's modules are stored as a list of known modules only", async () => {
+  await call("PUT", "/api/workspace/w4", { name: "Light Co", features: ["links", "vault", "nonsense", 7] });
+  const w = (await call("GET", "/api/all")).workspace.find((x) => x.id === "w4");
+  assert.deepEqual(w.features, ["links", "vault"]);
+  await call("PUT", "/api/workspace/w4", { name: "Light Co", features: [] });
+  assert.deepEqual((await call("GET", "/api/all")).workspace.find((x) => x.id === "w4").features, []);
+});

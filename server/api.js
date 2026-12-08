@@ -1,5 +1,5 @@
 import { TABLES, JSON_COLS, LOCAL_ONLY_TABLES, SYNC_TABLES } from "./schema.js";
-import { ROOT_TABLES, defaultWorkspaceId, nextWorkspaceSort, seedWorkspace, scopeSnapshot } from "./workspaces.js";
+import { ROOT_TABLES, ALL_FEATURES, defaultWorkspaceId, nextWorkspaceSort, seedWorkspace, scopeSnapshot } from "./workspaces.js";
 
 export class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -52,6 +52,7 @@ function cleanBody(table, body) {
 /** stamps = { created_at, updated_at } keeps the given timestamps (sync); otherwise updated_at = now. */
 function upsert(db, table, id, body, stamps = null) {
   const data = cleanBody(table, body);
+  if (table === "workspace" && "features" in data) data.features = JSON.stringify(JSON.parse(data.features).filter((f) => ALL_FEATURES.includes(f)));
   const isNew = !db.prepare(`SELECT 1 FROM ${table} WHERE id = ?`).get(id);
   if (isNew && table === "workspace" && !("sort" in data)) data.sort = nextWorkspaceSort(db);   // a new employer goes last
   if (isNew && ROOT_TABLES.includes(table) && !data.workspace_id) data.workspace_id = defaultWorkspaceId(db);   // a new row without an employer lands in the first one

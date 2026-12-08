@@ -88,5 +88,7 @@ export const enInt = {
   "ws.intro": "Each employer has its own clients, vendors, links, vault and status names; after switching you only see the current employer's content. A past employer is marked Ended: its data stays and is never deleted.",
   "ws.current": "Current", "ws.switch": "Switch to", "ws.active": "Active", "ws.ended": "Ended", "f.employer": "Employer name", "title.employer": "Employer", "ws.statusHint": "Set Ended after you leave: it moves under Past employers.",
   "ws.syncNote": "Cloud sync currently covers only the first employer's data.",
+  "ws.features": "Features in use", "feat.links": "Quick Links", "feat.vault": "Vaults (my accounts & databases)", "feat.integrations": "Integrations (clients, vendors)",
+  "ws.featuresHint": "Features left unticked are hidden from the menus, Today and search; their data stays and you can tick them again any time.", "today.searchLinks": "Search links…",
   "today.overview": "Overview", "today.more": "+{n} more ›"
 };

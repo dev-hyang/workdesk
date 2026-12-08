@@ -1,14 +1,15 @@
 // Wide-screen top-bar search over clients and links (the box is hidden by CSS below 1200px). "/" focuses it, Enter opens the first hit.
 import { t } from "../core/i18n.js";
 import { esc } from "../core/util.js";
-import { ensure } from "../core/state.js";
+import { ensure, data } from "../core/state.js";
+import { featuresOf } from "../core/features.js";
 import { track } from "../core/track.js";
 import { resultsHtml } from "./today.js";
 
 const TABLES = ["party", "link_group", "quick_link", "usage"];
 const box = () => document.getElementById("tsq"), pop = () => document.getElementById("tsres");
 
-export const topSearchHtml = () => `<div class="tsearch" role="search"><input type="search" id="tsq" class="tsq" placeholder="${esc(t("today.search"))}" aria-label="${esc(t("today.search"))}" aria-controls="tsres" autocomplete="off"><kbd aria-hidden="true">/</kbd><div id="tsres" class="tsres" aria-live="polite" hidden></div></div>`;
+export const topSearchHtml = () => `<div class="tsearch" role="search"><input type="search" id="tsq" class="tsq" placeholder="${esc(t(featuresOf(data).includes("integrations") ? "today.search" : "today.searchLinks"))}" aria-label="${esc(t("today.search"))}" aria-controls="tsres" autocomplete="off"><kbd aria-hidden="true">/</kbd><div id="tsres" class="tsres" aria-live="polite" hidden></div></div>`;
 
 function close(clear = false) {
   if (pop()) pop().hidden = true;
