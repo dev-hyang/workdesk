@@ -3,6 +3,9 @@ import { esc } from "../core/util.js";
 import { t, getLang } from "../core/i18n.js";
 import { data } from "../core/state.js";
 import { topUsed } from "../core/rank.js";
+import { hueMap, hueAttr, hueOfLink } from "../core/groupHue.js";
+import { mostUsedCap } from "../core/prefs.js";
+import { tile } from "./linkTile.js";
 import { KNOWN_TAGS } from "../core/linkImport.js";
 import { sectionsOf } from "../core/linkGroups.js";
 import { formMenu } from "../../shared/ui-form.js";
@@ -19,8 +22,6 @@ function loginBadge(l) {
 }
 
 export { linkForm, importForm };
-
-const MOST_USED = 6;
 
 export const tagBadges = (l) => (l.tags || []).map((k) => `<span class="ui-badge" data-tone="warn" data-size="sm">${esc(KNOWN_TAGS.includes(k) ? t(`tag.${k}`) : k)}</span>`).join("");
 
@@ -40,19 +41,26 @@ export function linksHeadHtml() {
   return `<div class="page-head"><h1>${esc(t("links.title"))}</h1><span class="acts"><button type="button" class="ui-btn hide-phone" data-size="sm" data-act="add-link">${esc(t("links.add"))}</button>${menu}</span></div>`;
 }
 
-/** The list under the filter bar. `filtering` hides the "most used" row (it would ignore the filters). */
-export function linksBodyHtml(links, filtering) {
+/** "Most used": one row of tiles under the dashboard (all links, not the filtered ones). Empty when nothing was opened yet. */
+export function mostUsedHtml(links) {
+  const used = topUsed(links, "link", data.usage, mostUsedCap()), hues = hueMap(data.link_group);
+  if (!used.length) return "";
+  return `<div class="card-head"><h3>★ ${esc(t("links.mostUsed"))}</h3></div><div class="used-row">${used.map((l) => tile(l, hueOfLink(hues, l, data.link_group))).join("")}</div>`;
+}
+
+/** The list under the filter bar, grouped; each top-level group has its own quiet tint. */
+export function linksBodyHtml(links) {
   if (!data.quick_link.length) return `<div class="empty">${esc(t("links.empty"))}</div>`;
   if (!links.length) return `<div class="empty">${esc(t("links.noMatch"))}</div>`;
-  const used = filtering ? [] : topUsed(links, "link", data.usage, MOST_USED);
+  const hues = hueMap(data.link_group);
   const list = (ls) => `<ul class="lrows">${ls.map(rowCard).join("")}</ul>`;
   const sub = (s) => `<h5 class="subgrp">${esc(s.label)} ${countBadge(s.links.length)}</h5>${list(s.links)}`;
-  const section = (title, own, subs = [], count = null) => `<section class="card grp"><h4>${esc(title)}${count == null ? "" : ` ${countBadge(count)}`}</h4>${own.length ? list(own) : ""}${subs.map(sub).join("")}</section>`;
+  const section = (title, own, subs = [], count = null, key = "") => `<section class="card grp"${hueAttr(hues, key)}><h4>${esc(title)}${count == null ? "" : ` ${countBadge(count)}`}</h4>${own.length ? list(own) : ""}${subs.map(sub).join("")}</section>`;
   const lang = getLang() === "zh" ? "zh" : "en";
   const sections = sectionsOf(links, data.link_group, lang);
   // One top-level group on show (chosen from the tiles / filter): its sub-groups become cards of their own, so a wide screen fills several columns instead of one tall card.
-  const flat = sections.length === 1 && sections[0].subs.length ? [...(sections[0].own.length ? [section(sections[0].label || t("links.other"), sections[0].own, [], sections[0].own.length)] : []), ...sections[0].subs.map((s) => section(s.label, s.links, [], s.links.length))] : null;
-  return `${used.length ? section(`★ ${t("links.mostUsed")}`, used) : ""}${(flat || sections.map((g) => section(g.label || t("links.other"), g.own, g.subs, sectionCount(g)))).join("")}`;
+  const flat = sections.length === 1 && sections[0].subs.length ? [...(sections[0].own.length ? [section(sections[0].label || t("links.other"), sections[0].own, [], sections[0].own.length, sections[0].key)] : []), ...sections[0].subs.map((s) => section(s.label, s.links, [], s.links.length, sections[0].key))] : null;
+  return (flat || sections.map((g) => section(g.label || t("links.other"), g.own, g.subs, sectionCount(g), g.key))).join("");
 }
 
 /** Wire the add / import / manage buttons inside `el`. */

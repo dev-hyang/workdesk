@@ -1,0 +1,21 @@
+/* Portal group tints: eight muted hues mixed into the surface (about 9%), so they stay calm in light and dark mode.
+   --gh = the hue itself (used for a thin accent edge), --gt = the tint, --gl = the border. Elements opt in with data-hue="1..8". */
+[data-hue="1"]{--gh:#5b7fd6}[data-hue="2"]{--gh:#3f9d8f}[data-hue="3"]{--gh:#6aa15a}[data-hue="4"]{--gh:#c49a3c}
+[data-hue="5"]{--gh:#d1804f}[data-hue="6"]{--gh:#c46b86}[data-hue="7"]{--gh:#8a74c9}[data-hue="8"]{--gh:#6f7f95}
+[data-hue]{--gt:color-mix(in srgb,var(--gh) 9%,var(--surface));--gl:color-mix(in srgb,var(--gh) 30%,var(--line))}
+
+section.grp[data-hue]{background:var(--gt);border-color:var(--gl);border-left:4px solid var(--gh)}
+section.grp[data-hue] .lrow{background:var(--surface)}
+button.stat[data-hue]{background:var(--gt);border-color:var(--gl)}
+button.stat[data-hue][aria-pressed=true]{border-color:var(--gh);box-shadow:inset 0 -3px 0 var(--gh)}
+.tgrp[data-hue]{background:var(--gt);border:1px solid var(--gl);border-left:4px solid var(--gh);border-radius:var(--radius-sm);padding:8px 12px 4px}
+.tgrp[data-hue] .chip{background:var(--surface)}
+.side-b[data-hue]::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--gh)}
+
+/* Most used: one row of tiles under the dashboard; scrolls sideways when there are more than fit */
+.used-row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.used-row .ltile{flex:0 0 200px}
+.ltile[data-hue]{background:var(--gt);border-color:var(--gl)}
+.lt-main small{color:var(--muted)}
+@media (max-width:640px){.used-row .ltile{flex-basis:170px}}
+.ltiles{margin-bottom:14px}

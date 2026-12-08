@@ -1,13 +1,16 @@
 // Wide-screen sidebar (≥1200px, CSS only shows it there): the main menus, the sub-pages of Integrations (Clients · Vendors · Settings),
 // and a collapse button (state remembered). Phone keeps the bottom tabs, 900–1199px keeps the top bar.
 import { esc } from "../core/util.js";
-import { t } from "../core/i18n.js";
+import { t, getLang } from "../core/i18n.js";
 import { data } from "../core/state.js";
 import { INT_TABS, subTab } from "../core/route.js";
 import { mainItems, ICONS, SUB_HREF } from "../core/navItems.js";
 import { featuresOf } from "../core/features.js";
 import { MODE } from "../core/mode.js";
 import { linksState } from "../core/linksState.js";
+import { sectionsOf, NO_GROUP } from "../core/linkGroups.js";
+import { hueMap, hueAttr } from "../core/groupHue.js";
+import { sectionCount } from "./linksStats.js";
 
 const KEY = "wd.side";
 let last = null;   // [route, party] of the latest render, for the repaint after collapsing
@@ -20,10 +23,25 @@ function integrationsTree(route, party) {
   return INT_TABS.map((k) => item(SUB_HREF[k], t(`int.${k}`), on === k)).join("");
 }
 
+/** Portals: All + each top-level group with its count (the same choices as the dashboard tiles; a click filters the page). */
+function linksTree() {
+  const on = linksState.group, lang = getLang() === "zh" ? "zh" : "en", hues = hueMap(data.link_group);
+  const row = (key, label, n) => `<li><a class="side-b" href="#/links" data-side-group="${esc(key)}"${hueAttr(hues, key)}${cur(on === key)}><span class="side-lbl">${esc(label)}</span><span class="side-n">${n}</span></a></li>`;
+  const secs = sectionsOf(data.quick_link, data.link_group, lang).map((s) => row(s.key || NO_GROUP, s.label || t("links.other"), sectionCount(s)));
+  return data.quick_link.length ? row("", t("links.dashAll"), data.quick_link.length) + secs.join("") : "";
+}
+
+/** Vaults: client / vendor credentials and my DB connections (only when both modules exist). */
+function vaultTree(route) {
+  const f = featuresOf(data);
+  if (!f.includes("integrations") || !f.includes("vault")) return "";
+  return item("#/int/vaults", t("vtab.creds"), route.name === "vaults") + item("#/accounts", t("vtab.mine"), route.name === "accounts");
+}
+
 export function sideHtml(route, party) {
-  const trees = { integrations: integrationsTree };
+  const trees = { integrations: integrationsTree, links: linksTree, vault: vaultTree };
   const nav = mainItems(featuresOf(data), MODE).map(([k, href, key]) => {
-    const here = route.section === k, tree = here && trees[k] ? `<ul class="side-tree">${trees[k](route, party)}</ul>` : "";
+    const here = route.section === k, inner = here && trees[k] ? trees[k](route, party) : "", tree = inner ? `<ul class="side-tree">${inner}</ul>` : "";
     return `<a class="side-a" href="${href}" title="${esc(t(key))}"${cur(here)}><span class="side-ico" aria-hidden="true">${ICONS[k]}</span><span class="side-lbl">${esc(t(key))}</span></a>${tree}`;
   }).join("");
   const collapsed = document.documentElement.dataset.side === "collapsed", label = t(collapsed ? "side.expand" : "side.collapse");
@@ -39,6 +57,7 @@ export function renderSide(route, party) {
 
 /** Wire the collapse button and the Today "+n more" links (they open the Portals page filtered to a group); restore the remembered state. */
 export function initSide() {
+  window.addEventListener("links-filter", () => { if (last && last[0].section === "links") renderSide(...last); });
   if (localStorage.getItem(KEY) === "1") document.documentElement.dataset.side = "collapsed";
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-act=side-toggle]")) {

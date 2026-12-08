@@ -2,6 +2,11 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-08.9", title: { zh: "门户：「最常用」单独一行、分组柔和底色、侧栏二级目录", en: "Portals: Most used as its own row, soft group colours, sidebar sub-menus" }, items: [
+    { k: "better", zh: "「最常用」从分组里移出，放在顶部分组卡片下面，单独一行；点一下直接打开网站。显示几条可以在 我的 › 设置 里选（5 / 6 / 8 / 10 / 12 / 20，默认 6）。", en: "Most used moved out of the groups into its own row under the group cards; a tap opens the site. Pick how many it shows in Me › Settings (5 / 6 / 8 / 10 / 12 / 20, default 6)." },
+    { k: "better", zh: "每个大类有一个淡淡的底色，分组卡片、顶部小卡片、今日页的门户和最常用都用同一套，容易区分又不刺眼。", en: "Each top-level group has a quiet tint, shared by the group cards, the top tiles and the Today page, easy to tell apart without being loud." },
+    { k: "new", zh: "宽屏侧栏：门户下列出全部和各大类（带条数，点一下筛选），保险库下列出「客户 / 供应商凭证」和「数据库连接」。", en: "Wide-screen sidebar: Portals lists All and each group (with counts, a click filters), Vaults lists Client / vendor credentials and DB connections." },
+  ] },
   { v: "2026-12-08.8", title: { zh: "登录方式可选：密码、Google / Apple、公司 SSO、额外验证", en: "Pick how you sign in: password, Google / Apple, company SSO, extra verification" }, items: [
     { k: "new", zh: "门户表单里先选「登录方式」（用户名密码、第三方账号、公司 SSO 如 Okta、邮箱验证码、通行密钥、令牌、不需要账号），只显示这种方式要填的内容。", en: "The portal form starts with How you sign in (password, Google / Apple…, company SSO such as Okta, email code, passkey, token, no account) and shows only what that way needs." },
     { k: "new", zh: "可勾选额外验证（验证器 App、短信、邮箱验证码、推送、安全密钥），并加密保存恢复码和手机号；验证器的设置密钥默认不保存，需要时在高级选项里自己打开。", en: "Tick extra verification (authenticator, SMS, email code, push, security key) and keep recovery codes and the phone number encrypted; the authenticator setup key is off by default, an advanced option you turn on yourself." },

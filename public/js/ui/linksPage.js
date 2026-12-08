@@ -5,7 +5,7 @@ import { data } from "../core/state.js";
 import { linksState } from "../core/linksState.js";
 import { filterLinks } from "../core/linkFilter.js";
 import { NO_GROUP, filterGroupOptions, groupLabelOf, groupParentIdOf } from "../core/linkGroups.js";
-import { linksHeadHtml, linksBodyHtml, bindLinksCard } from "./links.js";
+import { linksHeadHtml, linksBodyHtml, mostUsedHtml, bindLinksCard } from "./links.js";
 import { filterBarHtml, syncFilterBar } from "./filterBar.js";
 import { fabHtml } from "./fab.js";
 import { linksStatsHtml } from "./linksStats.js";
@@ -23,11 +23,14 @@ function fields() {
 }
 
 export function renderLinksPage(root) {
-  root.innerHTML = `<div id="lp">${linksHeadHtml()}<section class="card" id="lstats"></section>${filterBarHtml({ placeholder: t("links.search"), values: state, fields: fields() })}<div id="linksBody"></div>${fabHtml("add-link", t("links.add"))}</div>`;
+  root.innerHTML = `<div id="lp">${linksHeadHtml()}<section class="card" id="lstats"></section><section class="card" id="lused" hidden></section>${filterBarHtml({ placeholder: t("links.search"), values: state, fields: fields() })}<div id="linksBody"></div>${fabHtml("add-link", t("links.add"))}</div>`;
   const page = root.querySelector("#lp"), body = root.querySelector("#linksBody");
   const paint = () => {
-    const filtering = !!(state.q.trim() || state.group);
-    body.innerHTML = linksBodyHtml(filterLinks(data.quick_link.map((l) => ({ ...l, group_label: groupLabelOf(l, data.link_group, lang()), group_parent: groupParentIdOf(l, data.link_group) })), state), filtering);
+    body.innerHTML = linksBodyHtml(filterLinks(data.quick_link.map((l) => ({ ...l, group_label: groupLabelOf(l, data.link_group, lang()), group_parent: groupParentIdOf(l, data.link_group) })), state));
+    const used = root.querySelector("#lused");
+    used.innerHTML = mostUsedHtml(data.quick_link);
+    used.hidden = !used.innerHTML;
+    window.dispatchEvent(new Event("links-filter"));   // the sidebar highlights the chosen group
     syncFilterBar(root, state, fields());
     const stats = root.querySelector("#lstats");
     stats.innerHTML = linksStatsHtml(data.quick_link, data.link_group, lang(), state.group);

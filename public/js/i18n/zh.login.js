@@ -1,6 +1,6 @@
 // 登录方式：方式、第三方账号、额外验证、新增的凭证类型。门户表单和集成凭证表单共用。
 export const zhLogin = {
-  "login.section": "登录", "login.method": "登录方式", "login.idp": "登录提供方", "login.idpOther": "提供方名称", "secret.group": "加密的详细信息", "login.mfaNone": "没有额外验证",
+  "login.section": "登录", "pref.mostUsed": "「最常用」显示的条数", "pref.mostUsedHint": "门户网址页和今日页的「最常用」最多显示几个（只统计你点开过的链接，较早的使用次数会随时间淡出，所以不会越积越多）。只保存在这台设备上。", "login.method": "登录方式", "login.idp": "登录提供方", "login.idpOther": "提供方名称", "secret.group": "加密的详细信息", "login.mfaNone": "没有额外验证",
   "lm.password": "用户名 + 密码", "lm.social": "用 Google / Apple 等账号登录", "lm.sso": "公司 SSO（Okta、Entra…）", "lm.email": "邮箱链接 / 一次性验证码",
   "lm.passkey": "Passkey 通行密钥", "lm.token": "访问令牌", "lm.none": "不需要账号",
   "idp.google": "Google", "idp.apple": "Apple", "idp.microsoft": "Microsoft", "idp.facebook": "Facebook", "idp.github": "GitHub", "idp.linkedin": "LinkedIn",

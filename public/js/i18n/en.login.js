@@ -1,6 +1,6 @@
 // How you sign in: methods, providers, extra verification, the new credential kinds. Used by the portal form and the integration credential form.
 export const enLogin = {
-  "login.section": "Sign-in", "login.method": "How you sign in", "login.idp": "Provider", "login.idpOther": "Provider name", "secret.group": "Encrypted details", "login.mfaNone": "No extra verification",
+  "login.section": "Sign-in", "pref.mostUsed": "Links shown in Most used", "pref.mostUsedHint": "How many of your most-opened portals appear in Most used (Portals page and Today). Only links you have opened count, and older use fades over time, so the list does not keep growing. Saved on this device.", "login.method": "How you sign in", "login.idp": "Provider", "login.idpOther": "Provider name", "secret.group": "Encrypted details", "login.mfaNone": "No extra verification",
   "lm.password": "Username & password", "lm.social": "Sign in with Google / Apple / …", "lm.sso": "Company SSO (Okta, Entra…)", "lm.email": "Email link / one-time code",
   "lm.passkey": "Passkey", "lm.token": "Access token", "lm.none": "No account needed",
   "idp.google": "Google", "idp.apple": "Apple", "idp.microsoft": "Microsoft", "idp.facebook": "Facebook", "idp.github": "GitHub", "idp.linkedin": "LinkedIn",

@@ -110,3 +110,21 @@ test("filter chips: search word + each changed dropdown, labelled and escaped; s
   assert.match(chipsInnerHtml({ q: "a<b", stage: "" }, fields), /a&lt;b[\s\S]*data-act="fclearall"/);
   assert.match(filterBarHtml({ placeholder: "s", values: { q: "" }, fields }), /class="fchips"[^>]* hidden><\/div>/);   // no chips: row hidden
 });
+
+import { hueMap, hueAttr, hueOfLink, HUES } from "../public/js/core/groupHue.js";
+import { normCap, mostUsedCap, DEFAULT_CAP } from "../public/js/core/prefs.js";
+
+test("group tints follow the group order, sub-groups use their parent's, unknown keys have none", () => {
+  const groups = [{ id: "b", name_en: "B", sort: 2 }, { id: "a", name_en: "A", sort: 1 }, { id: "a1", name_en: "A1", parent_id: "a", sort: 1 }];
+  const m = hueMap(groups);
+  assert.equal(m.get("a"), 1); assert.equal(m.get("b"), 2); assert.equal(m.has("a1"), false);
+  assert.equal(hueAttr(m, "name:Legacy"), "");
+  assert.equal(hueOfLink(m, { group_id: "a1" }, groups), ' data-hue="1"');
+  const many = Array.from({ length: HUES + 2 }, (_, i) => ({ id: `g${i}`, name_en: `G${i}`, sort: i }));
+  assert.equal(hueMap(many).get(`g${HUES}`), 1);   // colours repeat only after all of them are used
+});
+
+test("most-used cap: only the offered numbers, otherwise the default (no browser storage here: the default)", () => {
+  assert.equal(normCap("20"), 20); assert.equal(normCap(7), DEFAULT_CAP); assert.equal(normCap(null), DEFAULT_CAP);
+  assert.equal(mostUsedCap(), DEFAULT_CAP);
+});
