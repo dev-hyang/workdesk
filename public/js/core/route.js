@@ -41,7 +41,7 @@ export function subTab(route, party) {
   if (route.name === "list") return route.kind === "vendor" ? "vendors" : "clients";
   if (route.name === "integration") return party?.kind === "vendor" ? "vendors" : "clients";
   if (route.name === "party") return party?.kind === "vendor" ? "vendors" : "clients";
-  if (route.name === "vaults") return "vaults";
-  if (["settings", "enum-names", "accounts", "cloud"].includes(route.name)) return "settings";
+  if (route.name === "vaults" || route.name === "accounts") return "vaults";   // my accounts live under Vaults
+  if (["settings", "enum-names", "cloud"].includes(route.name)) return "settings";
   return "";
 }

@@ -9,6 +9,7 @@ import { badge, btn, kvLine, urlLine } from "./detailParts.js";
 import { itemForm } from "./itemForms.js";
 import { ENV_TONE } from "./enums.js";
 import { fabHtml } from "./fab.js";
+import { vaultTabsHtml } from "./vaultTabs.js";
 
 // Module-level so tab + search survive re-renders (e.g. after saving).
 const view = { kind: "account", q: "" };
@@ -30,7 +31,8 @@ function paint(root) {
 
 export function renderItems(root) {
   const tab = (k, label) => `<button type="button" class="ui-btn" data-tone="${view.kind === k ? "primary" : "ghost"}" data-act="tab" data-kind="${k}" aria-pressed="${view.kind === k}">${esc(label)}</button>`;
-  root.innerHTML = `<div class="page-head"><h1>${esc(t("items.title"))}</h1><button type="button" class="ui-btn hide-phone" data-tone="primary" data-act="new-item">+ ${esc(t("common.new"))}</button></div>
+  root.innerHTML = `<div class="page-head"><h1>${esc(t("int.vaults"))}</h1><button type="button" class="ui-btn hide-phone" data-tone="primary" data-act="new-item">+ ${esc(t("common.new"))}</button></div>
+    ${vaultTabsHtml("mine")}
     <div class="seg">${tab("account", t("items.tabAccounts"))}${tab("db", t("items.tabDbs"))}</div>
     <input class="q big" type="search" id="iq" value="${esc(view.q)}" placeholder="${esc(t("items.search"))}" aria-label="${esc(t("items.search"))}" autocomplete="off">
     <p class="muted local-note">🔒 ${esc(t("items.localOnly"))}</p><ul class="items" id="items"></ul>${fabHtml("new-item")}`;

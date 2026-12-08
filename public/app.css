@@ -349,3 +349,4 @@ ul.ilinks{background:none;border:0;border-radius:0;overflow:visible;display:grid
   .ui-seq[data-variant="bar"] .ui-seq-n{flex:none;align-self:center}
   #main:has(.ui-seq[data-variant="bar"]){padding-bottom:96px}
 }
+.vtabs a.ui-btn{text-decoration:none;min-height:44px}

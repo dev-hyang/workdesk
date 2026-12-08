@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-07.6", title: { zh: "保险库多了「我的账号与数据库」：记录网址、登录账号和密码，不必属于任何客户", en: "Vaults gets My accounts & databases: keep a URL, login and password that belong to no client" }, items: [
+    { k: "new", zh: "保险库页顶部有两个标签：客户 / 供应商凭证，和「我的账号与数据库」。后者用来存自己的测试账号（比如内部门户），带网址、账号、密码，不用挂在客户下面。", en: "Vaults now has two tabs: client / vendor credentials, and My accounts & databases for your own test accounts (an internal portal, say): URL, login and password, no client needed." },
+    { k: "better", zh: "「我的账号与数据库」只保存在这台电脑上（和之前一样，不上云）；网页版不显示这个标签。", en: "My accounts & databases stay on this computer only, as before; the web version does not show the tab." },
+  ] },
   { v: "2026-12-07.5", title: { zh: "今日页新增「快速添加」：链接、客户、供应商、集成、凭证、我的账号一键新建", en: "Today gets Quick add: new link, client, vendor, integration, credential or personal account in one tap" }, items: [
     { k: "new", zh: "今日页搜索框下面多了一排「快速添加」：链接、客户、供应商、集成、凭证、我的账号。", en: "A Quick add row under the search box on Today: link, client, vendor, integration, credential, my account." },
     { k: "better", zh: "集成和凭证要先选是哪个客户 / 供应商，选好再继续，不用先跑到客户页面。", en: "For an integration or credential you pick the client / vendor right there, no need to open its page first." },

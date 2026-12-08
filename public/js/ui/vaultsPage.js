@@ -10,6 +10,7 @@ import { revealInto, hideBox, copySecret, secretBoxHtml } from "./credView.js";
 import { credForm } from "./forms.js";
 import { filterBarHtml, syncFilterBar } from "./filterBar.js";
 import { ENVS, ENV_TONE } from "./enums.js";
+import { vaultTabsHtml } from "./vaultTabs.js";
 
 // Module-level so search + filters survive re-renders; `eye` resets when the vault locks.
 const view = { q: "", kind: "", env: "", eye: false };
@@ -45,6 +46,7 @@ export function renderVaults(root, partyId = "") {
   root._partyId = partyId;
   const party = partyId && partyById(partyId);
   root.innerHTML = `<div class="page-head"><h1>${esc(t("int.vaults"))}</h1></div>
+    ${vaultTabsHtml("creds")}
     ${party ? `<p class="scope"><span>${esc(t("vaults.only", { name: party.name }))}</span> <a href="#/int/vaults">${esc(t("vaults.showAll"))}</a></p>` : ""}
     ${filterBarHtml({ placeholder: t("vaults.search"), values: view, fields: fieldsFor(), extra: eyeHtml() })}
     <small id="count" aria-live="polite"></small><ul class="items" id="items"></ul>`;

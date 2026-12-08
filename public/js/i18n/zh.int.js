@@ -81,5 +81,6 @@ export const zhInt = {
   "side.allLinks": "全部链接", "side.collapse": "收起菜单", "side.expand": "展开菜单",
   "qa.title": "快速添加", "qa.link": "链接", "qa.client": "客户", "qa.vendor": "供应商", "qa.integration": "集成", "qa.cred": "凭证", "qa.account": "我的账号",
   "qa.pick.integration": "为哪个客户 / 供应商添加集成？", "qa.pick.cred": "为哪个客户 / 供应商添加凭证？", "qa.go": "继续", "qa.noParty": "请先添加一个客户或供应商。",
+  "vtab.creds": "客户 / 供应商凭证", "vtab.mine": "我的账号与数据库",
   "today.overview": "概览", "today.more": "另外 {n} 个 ›"
 };
