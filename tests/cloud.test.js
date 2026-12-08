@@ -44,14 +44,15 @@ test("sync end to end: push, pull newer, local delete is not resurrected, then i
   await call("PUT", "/api/sync/row/party/p1", { kind: "client", name: "Acme", created_at: "2020-01-01 00:00:00", updated_at: "2020-01-01 00:00:00" });
   await call("PUT", "/api/contact/k1", { party_id: "p1", side: "party", full_name: "Dana" });
   await call("PUT", "/api/credential/c1", { party_id: "p1", kind: "basic", label: "x", secret_enc: CIPHER });
-  await call("PUT", "/api/vault_item/v1", { kind: "db", label: "Dev DB", secret_enc: CIPHER });   // local-only
+  await call("PUT", "/api/vault_item/v1", { kind: "db", label: "Dev DB", secret_enc: CIPHER });   // personal DB connection: syncs as ciphertext
   await call("PUT", "/api/meta/plan_url", { value: "https://notion.example.test/report" });
 
   let s = await runSync({ local, cloudDb });
-  assert.equal(s.toCloud, 4 + 5 + 11 + 8 + 4 + 1);   // the first employer + party + contact + credential + plan_url + the 5 default link groups + their 11 default sub-groups + the 8 default status names + 4 more default tenant statuses
+  assert.equal(s.toCloud, 4 + 5 + 11 + 8 + 4 + 1 + 1);   // the first employer + party + contact + credential + plan_url + the 5 default link groups + their 11 default sub-groups + the 8 default status names + 4 more default tenant statuses
   assert.deepEqual(idsOf(sb, "party"), ["p1"]);
   assert.equal(idsOf(sb, "credential").length, 1);
-  assert.equal(Object.keys(sb.tables).some((t) => t.includes("vault_item")), false, "personal accounts / DB connections must never reach the cloud");
+  assert.deepEqual(idsOf(sb, "vault_item"), ["v1"]);
+  assert.equal(sb.tables.ws_vault_item.get("v1").secret_enc, CIPHER, "only ciphertext is in the cloud");
   assert.equal(sb.tables.ws_meta.get("plan_url").value, "https://notion.example.test/report");
   assert.deepEqual(await runSync({ local, cloudDb }), { toCloud: 0, toLocal: 0, deletedInCloud: 0, deletedLocally: 0 });
 
@@ -95,8 +96,8 @@ test("sync aborts without changing anything when the two sides have different va
   assert.equal(sb.tables.ws_meta.get("vault").value, vaultB, "cloud vault untouched");
 });
 
-test("server: sync endpoints refuse local-only tables and keep timestamps", async () => {
-  const bad = await fetch(base + "/api/sync/row/vault_item/v9", { method: "PUT", headers: H, body: JSON.stringify({ kind: "db", label: "x", created_at: "2026-01-01 00:00:00", updated_at: "2026-01-01 00:00:00" }) });
+test("server: sync endpoints refuse tables that are not synced and keep timestamps", async () => {
+  const bad = await fetch(base + "/api/sync/row/usage/v9", { method: "PUT", headers: H, body: JSON.stringify({ ref_type: "link", created_at: "2026-01-01 00:00:00", updated_at: "2026-01-01 00:00:00" }) });
   assert.equal(bad.status, 404);
   const noStamps = await fetch(base + "/api/sync/row/party/s1", { method: "PUT", headers: H, body: JSON.stringify({ kind: "client", name: "x" }) });
   assert.equal(noStamps.status, 400);

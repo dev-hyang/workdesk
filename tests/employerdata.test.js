@@ -13,7 +13,7 @@ test("erase order: children before their parents, sub-groups before their group,
   const at = (id) => order.indexOf(id);
   assert.ok(at("s1") < at("i1") && at("i1") < at("p1") && at("c1") < at("p1"));
   assert.ok(at("l1") < at("g") && at("g2") < at("g"));
-  assert.ok(at("v1") === 0, "local-only vault items go first");
+  assert.ok(at("v1") >= 0, "personal accounts are erased with the employer");
   assert.equal(eraseOrder({ workspace: [{ id: "w" }] }).length, 0);
 });
 

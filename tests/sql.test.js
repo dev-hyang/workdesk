@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 
 const DIR = join(import.meta.dirname, "..", "supabase", "migrations");
-const MIGRATION = join(DIR, "001_workdesk_cloud.sql"), MIGRATION2 = join(DIR, "002_party_stage_platform.sql"), MIGRATION3 = join(DIR, "003_signin_log.sql"), MIGRATION4 = join(DIR, "004_link_groups.sql"), MIGRATION5 = join(DIR, "005_tenant_mapping.sql"), MIGRATION6 = join(DIR, "006_integrations.sql"), MIGRATION7 = join(DIR, "007_integration_items.sql"), MIGRATION8 = join(DIR, "008_link_note.sql"), MIGRATION9 = join(DIR, "009_link_subgroups.sql"), MIGRATION10 = join(DIR, "010_contact_address_notes.sql"), MIGRATION11 = join(DIR, "011_contact_map.sql"), MIGRATION15 = join(DIR, "015_tenant_type.sql"), MIGRATION16 = join(DIR, "016_credential_map.sql"), MIGRATION17 = join(DIR, "017_environment_map.sql"), MIGRATION18 = join(DIR, "018_workspaces.sql");
+const MIGRATION = join(DIR, "001_workdesk_cloud.sql"), MIGRATION2 = join(DIR, "002_party_stage_platform.sql"), MIGRATION3 = join(DIR, "003_signin_log.sql"), MIGRATION4 = join(DIR, "004_link_groups.sql"), MIGRATION5 = join(DIR, "005_tenant_mapping.sql"), MIGRATION6 = join(DIR, "006_integrations.sql"), MIGRATION7 = join(DIR, "007_integration_items.sql"), MIGRATION8 = join(DIR, "008_link_note.sql"), MIGRATION9 = join(DIR, "009_link_subgroups.sql"), MIGRATION10 = join(DIR, "010_contact_address_notes.sql"), MIGRATION11 = join(DIR, "011_contact_map.sql"), MIGRATION15 = join(DIR, "015_tenant_type.sql"), MIGRATION16 = join(DIR, "016_credential_map.sql"), MIGRATION17 = join(DIR, "017_environment_map.sql"), MIGRATION18 = join(DIR, "018_workspaces.sql"), MIGRATION19 = join(DIR, "019_vault_item.sql");
 const skip = !existsSync(MIGRATION) && "supabase/migrations/001_workdesk_cloud.sql not present (git-ignored, local only)";
 const OWNER = "11111111-1111-1111-1111-111111111111", OTHER = "22222222-2222-2222-2222-222222222222";
 const CIPHER = "v1.AAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAA";
@@ -40,6 +40,7 @@ before(async () => {
   if (existsSync(MIGRATION16)) { await db.exec(readFileSync(MIGRATION16, "utf8")); await db.exec(readFileSync(MIGRATION16, "utf8")); }   // and 016 (credential.map_id)
   if (existsSync(MIGRATION17)) { await db.exec(readFileSync(MIGRATION17, "utf8")); await db.exec(readFileSync(MIGRATION17, "utf8")); }   // and 017 (environment.map_id, one per scope and type)
   if (existsSync(MIGRATION18)) { await db.exec(readFileSync(MIGRATION18, "utf8")); await db.exec(readFileSync(MIGRATION18, "utf8")); }   // and 018 (employers)
+  if (existsSync(MIGRATION19)) { await db.exec(readFileSync(MIGRATION19, "utf8")); await db.exec(readFileSync(MIGRATION19, "utf8")); }   // and 019 (personal accounts / DB connections)
 });
 after(async () => { await db?.close(); });
 
@@ -215,9 +216,18 @@ test("integration items: owner with MFA only; kinds, types and URLs are checked;
   });
 });
 
-test("no table exists for local-only data", { skip }, async () => {
-  const r = await db.query("select table_name from information_schema.tables where table_schema = 'public' and (table_name like 'ws\_%vault%' or table_name like 'ws\_%account%' or table_name like 'ws\_%db%')");
-  assert.equal(r.rows.length, 0);
+test("019: personal accounts / DB connections take ciphertext only, owner + aal2 only, no anon", { skip: skip || !existsSync(MIGRATION19) }, async () => {
+  await db.exec(`insert into public.ws_owner (user_id) values ('${OWNER}') on conflict do nothing`);
+  await as("authenticated", OWNER, "aal2", async () => {
+    await assert.rejects(() => db.query("insert into public.ws_vault_item (id, kind, label, secret_enc) values ('v0','account','x','hunter2')"), /check constraint/);
+    await assert.rejects(() => db.query("insert into public.ws_vault_item (id, kind, label) values ('v0','nope','x')"), /check constraint/);
+    await db.query("insert into public.ws_vault_item (id, kind, label, url, username, secret_enc) values ('v1','account','Honeymoon hotel','https://hotel.example.test','me', $1)", [CIPHER]);
+    assert.equal(await count("ws_vault_item"), 1);
+  });
+  await as("authenticated", OWNER, "aal1", async () => assert.equal(await count("ws_vault_item"), 0));
+  await as("authenticated", OTHER, "aal2", async () => assert.equal(await count("ws_vault_item"), 0));
+  await as("anon", null, null, async () => { await assert.rejects(() => db.query("select * from public.ws_vault_item"), /permission denied/); });
+  await as("authenticated", OWNER, "aal2", async () => { await db.query("delete from public.ws_vault_item where id = 'v1'"); });   // later tests still need the owner row
 });
 
 test("014: party email / address move into notes, the columns go, and the migration can run twice", { skip: skip || !existsSync(join(DIR, "014_drop_party_email_address.sql")) }, async () => {

@@ -22,7 +22,7 @@ test("old usage table with CHECK is rebuilt and keeps its rows", () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-test("personal accounts / DB connections are flagged local-only", () => assert.deepEqual(LOCAL_ONLY_TABLES, ["vault_item"]));
+test("no table is local-only any more: personal accounts / DB connections sync as ciphertext", () => assert.deepEqual(LOCAL_ONLY_TABLES, []));
 
 import { notesWithContact } from "../server/migratePartyContact.js";
 

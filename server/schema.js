@@ -18,11 +18,11 @@ export const TABLES = {
   credential: ["party_id", "environment_id", "map_id", "kind", "label", "username", "client_id", "secret_enc", "expires_on", "last_verified", "notes"],
 };
 
-/** Tables that must NEVER be synced to a cloud copy (personal test accounts, DB connections). Read by the future cloud-sync code. */
-export const LOCAL_ONLY_TABLES = ["vault_item"];
+/** Tables that must NEVER be synced to a cloud copy (none today: personal accounts / DB connections sync as ciphertext since 019). The mechanism stays for any future table. */
+export const LOCAL_ONLY_TABLES = [];
 
 /** Tables mirrored to the cloud, parents before children (apply order). Never includes LOCAL_ONLY_TABLES. */
-export const SYNC_TABLES = ["workspace", "party", "link_group", "quick_link", "trace", "enum_option", "tenant_map", "environment", "credential", "contact", "integration", "integration_step", "integration_item"];
+export const SYNC_TABLES = ["workspace", "vault_item", "party", "link_group", "quick_link", "trace", "enum_option", "tenant_map", "environment", "credential", "contact", "integration", "integration_step", "integration_item"];
 /** Settings rows (meta) that are synced. The vault entry is write-once: see public/js/cloud/plan.js. */
 export const SYNC_META_KEYS = ["vault", "plan_url", "jira_base"];
 

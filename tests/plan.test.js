@@ -8,7 +8,7 @@ const row = (id, updated_at, extra = {}) => ({ id, updated_at, created_at: "2026
 const none = new Map();
 const tomb = (id, deleted_at) => new Map([[id, { tbl: "t", id, deleted_at }]]);
 
-test("client and server agree on what is synced; local-only tables never are", () => {
+test("client and server agree on what is synced; a table flagged local-only never is", () => {
   assert.deepEqual(SYNC_TABLES, SERVER_TABLES);
   assert.deepEqual(SYNC_META_KEYS, SERVER_META);
   for (const t of LOCAL_ONLY_TABLES) assert.ok(!SYNC_TABLES.includes(t), t);

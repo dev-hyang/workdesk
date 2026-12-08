@@ -2,7 +2,7 @@
 import { loadAll, deleteRow } from "./api.js";
 import { SYNC_TABLES } from "../cloud/tables.js";
 
-const CHILDREN_FIRST = ["vault_item", ...[...SYNC_TABLES].reverse().filter((t) => t !== "workspace")];
+const CHILDREN_FIRST = [...SYNC_TABLES].reverse().filter((t) => t !== "workspace");
 
 /** [[table, id], ...] in an order that never leaves a child behind its parent (sub-groups before their group). */
 export function eraseOrder(slice) {
@@ -18,7 +18,7 @@ export function eraseOrder(slice) {
 /** The employer's rows as one JSON text. Secrets stay as ciphertext, exactly as stored. */
 export function exportText(workspace, slice) {
   const tables = {};
-  for (const t of ["vault_item", ...SYNC_TABLES.filter((x) => x !== "workspace")]) tables[t] = slice[t] || [];
+  for (const t of SYNC_TABLES.filter((x) => x !== "workspace")) tables[t] = slice[t] || [];
   return JSON.stringify({ app: "workdesk", exported_at: new Date().toISOString(), employer: workspace, tables }, null, 2);
 }
 

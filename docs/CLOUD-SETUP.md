@@ -9,9 +9,9 @@ Step 6 (publish) is a manual workflow run; enrolling your authenticator happens 
 
 | In the cloud (ws_ tables) | Never in the cloud |
 |---|---|
-| clients/vendors/internal parties, contacts, environments | personal test accounts and DB connections (`vault_item`) |
-| credentials, **only as ciphertext** (encrypted in your browser) | production credentials: keep them in the local-only Accounts & DBs page |
-| quick links, development trace, report link, Jira base | your vault passphrase (never stored anywhere) |
+| clients/vendors/internal parties, contacts, environments | your vault passphrase and any decrypted secret (never stored anywhere) |
+| credentials and personal accounts / DB connections (`vault_item`), **only as ciphertext** (encrypted in your browser) | any decrypted password, token or connection string |
+| quick links, development trace, report link, Jira base | the Supabase service_role / secret key or database password |
 
 Access = your user **and** a login that passed MFA (`aal2`) **and** row-level security. Without all three the tables return nothing.
 

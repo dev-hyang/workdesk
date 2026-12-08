@@ -28,7 +28,7 @@ Use `localhost` rather than `127.0.0.1` in the browser if your Chrome policy blo
 ## Accounts & DBs
 
 Personal test accounts (login URL, tenant, username, password/token) and DB connections (engine, host, port, database, username, password / full connection string).
-Secrets are encrypted like client credentials. These records are **local-only** (`LOCAL_ONLY_TABLES` in `server/schema.js`): the future cloud sync must skip them.
+Secrets are encrypted like client credentials (in the browser, ciphertext only). These records sync to the cloud like client credentials (`ws_vault_item`, migration 019).
 Search is fuzzy over label, tenant, host, database, username; opening, copying or revealing an item counts toward ranking.
 
 ## Development trace

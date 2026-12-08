@@ -1,17 +1,17 @@
 // Backend used when the app runs from the web (GitHub Pages / phone): the same functions as core/api-local.js, but on Supabase.
-// Personal accounts / DB connections do not exist here: they are local-only by design.
+// Personal accounts / DB connections are here too (ws_vault_item): their secrets are ciphertext, opened only in the browser with the vault passphrase.
 import { getCloud } from "./client.js";
 import { SYNC_TABLES } from "./tables.js";
 import { scopeSnapshot } from "../core/scope.js";
 import { storedWorkspace } from "../core/workspace.js";
 
 const db = async () => (await getCloud()).db;
-const guard = (table) => { if (!SYNC_TABLES.includes(table)) throw new Error("Not available in the cloud (local-only data)"); };
+const guard = (table) => { if (!SYNC_TABLES.includes(table)) throw new Error("Not available in the cloud (local-only data)"); };   // the guard stays for any future local-only table
 
 export const appApi = {
   async loadAll(ws = storedWorkspace()) {
     const d = await db();
-    const all = { ...(await d.fetchSnapshot()), vault_item: [], usage: await d.loadUsage() };
+    const all = { ...(await d.fetchSnapshot()), usage: await d.loadUsage() };
     const current = (all.workspace.find((w) => w.id === ws) || all.workspace[0])?.id || "";
     return current ? { ...scopeSnapshot(all, current), current } : { ...all, current };
   },

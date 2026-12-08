@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-07.14", title: { zh: "我的账号与数据库连接可以同步到云端（密码仍只以密文保存）", en: "Personal accounts and database connections can sync to the cloud (passwords stay ciphertext only)" }, items: [
+    { k: "new", zh: "「我的账号与数据库」不再只留在本机：同步后云端也有一份，网页版页面随后的版本会加入。", en: "My accounts and databases no longer stay on this computer only: sync now keeps a copy in the cloud, and the web page for them comes in the next version." },
+    { k: "better", zh: "密码、令牌、连接串在浏览器里加密后才离开页面，云端和服务器只见到密文；云端表只接受密文。", en: "Passwords, tokens and connection strings are encrypted in the browser before they leave the page; the cloud and the server only see ciphertext, and the cloud table accepts nothing else." },
+  ] },
   { v: "2026-12-07.13", title: { zh: "每个雇主有自己的报告链接和 Jira 前缀；已结束的雇主只读，可导出或清除数据", en: "Each employer has its own report link and Jira prefix; an ended employer is read-only and can be exported or erased" }, items: [
     { k: "new", zh: "今日报告链接和 Jira 前缀现在属于当前雇主，换雇主就换一套（原来的设置已归入第一个雇主）。", en: "The report link and the Jira prefix now belong to the current employer; switching employer switches them (the old settings went to the first employer)." },
     { k: "new", zh: "已结束的雇主变成只读：页面顶部有提示，不能再改数据；在「我的 › 雇主」改回使用中即可恢复编辑。", en: "An ended employer is read-only: a note shows at the top and its data cannot be changed; set it back to Active in Me › Employers to edit again." },
