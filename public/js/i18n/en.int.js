@@ -92,5 +92,8 @@ export const enInt = {
   "ws.featuresHint": "Features left unticked are hidden from the menus, Today and search; their data stays and you can tick them again any time.", "today.searchLinks": "Search links…",
   "vnew.account": "Account / URL", "vnew.accountHint": "A URL, a login, a password: any of them",
   "vnew.db": "Database connection", "vnew.dbHint": "Host, database, user, connection string", "vnew.cred": "Client / vendor credential", "vnew.credHint": "Belongs to one client or vendor",
+  "ws.readOnlyErr": "This employer is Ended, so it is read-only. Set it to Active in Employers to change it.", "ws.banner": "{name} is a past employer: read-only.",
+  "ws.export": "Export", "ws.erase": "Erase data", "ws.exported": "Exported (secrets stay encrypted)", "ws.erased": "Data erased", "ws.eraseType": "Type the employer name to confirm",
+  "ws.eraseTitle": "Erase all data of {name}?", "ws.eraseMsg": "This permanently deletes the clients, vendors, links, vault items and status names of {name}, here and in the cloud. The employer stays in the list. Export first if you may need it. Type the employer name to confirm.",
   "today.overview": "Overview", "today.more": "+{n} more ›"
 };

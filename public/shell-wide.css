@@ -55,3 +55,5 @@
   .toast{left:calc(50% + var(--side-w)/2)}
   .fbar{scroll-margin-top:calc(var(--topbar-h) + 12px)}
 }
+
+@media (min-width:1200px){.ro{max-width:var(--col-w);margin:0 0 0 calc(var(--side-w) + max(0px,(100vw - var(--side-w) - var(--col-w))/2));padding:16px 32px 0}}

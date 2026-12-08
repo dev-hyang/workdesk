@@ -11,6 +11,7 @@ import { mainItems, ICONS, SUB_HREF } from "../core/navItems.js";
 import { featuresOf } from "../core/features.js";
 import { data } from "../core/state.js";
 import { renderSide } from "./sideNav.js";
+import { isReadOnly, currentOf } from "../core/workspace.js";
 import { topSearchHtml } from "./topSearch.js";
 import { workspaceMenuHtml } from "./workspaceMenu.js";
 
@@ -59,6 +60,7 @@ export function renderChrome(route, party) {
   document.getElementById("tabbar").innerHTML = tabsHtml(route);
   document.getElementById("subnav").innerHTML = subnavHtml(route, party);
   renderSide(route, party);
+  document.getElementById("ro").innerHTML = isReadOnly() ? `<p class="ro-note" role="status">🔒 ${esc(t("ws.banner", { name: currentOf(data)?.name || "" }))} <a href="#/me/employers">${esc(t("ws.title"))}</a></p>` : "";
 }
 
 function setPop(open) {

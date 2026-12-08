@@ -368,3 +368,11 @@ ul.ilinks{background:none;border:0;border-radius:0;overflow:visible;display:grid
 .vnew-t{display:grid;gap:2px}.vnew-t small{color:var(--muted)}
 .vnew-pop .qa-pick{padding:6px 8px 8px}
 @media (max-width:899px){.vnew-pop{position:fixed;left:16px;right:16px;top:auto;bottom:calc(140px + env(safe-area-inset-bottom));z-index:23;box-shadow:0 8px 28px rgba(0,0,0,.25)}}
+
+/* an ended employer is read-only: one quiet line above the page */
+.ro:empty{display:none}
+.ro{max-width:var(--page-max);margin:0 auto;padding:8px var(--page-pad) 0}
+.ro-note{margin:0;padding:10px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface-2);color:var(--ink);font-size:14px;line-height:1.4}
+.ro-note a{font-weight:600;white-space:nowrap}
+
+.items .cred-head .acts{display:flex;flex-wrap:wrap;gap:8px}   /* employer rows: Switch / Export / Erase / Edit with room between */

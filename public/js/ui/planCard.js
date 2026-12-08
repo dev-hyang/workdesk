@@ -2,7 +2,7 @@
 import { esc, safeHref, toast } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { data } from "../core/state.js";
-import { savePlanUrl } from "../core/api.js";
+import { savePlanUrl } from "../core/employerMeta.js";
 
 /** Text label on a laptop, a small icon on a phone (CSS), so the report stays one flat row. */
 const btn = (act, label, icon) => `<button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-act="${act}" aria-label="${esc(label)}" title="${esc(label)}"><span class="lbl">${esc(label)}</span><span class="ic" aria-hidden="true">${icon}</span></button>`;

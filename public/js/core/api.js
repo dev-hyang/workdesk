@@ -3,20 +3,20 @@
 import { MODE } from "./mode.js";
 import * as local from "./api-local.js";
 import { noteSave, noteDelete, noteMeta } from "./pendingWrites.js";
-import { storedWorkspace, withWorkspace } from "./workspace.js";
+import { storedWorkspace, withWorkspace, isReadOnly } from "./workspace.js";
+import { t } from "./i18n.js";
 
 let impl;
 const use = async () => (impl ??= MODE === "cloud" ? (await import("../cloud/appApi.js")).appApi : local);
 
-export const loadAll = async () => { const b = await use(); return MODE === "cloud" ? b.loadAll() : b.loadAll(storedWorkspace() || "first"); };   // the web scopes by employer itself
+/** ws = another employer's id (export / erase); default = the current one. */
+export const loadAll = async (ws) => { const b = await use(); return MODE === "cloud" ? b.loadAll(ws) : b.loadAll(ws || storedWorkspace() || "first"); };
+const writable = (table, force) => { if (isReadOnly() && table !== "workspace" && !force) throw new Error(t("ws.readOnlyErr")); };   // an ended employer is read-only (its own row stays editable, to reopen it)
 /** Only the named tables (web: one parallel request each). Local mode has no per-table call and returns everything. */
 export const loadTables = async (names) => { const b = await use(); return b.loadTables ? b.loadTables(names) : b.loadAll(); };
-export const saveRow = async (table, id, data) => { const row = await (await use()).saveRow(table, id, MODE === "cloud" ? data : withWorkspace(table, data)); noteSave(table, row?.id ? row : null); return row; };
-export const deleteRow = async (table, id) => { await (await use()).deleteRow(table, id); noteDelete(table, id); };
-/** Save (or clear, with "") the link to today's report. */
-export const savePlanUrl = async (value) => { await (await use()).savePlanUrl(value); noteMeta("plan_url", value); };
-/** Save (or clear, with "") the Jira base URL used to turn ticket keys into links. */
-export const saveJiraBase = async (value) => { await (await use()).saveJiraBase(value); noteMeta("jira_base", value); };
+export const saveRow = async (table, id, data) => { writable(table); const row = await (await use()).saveRow(table, id, MODE === "cloud" ? data : withWorkspace(table, data)); noteSave(table, row?.id ? row : null); return row; };
+/** force: erasing an ended employer's data. */
+export const deleteRow = async (table, id, { force = false } = {}) => { writable(table, force); await (await use()).deleteRow(table, id); noteDelete(table, id); };
 export const saveVaultMeta = async (value) => { await (await use()).saveVaultMeta(value); noteMeta("vault", value); };
 /** Fire-and-forget: count one open of a link/party/item for the "most used" ranking. */
 export const recordUsage = (type, id) => { use().then((b) => b.recordUsage(type, id)).catch(() => {}); };

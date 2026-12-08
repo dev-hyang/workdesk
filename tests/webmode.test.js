@@ -3,6 +3,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createCloudDb } from "../public/js/cloud/db.js";
 import { setCloudForTests } from "../public/js/cloud/client.js";
+import { setReadOnly } from "../public/js/core/workspace.js";
 import { createFakeSupabase } from "./helpers/fakeSupabase.js";
 
 const PK = { ws_usage: ["ref_type", "ref_id"], ws_tombstone: ["tbl", "id"], ws_meta: ["key"] };
@@ -33,12 +34,14 @@ test("web mode: save, load, delete go to the cloud tables; personal accounts are
   assert.equal(sb.tables.ws_tombstone.get("party|p1").tbl, "party");
 });
 
-test("web mode: settings and usage", async () => {
-  await api.savePlanUrl("https://notion.example.test/r");
-  assert.equal(sb.tables.ws_meta.get("plan_url").value, "https://notion.example.test/r");
-  await api.savePlanUrl("");
-  assert.equal(sb.tables.ws_meta.has("plan_url"), false);
-  await api.saveJiraBase("https://jira.example.test/browse/");
+test("web mode: the report link and Jira base are saved on the employer, and usage counts", async () => {
+  await api.saveRow("workspace", "w1", { name: "Acme", status: "active", features: ["links"], plan_url: "https://notion.example.test/r", jira_base: null });
+  assert.equal(sb.tables.ws_workspace.get("w1").plan_url, "https://notion.example.test/r");
+  assert.equal(sb.tables.ws_meta.has("plan_url"), false, "no longer a global setting");
+  setReadOnly(true);   // what state.js does for an ended employer
+  await assert.rejects(() => api.saveRow("party", "p9", { name: "x", kind: "client" }), /read-only|只读/, "an ended employer cannot be changed");
+  await api.saveRow("workspace", "w1", { name: "Acme", status: "active", features: ["links"], plan_url: null, jira_base: null });   // its own row stays editable, to reopen it
+  setReadOnly(false);
   api.recordUsage("link", "l1");
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(sb.tables.ws_usage.get("link|l1").count, 1);

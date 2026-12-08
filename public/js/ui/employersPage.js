@@ -6,9 +6,10 @@ import { badge, btn } from "./detailParts.js";
 import { employerForm } from "./employerForms.js";
 import { goToWorkspace } from "./workspaceMenu.js";
 import { fabHtml } from "./fab.js";
+import { doExport, askErase } from "./employerEnded.js";
 
 const row = (w) => `<li class="card item"><div class="cred-head"><span class="item-title"><strong>${esc(w.name)}</strong>${badge(w.status === "ended" ? "neutral" : "ok", t(w.status === "ended" ? "ws.ended" : "ws.active"), 'data-size="sm"')}${w.id === data.current ? badge("accent", t("ws.current"), 'data-size="sm"') : ""}</span>
-  <span class="acts">${w.id === data.current ? "" : btn("ws-go", t("ws.switch"), `data-id="${esc(w.id)}"`)}${btn("ws-edit", t("common.edit"), `data-id="${esc(w.id)}"`, "ghost")}</span></div></li>`;
+  <span class="acts">${w.id === data.current ? "" : btn("ws-go", t("ws.switch"), `data-id="${esc(w.id)}"`)}${w.status === "ended" ? btn("ws-export", t("ws.export"), `data-id="${esc(w.id)}"`, "ghost") + btn("ws-erase", t("ws.erase"), `data-id="${esc(w.id)}"`, "ghost") : ""}${btn("ws-edit", t("common.edit"), `data-id="${esc(w.id)}"`, "ghost")}</span></div></li>`;
 
 export function renderEmployers(root) {
   root.innerHTML = `<div class="page-head"><h1>${esc(t("ws.title"))}</h1><button type="button" class="ui-btn hide-phone" data-tone="primary" data-act="ws-add">+ ${esc(t("ws.new"))}</button></div>
@@ -21,5 +22,7 @@ export function renderEmployers(root) {
     if (b.dataset.act === "ws-add") employerForm();
     if (b.dataset.act === "ws-edit") employerForm(w);
     if (b.dataset.act === "ws-go") goToWorkspace(w.id);
+    if (b.dataset.act === "ws-export") doExport(w);
+    if (b.dataset.act === "ws-erase") askErase(w);
   };
 }

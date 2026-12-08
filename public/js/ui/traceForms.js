@@ -1,6 +1,7 @@
 import { t } from "../core/i18n.js";
 import { uuid } from "../core/util.js";
-import { saveRow, deleteRow, saveJiraBase } from "../core/api.js";
+import { saveRow, deleteRow } from "../core/api.js";
+import { saveJiraBase } from "../core/employerMeta.js";
 import { data } from "../core/state.js";
 import { openForm } from "./formKit.js";
 import { changed } from "./forms.js";

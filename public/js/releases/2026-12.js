@@ -2,6 +2,11 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-07.13", title: { zh: "每个雇主有自己的报告链接和 Jira 前缀；已结束的雇主只读，可导出或清除数据", en: "Each employer has its own report link and Jira prefix; an ended employer is read-only and can be exported or erased" }, items: [
+    { k: "new", zh: "今日报告链接和 Jira 前缀现在属于当前雇主，换雇主就换一套（原来的设置已归入第一个雇主）。", en: "The report link and the Jira prefix now belong to the current employer; switching employer switches them (the old settings went to the first employer)." },
+    { k: "new", zh: "已结束的雇主变成只读：页面顶部有提示，不能再改数据；在「我的 › 雇主」改回使用中即可恢复编辑。", en: "An ended employer is read-only: a note shows at the top and its data cannot be changed; set it back to Active in Me › Employers to edit again." },
+    { k: "new", zh: "已结束的雇主可以「导出」成一个文件（密码仍是加密的），也可以「清除数据」（要输入雇主名称确认，本机和云端一起删除）。", en: "An ended employer can be exported to one file (secrets stay encrypted) or have its data erased (type the employer name to confirm; removed here and in the cloud)." },
+  ] },
   { v: "2026-12-07.12", title: { zh: "网页版也能用多个雇主：同步会带上所有雇主和各自的数据", en: "The web version supports several employers too: sync now carries every employer and its data" }, items: [
     { k: "new", zh: "云端现在记得每个雇主（名称、状态、功能模块、报告链接、Jira 前缀）；网页版和电脑版一样可以切换雇主、新建雇主。", en: "The cloud now keeps every employer (name, status, modules, report link, Jira prefix); the web version can switch and add employers like the computer version." },
     { k: "better", zh: "同步不再只带第一个雇主，所有雇主的客户、链接、状态名都会同步，并保持各自分开。", en: "Sync no longer carries only the first employer: every employer's clients, links and status names sync and stay separate." },

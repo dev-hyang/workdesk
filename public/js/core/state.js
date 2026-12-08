@@ -1,7 +1,7 @@
 import { loadAll, loadTables } from "./api.js";
 import { MODE } from "./mode.js";
 import { applyPending, clearPending } from "./pendingWrites.js";
-import { rememberWorkspace } from "./workspace.js";
+import { rememberWorkspace, setReadOnly, overlayMeta, currentOf } from "./workspace.js";
 
 /** In-memory copy of the tables the current page needs; the UI reads from here and calls refresh() after writes.
  *  Local mode loads everything in one call (the server is on this computer); the web loads per page, see core/pageTables.js. */
@@ -13,6 +13,8 @@ const loaded = new Set();
 function adopt(snapshot) {
   Object.assign(data, snapshot);
   if (snapshot.current !== undefined) rememberWorkspace(snapshot.current);   // "" = the cloud has no employers yet: nothing to stamp
+  overlayMeta(data);
+  setReadOnly(currentOf(data)?.status === "ended");
 }
 
 /** Make another employer the current one and reload its data. */
