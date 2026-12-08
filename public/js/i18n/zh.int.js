@@ -15,7 +15,7 @@ export const zhInt = {
   "vaults.search": "搜索标签、客户或供应商、用户名…", "vaults.filter": "筛选", "vaults.empty": "还没有凭据",
   "vaults.emptyHint": "在客户或供应商页面的某个环境里添加凭据。", "vaults.only": "仅显示 {name}",
   "vaults.showAll": "显示全部", "vaults.showAllSecrets": "显示密文", "vaults.hideAll": "隐藏密文",
-  "set.intro": "辅助集成工作的设置。", "set.accountsHint": "个人测试账号与数据库连接（仅本机）", "set.cloudHint": "把客户、供应商和凭据同步到手机",
+  "set.intro": "辅助集成工作的设置。", "set.accountsHint": "个人账号与数据库连接", "set.cloudHint": "把客户、供应商和凭据同步到手机",
   "rem.title": "需要关注", "rem.expired": "已过期 {n} 天", "rem.inDays": "{n} 天后到期",
   "today.highlight": "{live} 个已上线 · {building} 个开发中 · {initiated} 个启动中",
   "me.title": "我的", "me.profile": "个人资料", "me.settings": "设置", "me.releases": "发布日志", "me.sites": "姐妹站点", "me.sitesHint": "homeworks 和 sideworks 里的其他站点。", "me.settingsEmpty": "这里暂时没有可设置的内容。",

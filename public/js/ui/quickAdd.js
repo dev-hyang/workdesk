@@ -11,10 +11,10 @@ import { itemForm } from "./itemForms.js";
 import { fabHtml } from "./fab.js";
 import { showPartyPicker, pickedParty } from "./partyPick.js";
 
-/** Shortcuts in display order. `pick` = needs a client / vendor first; `local` = only exists on this computer. */
+/** Shortcuts in display order. `pick` = needs a client / vendor first; `local` = only exists on this computer (none today). */
 const ACTIONS = [
   { k: "link", icon: "🔗", need: "links" }, { k: "client", icon: "🏢", need: "integrations" }, { k: "vendor", icon: "🔌", need: "integrations" },
-  { k: "integration", icon: "🧩", pick: true, need: "integrations" }, { k: "cred", icon: "🔐", pick: true, need: "integrations" }, { k: "account", icon: "👤", local: true, need: "vault" },
+  { k: "integration", icon: "🧩", pick: true, need: "integrations" }, { k: "cred", icon: "🔐", pick: true, need: "integrations" }, { k: "account", icon: "👤", need: "vault" },
 ];
 const visible = (features) => ACTIONS.filter((a) => (!a.local || MODE === "local") && features.includes(a.need));
 

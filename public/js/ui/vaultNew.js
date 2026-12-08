@@ -1,8 +1,7 @@
 // Vaults › New: one menu on both Vaults tabs to add any kind of entry: an account (a URL, a login, a password: any of them),
-// a database connection, or a credential of a client / vendor. A "+ New" button on a laptop, the round + on a phone.
+// a database connection, or a credential of a client / vendor. Same on this computer and on the web. A "+ New" button on a laptop, the round + on a phone.
 import { esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
-import { MODE } from "../core/mode.js";
 import { data } from "../core/state.js";
 import { featuresOf } from "../core/features.js";
 import { itemForm } from "./itemForms.js";
@@ -11,9 +10,9 @@ import { fabHtml } from "./fab.js";
 import { showPartyPicker, pickedParty } from "./partyPick.js";
 
 const OPTIONS = [
-  { k: "account", icon: "👤", need: "vault", local: true }, { k: "db", icon: "🗄️", need: "vault", local: true }, { k: "cred", icon: "🔑", need: "integrations" },
+  { k: "account", icon: "👤", need: "vault" }, { k: "db", icon: "🗄️", need: "vault" }, { k: "cred", icon: "🔑", need: "integrations" },
 ];
-const options = () => { const f = featuresOf(data); return OPTIONS.filter((o) => f.includes(o.need) && (!o.local || MODE === "local")); };
+const options = () => { const f = featuresOf(data); return OPTIONS.filter((o) => f.includes(o.need)); };
 
 /** Page header with the New button (and its menu); the round + for phones goes after the page content. */
 export function vaultHeadHtml() {

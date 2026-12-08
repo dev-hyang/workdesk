@@ -8,7 +8,7 @@ export const SUB_HREF = { clients: "#/int/clients", vendors: "#/int/vendors", se
 export function mainItems(features = FEATURES, mode = "local") {
   const items = [["today", "#/", "nav.today"]];
   if (features.includes("links")) items.push(["links", "#/links", "nav.links"]);
-  if (vaultVisible(features, mode)) items.push(["vault", features.includes("integrations") ? "#/int/vaults" : "#/accounts", "int.vaults"]);
+  if (vaultVisible(features)) items.push(["vault", features.includes("integrations") ? "#/int/vaults" : "#/accounts", "int.vaults"]);
   if (features.includes("integrations")) items.push(["integrations", "#/int/clients", "nav.integrations"]);
   return items;
 }

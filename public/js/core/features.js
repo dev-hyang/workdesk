@@ -8,5 +8,5 @@ export function featuresOf(data) {
   return Array.isArray(w?.features) ? w.features.filter((f) => FEATURES.includes(f)) : FEATURES;
 }
 
-/** The Vaults menu needs the vault module, and something to show: my accounts live only on this computer, credentials belong to clients / vendors. */
-export const vaultVisible = (features, mode) => features.includes("vault") && (mode === "local" || features.includes("integrations"));
+/** The Vaults menu needs the vault module: my accounts exist on this computer and on the web, credentials belong to clients / vendors. */
+export const vaultVisible = (features) => features.includes("vault");

@@ -15,7 +15,7 @@ export const enInt = {
   "vaults.search": "Search label, client or vendor, username…", "vaults.filter": "Filter", "vaults.empty": "No credentials yet",
   "vaults.emptyHint": "Credentials are added on a client or vendor page, inside an environment.", "vaults.only": "Showing only {name}",
   "vaults.showAll": "Show all", "vaults.showAllSecrets": "Show secrets", "vaults.hideAll": "Hide secrets",
-  "set.intro": "Helpers for your integration work.", "set.accountsHint": "Personal test accounts and DB connections (this computer only)", "set.cloudHint": "Sync clients, vendors and credentials to your phone",
+  "set.intro": "Helpers for your integration work.", "set.accountsHint": "Personal accounts and DB connections", "set.cloudHint": "Sync clients, vendors and credentials to your phone",
   "rem.title": "Needs attention", "rem.expired": "expired {n}d ago", "rem.inDays": "expires in {n}d",
   "today.highlight": "{live} live · {building} building · {initiated} initiated",
   "me.title": "Me", "me.profile": "Profile", "me.settings": "Settings", "me.releases": "Release notes", "me.sites": "Sister sites", "me.sitesHint": "The other sites in homeworks and sideworks.", "me.settingsEmpty": "Nothing to set here yet.",

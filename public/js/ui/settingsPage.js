@@ -8,7 +8,7 @@ import { jiraBaseForm } from "./traceForms.js";
 const entry = (href, title, hint) => `<li class="ui-row"><a class="party-link" href="${href}"><span class="pr-main"><strong>${esc(title)}</strong><small>${esc(hint)}</small></span><span class="ui-chev" aria-hidden="true">›</span></a></li>`;
 
 export function renderSettings(root) {
-  const local = MODE === "local" ? entry("#/accounts", t("items.title"), t("set.accountsHint")) + entry("#/cloud", t("cloud.title"), t("set.cloudHint")) : "";
+  const local = entry("#/accounts", t("items.title"), t("set.accountsHint")) + (MODE === "local" ? entry("#/cloud", t("cloud.title"), t("set.cloudHint")) : "");
   root.innerHTML = `<div class="page-head"><h1>${esc(t("int.settings"))}</h1></div>
     <p class="muted">${esc(t("set.intro"))}</p>
     <ul class="list">${entry("#/int/settings/names", t("enum.title"), t("enum.hint"))}${local}

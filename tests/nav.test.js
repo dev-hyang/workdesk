@@ -33,7 +33,8 @@ test("routes: main menus, integrations tabs, old links, local-only pages", () =>
   assert.equal(parseRoute("#/clients").kind, "client");
   assert.equal(parseRoute("#/int/vaults/abc%20d").partyId, "abc d");
   assert.equal(parseRoute("#/accounts", "local").name, "accounts");
-  assert.equal(parseRoute("#/accounts", "cloud").name, "today");
+  assert.equal(parseRoute("#/accounts", "cloud").name, "accounts", "my accounts exist on the web too");
+  assert.equal(parseRoute("#/cloud", "cloud").name, "today", "sync is a local-only page");
   assert.equal(parseRoute("#/int/nope").name, "today");
   assert.deepEqual(parseRoute("#/me/profile", "cloud"), { name: "me-profile", section: "me" });
   assert.equal(parseRoute("#/me/releases", "local").name, "me-releases");

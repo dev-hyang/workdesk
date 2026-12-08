@@ -4,18 +4,18 @@ const PARTY_SET = ["party", "contact", "environment", "credential", "trace", "te
 const LINK_SET = ["link_group", "quick_link", "usage"];
 
 export const PAGE_TABLES = {
-  today: ["party", "credential", "enum_option", "integration", "integration_step", ...LINK_SET],
+  today: ["party", "credential", "vault_item", "enum_option", "integration", "integration_step", ...LINK_SET],
   links: LINK_SET,
   link: LINK_SET,
   "link-groups": LINK_SET,
   list: PARTY_SET,
   party: PARTY_SET,
   integration: PARTY_SET,
-  vaults: ["party", "environment", "tenant_map", "credential"],
+  vaults: ["party", "environment", "tenant_map", "credential", "usage"],
   settings: ["party", "enum_option", "tenant_map"],
   "enum-names": ["party", "enum_option", "tenant_map"],
   "me-profile": [], "me-settings": [], "me-releases": [], "me-employers": [],
-  accounts: [], cloud: [],
+  accounts: ["vault_item", "usage"], cloud: [],
   form: PARTY_SET,   // only when a form page is reloaded directly (no remembered origin); normally the page it was opened from decides
 };
 

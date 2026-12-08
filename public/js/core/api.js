@@ -14,7 +14,8 @@ export const loadAll = async (ws) => { const b = await use(); return MODE === "c
 const writable = (table, force) => { if (isReadOnly() && table !== "workspace" && !force) throw new Error(t("ws.readOnlyErr")); };   // an ended employer is read-only (its own row stays editable, to reopen it)
 /** Only the named tables (web: one parallel request each). Local mode has no per-table call and returns everything. */
 export const loadTables = async (names) => { const b = await use(); return b.loadTables ? b.loadTables(names) : b.loadAll(); };
-export const saveRow = async (table, id, data) => { writable(table); const row = await (await use()).saveRow(table, id, MODE === "cloud" ? data : withWorkspace(table, data)); noteSave(table, row?.id ? row : null); return row; };
+// Both modes stamp the current employer on a top-level row: without one it would be cut from every employer's view.
+export const saveRow = async (table, id, data) => { writable(table); const row = await (await use()).saveRow(table, id, withWorkspace(table, data)); noteSave(table, row?.id ? row : null); return row; };
 /** force: erasing an ended employer's data. */
 export const deleteRow = async (table, id, { force = false } = {}) => { writable(table, force); await (await use()).deleteRow(table, id); noteDelete(table, id); };
 export const saveVaultMeta = async (value) => { await (await use()).saveVaultMeta(value); noteMeta("vault", value); };

@@ -7,18 +7,19 @@
 //   #/links/groups          manage quick-link groups
 //   #/i/<id>[/procedure|profile|links]   one integration (lifecycle)
 //   #/form                  create / edit page (content set by ui/formKit.js openForm)
-//   local mode only: #/accounts (personal accounts & DBs), #/cloud (sync)
+//   #/accounts (personal accounts & DBs): this computer and the web;  local mode only: #/cloud (sync)
 export const INT_TABS = ["clients", "vendors", "settings"];   // sub-tabs of Integrations; Vaults is a main menu of its own
 const INT_PATHS = [...INT_TABS, "vaults"];
 const NEEDS = { links: "links", link: "links", "link-groups": "links", list: "integrations", party: "integrations", integration: "integrations", settings: "integrations", "enum-names": "integrations", accounts: "vault", vaults: "vault" };
-const LOCAL_ONLY = { "/accounts": { name: "accounts", section: "vault" }, "/cloud": { name: "cloud", section: "integrations" } };
+const LOCAL_ONLY = { "/cloud": { name: "cloud", section: "integrations" } };
+const SHARED = { "/accounts": { name: "accounts", section: "vault" } };   // my accounts: this computer and the web
 
 /** features = the employer's modules (core/features.js); a page of a switched-off module opens Today instead. */
 export function parseRoute(hash, mode = "local", features = ["links", "vault", "integrations"]) {
   const r = routeOf(hash, mode);
   const need = NEEDS[r.name];
   if (need && !features.includes(need)) return { name: "today", section: "today" };
-  if (r.name === "vaults" && !features.includes("integrations")) return mode === "local" ? { name: "accounts", section: "vault" } : { name: "today", section: "today" };   // no clients: only my accounts remain
+  if (r.name === "vaults" && !features.includes("integrations")) return { name: "accounts", section: "vault" };   // no clients: only my accounts remain
   return r;
 }
 
@@ -43,6 +44,7 @@ function routeOf(hash, mode) {
   const link = h.match(/^\/links\/([^/]+)$/);
   if (link) return { name: "link", id: decodeURIComponent(link[1]), section: "links" };
   if (h === "/links") return { name: "links", section: "links" };
+  if (SHARED[h]) return { ...SHARED[h] };
   if (mode === "local" && LOCAL_ONLY[h]) return { ...LOCAL_ONLY[h] };
   return { name: "today", section: "today" };
 }

@@ -37,6 +37,16 @@ test("web mode: save, load, delete go to the cloud tables; personal accounts syn
   assert.equal(sb.tables.ws_tombstone.get("party|p1").tbl, "party");
 });
 
+test("web mode: a new top-level row gets the employer in use, so the page can see it again", async () => {
+  const store = {}; globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+  try {
+    store["workdesk.workspace"] = "w-main";
+    await api.saveRow("vault_item", "v7", { kind: "account", label: "Honeymoon hotel" });
+    assert.equal(sb.tables.ws_vault_item.get("v7").workspace_id, "w-main");
+    await api.deleteRow("vault_item", "v7");
+  } finally { delete globalThis.localStorage; }
+});
+
 test("web mode: the report link and Jira base are saved on the employer, and usage counts", async () => {
   await api.saveRow("workspace", "w1", { name: "Acme", status: "active", features: ["links"], plan_url: "https://notion.example.test/r", jira_base: null });
   assert.equal(sb.tables.ws_workspace.get("w1").plan_url, "https://notion.example.test/r");

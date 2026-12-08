@@ -2,6 +2,11 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-07.15", title: { zh: "网页版也有「我的账号与数据库」：任何网址、账号、密码都能集中存放", en: "The web version has My accounts & databases too: keep any URL, login or password in one place" }, items: [
+    { k: "new", zh: "保险库里的「我的账号与数据库」在网页版（手机）也能用，新建菜单里有「账号 / 网址」和「数据库连接」，不必挂在客户或供应商下面。", en: "Vaults › My accounts & databases now works on the web (phone) too; the New menu offers Account / URL and Database connection, with no client or vendor needed." },
+    { k: "better", zh: "「账号」页的提示改为：密码在浏览器里加密，云端只看到密文（原来写着不同步）。", en: "The Accounts page note now says passwords are encrypted in your browser and the cloud sees only ciphertext (it used to say nothing syncs)." },
+    { k: "fix", zh: "网页版新建的客户、链接等现在会记在当前雇主名下，换雇主后不会「消失」。", en: "Clients, links and the like created on the web are now filed under the current employer, so they no longer disappear after switching employer." },
+  ] },
   { v: "2026-12-07.14", title: { zh: "我的账号与数据库连接可以同步到云端（密码仍只以密文保存）", en: "Personal accounts and database connections can sync to the cloud (passwords stay ciphertext only)" }, items: [
     { k: "new", zh: "「我的账号与数据库」不再只留在本机：同步后云端也有一份，网页版页面随后的版本会加入。", en: "My accounts and databases no longer stay on this computer only: sync now keeps a copy in the cloud, and the web page for them comes in the next version." },
     { k: "better", zh: "密码、令牌、连接串在浏览器里加密后才离开页面，云端和服务器只见到密文；云端表只接受密文。", en: "Passwords, tokens and connection strings are encrypted in the browser before they leave the page; the cloud and the server only see ciphertext, and the cloud table accepts nothing else." },
