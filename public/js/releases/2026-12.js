@@ -2,6 +2,9 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-08.4", title: { zh: "门户网址选了一个大类后，小类分成多列显示", en: "Portals: picking a group now shows its sub-groups in columns" }, items: [
+    { k: "better", zh: "选中「运维」「人事」这类大类后，每个小类（日志、CI/CD…）各占一张卡片，宽屏下排成两列，不再是一张又长又窄的单列。手机仍是一列。", en: "After picking a group such as DevOps or HR, each sub-group (Logs, CI/CD…) gets its own card and a wide screen lays them out in columns instead of one tall column. The phone keeps one column." },
+  ] },
   { v: "2026-12-08.3", title: { zh: "保险库宽屏下一行放两张卡片", en: "Vault cards sit two per row on a wide screen" }, items: [
     { k: "better", zh: "宽屏下客户/供应商凭据和「我的账号与数据库」每行放两张（很宽的屏幕三张），不再一条记录占满整行；手机仍是一行一张。", en: "On a wide screen, client / vendor credentials and My accounts & databases show two cards per row (three on a very wide screen) instead of one full-width card; the phone keeps one per row." },
   ] },

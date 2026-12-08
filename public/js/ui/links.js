@@ -39,7 +39,10 @@ export function linksBodyHtml(links, filtering) {
   const sub = (s) => `<h5 class="subgrp">${esc(s.label)} ${countBadge(s.links.length)}</h5>${list(s.links)}`;
   const section = (title, own, subs = [], count = null) => `<section class="card grp"><h4>${esc(title)}${count == null ? "" : ` ${countBadge(count)}`}</h4>${own.length ? list(own) : ""}${subs.map(sub).join("")}</section>`;
   const lang = getLang() === "zh" ? "zh" : "en";
-  return `${used.length ? section(`★ ${t("links.mostUsed")}`, used) : ""}${sectionsOf(links, data.link_group, lang).map((g) => section(g.label || t("links.other"), g.own, g.subs, sectionCount(g))).join("")}`;
+  const sections = sectionsOf(links, data.link_group, lang);
+  // One top-level group on show (chosen from the tiles / filter): its sub-groups become cards of their own, so a wide screen fills several columns instead of one tall card.
+  const flat = sections.length === 1 && sections[0].subs.length ? [...(sections[0].own.length ? [section(sections[0].label || t("links.other"), sections[0].own, [], sections[0].own.length)] : []), ...sections[0].subs.map((s) => section(s.label, s.links, [], s.links.length))] : null;
+  return `${used.length ? section(`★ ${t("links.mostUsed")}`, used) : ""}${(flat || sections.map((g) => section(g.label || t("links.other"), g.own, g.subs, sectionCount(g)))).join("")}`;
 }
 
 /** Wire the add / import / manage buttons inside `el`. */
