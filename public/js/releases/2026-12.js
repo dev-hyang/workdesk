@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-08.2", title: { zh: "所有列表的筛选条统一样式，已筛选的条件显示成标签", en: "One filter bar style everywhere, with chips for what is filtered" }, items: [
+    { k: "better", zh: "宽屏：搜索框和下拉在同一行，下面一行显示当前筛选标签，点标签去掉那一项，「清除全部」一键重置。", en: "Laptop: search and dropdowns share one row; a row of chips shows what is filtered, tap a chip to remove it, Clear all resets everything." },
+    { k: "better", zh: "窄屏：搜索框 + 「筛选」按钮，面板里放下拉，手机上是底部弹窗带「完成」按钮。和 home-pantry 的筛选保持一致。", en: "Narrow: search + a Filters button; the dropdowns open in a panel, a bottom sheet with a Done button on a phone. Same pattern as home-pantry." },
+  ] },
   { v: "2026-12-08.1", title: { zh: "「快捷链接」改名为「门户网址」，左侧菜单只留一级目录", en: "Quick Links is now Portals, and the side menu keeps only the top level" }, items: [
     { k: "better", zh: "菜单和页面标题改为「门户网址」（英文 Portals）。", en: "The menu and page title now read Portals (门户网址)." },
     { k: "better", zh: "宽屏左侧菜单不再展开「全部 / 运维 / 人事…」这些分组，它们不是独立页面；按分组查看请用页面里的分组卡片或筛选。", en: "The wide-screen side menu no longer lists the groups (All, DevOps, HR…) since they are not pages; use the group tiles or the Group filter on the page." },

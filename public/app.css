@@ -220,28 +220,6 @@ ul.pcards{background:none;border:0;border-radius:0;overflow:visible;display:grid
 .avatar{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--surface-2);font-size:28px;flex:none}
 ul.rel{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 
-/* ── Filter bar (ui/filterBar.js): phone = search + Filters button, panel floats; laptop = everything inline ── */
-.fbar{position:relative;display:grid;grid-template-columns:1fr auto;gap:8px;margin:0 0 12px}
-.fbar .q{min-width:0;min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink)}
-.fbar-toggle{min-height:48px}
-.fpanel{display:none;grid-column:1/-1}
-.fbar[data-open=true] .fpanel{display:grid;gap:10px;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:15;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.18)}
-.fpanel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 2px 8px;border-bottom:1px solid var(--line)}
-.fpanel-title{font-size:15px;font-weight:700}
-.fbar-clear{margin-left:auto;min-height:44px}
-.fbar-clear[hidden]{display:none}
-.fpanel select{width:100%;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink)}
-@media (min-width:700px){
-  .fbar{display:flex;flex-wrap:wrap;align-items:center}
-  .fbar .q{flex:1 1 240px}
-  .fbar-toggle{display:none}
-  .fbar .fpanel,.fbar[data-open=true] .fpanel{display:contents}
-  .fpanel select{width:auto;min-width:150px}
-  .fpanel-head{display:contents}
-  .fpanel-title{display:none}
-  .fbar-clear{margin-left:0}
-}
-
 /* ── Round + button (phone only; laptop uses the "+ New" in the page header) ── */
 .fab{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:22;display:grid;place-items:center;width:56px;height:56px;border:0;border-radius:50%;background:var(--brand);color:var(--on-brand);font-size:30px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer}
 @media (min-width:900px){.fab{display:none}}

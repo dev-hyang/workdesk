@@ -1,0 +1,60 @@
+/* Filter bar (ui/filterBar.js + filterChips.js), one look for every list page; same pattern as home-pantry's filters-wide.css / filters-narrow.css.
+ *  ≥1100px  : [search] [dropdown]… [extras] in one row, 40px controls, dropdowns 196px wide; chips for the changed filters + "Clear all" below.
+ *  <1100px  : [search] [⚙ Filters (n)]; dropdowns in a panel under the bar (2 columns), chips below as a swipeable row.
+ *  ≤640px   : the panel is a bottom sheet with a Done button.
+ * Tap targets are ≥44px on touch widths; 40px on laptop (mouse), like home-pantry. */
+.fbar{--fc-w:196px;--ctl-h:40px;--ctl-r:12px;position:relative;display:grid;grid-template-columns:1fr auto;gap:8px;margin:0 0 12px}
+.fbar .q{min-width:0;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--ctl-r);background:var(--surface);color:var(--ink);font-size:15px}
+.fbar-toggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--ctl-r);background:var(--surface);color:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.fbar-toggle[aria-expanded=true]{background:var(--surface-2)}
+.fbar-toggle:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.fbar-count[hidden]{display:none}
+.fbar-back{display:none}
+.fpanel{display:none;grid-column:1/-1}
+.fbar[data-open=true] .fpanel{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:15;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 12px 28px rgba(0,0,0,.18)}
+.fpanel-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 2px 8px;border-bottom:1px solid var(--line)}
+.fpanel-title{font-size:15px;font-weight:700}
+.fbar-clear{margin-left:auto;min-height:44px}
+.fbar-clear[hidden]{display:none}
+.fpanel-foot{display:none}
+.fpanel>:not(.fpanel-head):not(.fpanel-foot):not(select){grid-column:1/-1}
+.fbar select:not(.ssel-native){width:100%;min-width:0;min-height:44px;padding:0 34px 0 12px;border:1px solid var(--line);border-radius:var(--ctl-r);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237b869b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/12px 8px;-webkit-appearance:none;appearance:none;color:var(--ink);font-size:15px;text-overflow:ellipsis}
+.fbar .ssel-in{min-height:44px;padding:0 34px 0 12px;border:1px solid var(--line);border-radius:var(--ctl-r);background:var(--surface);color:var(--ink);font-size:15px}
+.fbar select:focus-visible,.fbar .q:focus-visible,.fbar .ssel-in:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* chips: what is filtered right now; a tap removes that one */
+.fchips{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.fchip{position:relative;display:inline-flex;align-items:center;gap:8px;flex:none;height:34px;padding:0 10px 0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--ink);font-size:14px;white-space:nowrap;cursor:pointer}
+.fchip i{font-style:normal;font-size:11px;color:var(--muted)}
+.fchip:hover{border-color:var(--brand)}
+.fchip:hover i{color:var(--ink)}
+.fchips-clear{position:relative;flex:none;height:34px;padding:0 8px;border:0;background:none;color:var(--brand);font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
+.fchips-clear:hover{text-decoration:underline}
+.fchip::after,.fchips-clear::after{content:"";position:absolute;inset:-5px -2px}   /* looks 34px, taps ≥44px */
+.fchip:focus-visible,.fchips-clear:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+@media (max-width:1099px){
+  .fchips{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 0}
+  .fchips::-webkit-scrollbar{display:none}
+  .fchip[data-k=q]{display:none}   /* the search word is already in the search box */
+  .fchips:not(:has(.fchip:not([data-k=q]))){display:none}
+}
+
+@media (min-width:1100px){
+  .fbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .fbar .q{order:-2;flex:1 1 360px;min-width:280px;max-width:640px;min-height:var(--ctl-h);height:var(--ctl-h)}
+  .fbar-toggle,.fpanel-head,.fpanel-foot{display:none}
+  .fbar .fpanel,.fbar[data-open=true] .fpanel{display:contents}
+  .fbar select:not(.ssel-native),.fbar .ssel{flex:0 0 var(--fc-w);width:var(--fc-w);min-height:var(--ctl-h);height:var(--ctl-h)}
+  .fbar .ssel-in{min-height:var(--ctl-h);height:var(--ctl-h)}
+  .fbar .fpanel>.ui-btn,.fbar .fpanel>.lang-switch{min-height:var(--ctl-h)}
+  .fchips{order:200;flex:1 1 100%}
+}
+
+@media (max-width:640px){
+  .fbar-back{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.4)}
+  .fbar[data-open=true] .fbar-back{display:block}
+  .fbar[data-open=true] .fpanel{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:41;display:grid;grid-template-columns:1fr 1fr;max-height:82vh;overflow-y:auto;overscroll-behavior:contain;padding:8px 16px 0;border:0;border-radius:16px 16px 0 0}
+  .fpanel-foot{display:flex;position:sticky;bottom:0;grid-column:1/-1;margin:6px -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
+  .fpanel-foot .ui-btn{flex:1 1 auto;min-height:48px}
+}

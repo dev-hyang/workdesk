@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { activeCount, filterBarHtml } from "../public/js/ui/filterBar.js";
+import { activeChips, chipsInnerHtml } from "../public/js/ui/filterChips.js";
 import { titleIsLong, titleWidth } from "../public/js/core/titleLen.js";
 import { statsHtml } from "../public/js/ui/partyStats.js";
 
@@ -23,7 +24,7 @@ test("filterBarHtml: search + button + panel; selected option, badge and escapin
   assert.match(html, /<option value="live" selected>/);
   assert.match(html, /fbar-count[^>]*>1</);                       // one active filter
   assert.match(html, /Env &lt;b&gt;: /);                          // label escaped in the "All" option
-  assert.match(html, /<i>extra<\/i><\/div><\/div>$/);            // extra controls live inside the panel
+  assert.match(html, /<i>extra<\/i><div class="fpanel-foot">/);  // extra controls live inside the panel, before Done
   assert.match(filterBarHtml({ placeholder: "s", values: { q: "" }, fields }), /fbar-count[^>]*hidden>0</);   // badge hidden at 0
 });
 
@@ -97,4 +98,15 @@ test("stats card: every tile is a button that filters (Total, Active, stages, pl
   for (const act of ["stat-reset", "stat-status", "stat-stage", "stat-platform"]) assert.ok(html.includes(`data-act="${act}"`), act);
   assert.match(html, /data-act="stat-status"[^>]*aria-pressed="true"/);
   assert.match(html, /data-act="stat-reset"[^>]*aria-pressed="false"/);
+});
+
+test("filter chips: search word + each changed dropdown, labelled and escaped; sort fields and 'All' never show", () => {
+  const sorted = [...fields, { name: "sort", label: "Sort", noAll: true, options: [{ v: "new", l: "Newest" }] }];
+  const chips = activeChips({ q: " a<b ", stage: "live", env: "", sort: "new" }, sorted);
+  assert.deepEqual(chips.map((c) => c.k), ["q", "stage"]);
+  assert.equal(chips[1].label, "Stage: Live");
+  assert.equal(activeChips({ q: "", stage: "", env: "" }, fields).length, 0);
+  assert.equal(chipsInnerHtml({ q: "", stage: "" }, fields), "");
+  assert.match(chipsInnerHtml({ q: "a<b", stage: "" }, fields), /a&lt;b[\s\S]*data-act="fclearall"/);
+  assert.match(filterBarHtml({ placeholder: "s", values: { q: "" }, fields }), /class="fchips"[^>]* hidden><\/div>/);   // no chips: row hidden
 });
