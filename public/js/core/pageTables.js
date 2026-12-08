@@ -8,6 +8,7 @@ export const PAGE_TABLES = {
   links: LINK_SET,
   link: LINK_SET,
   "link-groups": LINK_SET,
+  "links-merge": [...LINK_SET, "vault_item"],
   list: PARTY_SET,
   party: PARTY_SET,
   integration: PARTY_SET,

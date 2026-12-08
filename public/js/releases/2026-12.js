@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-08.6", title: { zh: "把「我的账号」的登录信息并进门户", en: "Fold your My accounts logins into the portals" }, items: [
+    { k: "new", zh: "门户网址页右上角 ⋯ 菜单新增「把账号并进门户」：先列出每个账号会发生什么（并入同一网站的门户 / 新建门户 / 已有登录则跳过），勾选后才写入。", en: "A new Merge accounts into portals entry in the Portals ⋯ menu first lists what would happen to each account (merge into the portal of the same site, make a new portal, or skip when the portal already has a login); only the ticked rows are written." },
+    { k: "better", zh: "密码保持加密、不会被解密；旧账号不会被删除，确认没问题后再清理。", en: "Passwords stay encrypted and are never decrypted; the old accounts are not deleted, so you can retire them once you are happy." },
+  ] },
   { v: "2026-12-08.5", title: { zh: "门户网址可以保存登录用户名和密码", en: "A portal can now keep its username and password" }, items: [
     { k: "new", zh: "新建或编辑门户时可以填用户名和密码（都是可选的）。密码在浏览器里加密后才保存，云端只看到密文；详情页可以复制用户名、显示或复制密码。", en: "When adding or editing a portal you can fill in a username and password (both optional). The password is encrypted in your browser before saving, so the cloud only sees ciphertext; the detail page can copy the username and show or copy the password." },
     { k: "better", zh: "存了登录信息的门户在列表里带一个 🔑 标记，一眼能看出来。", en: "A portal with a saved login shows a 🔑 mark in the list." },

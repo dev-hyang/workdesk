@@ -26,6 +26,7 @@ export function linksHeadHtml() {
   const menu = formMenu([
     { label: t("links.import"), attrs: 'data-act="import-links"' },
     { label: t("groups.manage"), attrs: 'data-act="manage-groups"' },
+    { label: t("merge.menu"), attrs: 'data-act="merge-accounts"' },
   ], { label: t("common.more") });
   return `<div class="page-head"><h1>${esc(t("links.title"))}</h1><span class="acts"><button type="button" class="ui-btn hide-phone" data-size="sm" data-act="add-link">${esc(t("links.add"))}</button>${menu}</span></div>`;
 }
@@ -54,5 +55,6 @@ export function bindLinksCard(el) {
     if (act === "add-link") linkForm();
     if (act === "import-links") importForm();
     if (act === "manage-groups") location.hash = "#/links/groups";
+    if (act === "merge-accounts") location.hash = "#/links/merge";
   });
 }

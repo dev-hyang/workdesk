@@ -28,6 +28,7 @@ import { renderSites } from "./ui/sitesPage.js";
 import { renderProfile, renderMeSettings } from "./ui/mePages.js";
 import { renderCloudPage } from "./ui/cloudPage.js";
 import { renderEmployers } from "./ui/employersPage.js";
+import { renderMergePage } from "./ui/mergePage.js";
 import { initWorkspaceMenu } from "./ui/workspaceMenu.js";
 import { renderAuthPanel } from "./ui/authPanel.js";
 import { renderIntegration } from "./ui/integrationPage.js";
@@ -43,6 +44,7 @@ const PAGES = {
   links: () => renderLinksPage(main),
   link: (r) => renderLinkPage(main, r.id),
   "link-groups": () => renderGroupsPage(main),
+  "links-merge": () => renderMergePage(main),
   list: (r) => renderPartyList(main, r.kind),
   vaults: (r) => renderVaults(main, r.partyId),
   settings: () => renderSettings(main),

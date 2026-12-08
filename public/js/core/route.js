@@ -5,12 +5,13 @@
 //   #/me/profile|settings|releases|sites   "我的" pages
 //   #/links/<id>            one quick link (detail)
 //   #/links/groups          manage quick-link groups
+//   #/links/merge           fold "My accounts" logins into the portals
 //   #/i/<id>[/procedure|profile|links]   one integration (lifecycle)
 //   #/form                  create / edit page (content set by ui/formKit.js openForm)
 //   #/accounts (personal accounts & DBs): this computer and the web;  local mode only: #/cloud (sync)
 export const INT_TABS = ["clients", "vendors", "settings"];   // sub-tabs of Integrations; Vaults is a main menu of its own
 const INT_PATHS = [...INT_TABS, "vaults"];
-const NEEDS = { links: "links", link: "links", "link-groups": "links", list: "integrations", party: "integrations", integration: "integrations", settings: "integrations", "enum-names": "integrations", accounts: "vault", vaults: "vault" };
+const NEEDS = { links: "links", link: "links", "link-groups": "links", "links-merge": "links", list: "integrations", party: "integrations", integration: "integrations", settings: "integrations", "enum-names": "integrations", accounts: "vault", vaults: "vault" };
 const LOCAL_ONLY = { "/cloud": { name: "cloud", section: "integrations" } };
 const SHARED = { "/accounts": { name: "accounts", section: "vault" } };   // my accounts: this computer and the web
 
@@ -41,6 +42,7 @@ function routeOf(hash, mode) {
   const me = h.match(/^\/me\/(profile|settings|releases|sites|employers)$/);
   if (me) return { name: `me-${me[1]}`, section: "me" };
   if (h === "/links/groups") return { name: "link-groups", section: "links" };
+  if (h === "/links/merge") return { name: "links-merge", section: "links" };
   const link = h.match(/^\/links\/([^/]+)$/);
   if (link) return { name: "link", id: decodeURIComponent(link[1]), section: "links" };
   if (h === "/links") return { name: "links", section: "links" };
