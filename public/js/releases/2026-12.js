@@ -2,6 +2,11 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-07.11", title: { zh: "保险库两个标签页都有「新建」：账号 / 网址、数据库连接、客户或供应商凭证", en: "Both Vaults tabs have New: account / URL, database connection, client or vendor credential" }, items: [
+    { k: "new", zh: "保险库页右上角（手机是右下角圆形 +）有「新建」菜单：账号 / 网址（网址、登录名、密码填哪几项都行，只存一个网址也可以）、数据库连接、客户或供应商凭证。", en: "A New menu at the top right of Vaults (the round + on a phone): account / URL (a URL, a login, a password: any of them, even just a URL), database connection, client or vendor credential." },
+    { k: "fix", zh: "保险库默认的「客户 / 供应商凭证」标签以前没有任何新建入口；现在两个标签页都有。", en: "The default Client / vendor credentials tab used to have no way to add anything; both tabs have it now." },
+    { k: "fix", zh: "手机底栏有 4 个菜单时会折成两行，盖住右下角的 + 按钮，现在一行排下。", en: "With four menus the phone tab bar wrapped into two rows and covered the + button; it now stays on one row." },
+  ] },
   { v: "2026-12-07.10", title: { zh: "每个雇主可以只开用得到的功能：菜单、今日页和搜索随之变化；保险库升为一级菜单", en: "Each employer uses only the features it needs: menus, Today and search follow; Vaults becomes a main menu" }, items: [
     { k: "new", zh: "新建 / 编辑雇主时可勾选「使用的功能」：快捷链接、保险库、集成。没勾的功能从菜单、今日页、快速添加和搜索里隐藏，数据保留，随时可以再勾上。", en: "When you add or edit an employer you tick the features it uses: Quick Links, Vaults, Integrations. Unticked ones disappear from the menus, Today, Quick add and search; their data stays and you can tick them again." },
     { k: "better", zh: "保险库成为独立的一级菜单（不再藏在「集成」里）；没有集成的雇主，保险库只显示「我的账号与数据库」。", en: "Vaults is now a main menu of its own (no longer inside Integrations); an employer without Integrations sees only My accounts & databases there." },

@@ -10,6 +10,7 @@ import { itemForm } from "./itemForms.js";
 import { ENV_TONE } from "./enums.js";
 import { fabHtml } from "./fab.js";
 import { vaultTabsHtml } from "./vaultTabs.js";
+import { vaultHeadHtml, vaultFabHtml, onVaultNew } from "./vaultNew.js";
 
 // Module-level so tab + search survive re-renders (e.g. after saving).
 const view = { kind: "account", q: "" };
@@ -31,11 +32,11 @@ function paint(root) {
 
 export function renderItems(root) {
   const tab = (k, label) => `<button type="button" class="ui-btn" data-tone="${view.kind === k ? "primary" : "ghost"}" data-act="tab" data-kind="${k}" aria-pressed="${view.kind === k}">${esc(label)}</button>`;
-  root.innerHTML = `<div class="page-head"><h1>${esc(t("int.vaults"))}</h1><button type="button" class="ui-btn hide-phone" data-tone="primary" data-act="new-item">+ ${esc(t("common.new"))}</button></div>
+  root.innerHTML = `${vaultHeadHtml()}
     ${vaultTabsHtml("mine")}
     <div class="seg">${tab("account", t("items.tabAccounts"))}${tab("db", t("items.tabDbs"))}</div>
     <input class="q big" type="search" id="iq" value="${esc(view.q)}" placeholder="${esc(t("items.search"))}" aria-label="${esc(t("items.search"))}" autocomplete="off">
-    <p class="muted local-note">🔒 ${esc(t("items.localOnly"))}</p><ul class="items" id="items"></ul>${fabHtml("new-item")}`;
+    <p class="muted local-note">🔒 ${esc(t("items.localOnly"))}</p><ul class="items" id="items"></ul>${vaultFabHtml()}`;
   paint(root);
   root.oninput = (e) => { if (e.target.id === "iq") { view.q = e.target.value; paint(root); } };
   root.onauxclick = null;
@@ -43,6 +44,7 @@ export function renderItems(root) {
 }
 
 async function onClick(e, root) {
+  if (onVaultNew(e, root)) return;
   const a = e.target.closest("a[href^=http]");
   const card = e.target.closest("[data-item]");
   if (a && card) track("item", card.dataset.item);

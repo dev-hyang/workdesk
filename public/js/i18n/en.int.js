@@ -90,5 +90,7 @@ export const enInt = {
   "ws.syncNote": "Cloud sync currently covers only the first employer's data.",
   "ws.features": "Features in use", "feat.links": "Quick Links", "feat.vault": "Vaults (my accounts & databases)", "feat.integrations": "Integrations (clients, vendors)",
   "ws.featuresHint": "Features left unticked are hidden from the menus, Today and search; their data stays and you can tick them again any time.", "today.searchLinks": "Search links…",
+  "vnew.account": "Account / URL", "vnew.accountHint": "A URL, a login, a password: any of them",
+  "vnew.db": "Database connection", "vnew.dbHint": "Host, database, user, connection string", "vnew.cred": "Client / vendor credential", "vnew.credHint": "Belongs to one client or vendor",
   "today.overview": "Overview", "today.more": "+{n} more ›"
 };

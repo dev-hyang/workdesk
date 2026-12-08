@@ -11,6 +11,7 @@ import { credForm } from "./forms.js";
 import { filterBarHtml, syncFilterBar } from "./filterBar.js";
 import { ENVS, ENV_TONE } from "./enums.js";
 import { vaultTabsHtml } from "./vaultTabs.js";
+import { vaultHeadHtml, vaultFabHtml, onVaultNew } from "./vaultNew.js";
 
 // Module-level so search + filters survive re-renders; `eye` resets when the vault locks.
 const view = { q: "", kind: "", env: "", eye: false };
@@ -45,17 +46,18 @@ function paint(root) {
 export function renderVaults(root, partyId = "") {
   root._partyId = partyId;
   const party = partyId && partyById(partyId);
-  root.innerHTML = `<div class="page-head"><h1>${esc(t("int.vaults"))}</h1></div>
+  root.innerHTML = `${vaultHeadHtml()}
     ${vaultTabsHtml("creds")}
     ${party ? `<p class="scope"><span>${esc(t("vaults.only", { name: party.name }))}</span> <a href="#/int/vaults">${esc(t("vaults.showAll"))}</a></p>` : ""}
     ${filterBarHtml({ placeholder: t("vaults.search"), values: view, fields: fieldsFor(), extra: eyeHtml() })}
-    <small id="count" aria-live="polite"></small><ul class="items" id="items"></ul>`;
+    <small id="count" aria-live="polite"></small><ul class="items" id="items"></ul>${vaultFabHtml()}`;
   paint(root);
   root.oninput = root.onchange = (e) => { const f = e.target.dataset.f; if (f) { view[f] = e.target.value; paint(root); } };
   root.onclick = (e) => onClick(e, root);
 }
 
 async function onClick(e, root) {
+  if (onVaultNew(e, root)) return;
   const b = e.target.closest("[data-act]");
   if (!b) return;
   const { act, id, val, k } = b.dataset;

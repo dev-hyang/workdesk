@@ -90,5 +90,7 @@ export const zhInt = {
   "ws.syncNote": "云端同步目前只包含第一个雇主的数据。",
   "ws.features": "使用的功能", "feat.links": "快捷链接", "feat.vault": "保险库（我的账号与数据库）", "feat.integrations": "集成（客户、供应商）",
   "ws.featuresHint": "没勾选的功能会从菜单、今日页和搜索里隐藏，数据保留，随时可以再勾上。", "today.searchLinks": "搜索链接…",
+  "vnew.account": "账号 / 网址", "vnew.accountHint": "网址、登录名、密码，填哪几项都行",
+  "vnew.db": "数据库连接", "vnew.dbHint": "主机、库名、账号、连接串", "vnew.cred": "客户 / 供应商凭证", "vnew.credHint": "挂在某个客户或供应商下面",
   "today.overview": "概览", "today.more": "另外 {n} 个 ›"
 };

@@ -146,7 +146,7 @@ ul.items{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
 /* ── Navigation: laptop = top bar + ☰ menu; phone = bottom tabs (≥900px switches) ── */
 .top{flex-wrap:nowrap}
 .nav{order:0;width:auto;margin:0 auto 0 12px}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:56px;border:0;background:none;color:var(--muted);text-decoration:none;font-size:20px;line-height:1.2;cursor:pointer}
 .tab small{font-size:12px;font-weight:600;color:inherit}
 .tab[aria-current=page]{color:var(--brand)}
@@ -360,3 +360,11 @@ ul.ilinks{background:none;border:0;border-radius:0;overflow:visible;display:grid
 .ws-h{padding:8px 12px 2px;color:var(--muted);font-size:12px}
 @media (max-width:640px){.brand .ver{display:none}}
 @media (max-width:440px){.brand-name{display:none}}
+
+/* Vaults › New menu: a popover under the button on a laptop, a sheet above the round + on a phone */
+.vnew-wrap{position:relative}
+.vnew-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:grid;gap:2px;min-width:300px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.vnew-pop .ui-opt{width:100%;align-items:flex-start}
+.vnew-t{display:grid;gap:2px}.vnew-t small{color:var(--muted)}
+.vnew-pop .qa-pick{padding:6px 8px 8px}
+@media (max-width:899px){.vnew-pop{position:fixed;left:16px;right:16px;top:auto;bottom:calc(140px + env(safe-area-inset-bottom));z-index:23;box-shadow:0 8px 28px rgba(0,0,0,.25)}}
