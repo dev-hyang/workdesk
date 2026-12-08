@@ -1,29 +1,19 @@
-// Wide-screen sidebar (≥1200px, CSS only shows it there): the three main menus, the sub-pages of the current one,
+// Wide-screen sidebar (≥1200px, CSS only shows it there): the main menus, the sub-pages of Integrations (Clients · Vendors · Settings),
 // and a collapse button (state remembered). Phone keeps the bottom tabs, 900–1199px keeps the top bar.
 import { esc } from "../core/util.js";
-import { t, getLang } from "../core/i18n.js";
+import { t } from "../core/i18n.js";
 import { data } from "../core/state.js";
 import { INT_TABS, subTab } from "../core/route.js";
 import { mainItems, ICONS, SUB_HREF } from "../core/navItems.js";
 import { featuresOf } from "../core/features.js";
 import { MODE } from "../core/mode.js";
-import { linkTreeItems } from "../core/sideTree.js";
 import { linksState } from "../core/linksState.js";
 
 const KEY = "wd.side";
-let last = null;   // [route, party] of the latest render, for repaints triggered by the Links filter
+let last = null;   // [route, party] of the latest render, for the repaint after collapsing
 
 const cur = (on) => (on ? ' aria-current="page"' : "");
 const item = (href, label, on, extra = "", n = "") => `<li><a class="side-b" href="${href}"${cur(on)}${extra}><span class="side-lbl">${esc(label)}</span>${n === "" ? "" : `<span class="side-n">${n}</span>`}</a></li>`;
-
-function linksTree(route) {
-  const lang = getLang() === "zh" ? "zh" : "en", onList = route.name === "links";
-  const all = item("#/links", t("side.allLinks"), onList && !linksState.group, ' data-side-group=""', data.quick_link.length);
-  const groups = linkTreeItems(data.link_group, data.quick_link, lang, t("links.other"))
-    .filter((g) => g.count || (onList && linksState.group === g.v))   // empty groups would only lead to an empty list
-    .map((g) => item("#/links", g.label, onList && linksState.group === g.v, ` data-side-group="${esc(g.v)}"${g.sub ? ' data-sub=""' : ""}`, g.count)).join("");
-  return all + groups + item("#/links/groups", t("groups.manage"), route.name === "link-groups");
-}
 
 function integrationsTree(route, party) {
   const on = subTab(route, party);
@@ -31,7 +21,7 @@ function integrationsTree(route, party) {
 }
 
 export function sideHtml(route, party) {
-  const trees = { links: linksTree, integrations: integrationsTree };
+  const trees = { integrations: integrationsTree };
   const nav = mainItems(featuresOf(data), MODE).map(([k, href, key]) => {
     const here = route.section === k, tree = here && trees[k] ? `<ul class="side-tree">${trees[k](route, party)}</ul>` : "";
     return `<a class="side-a" href="${href}" title="${esc(t(key))}"${cur(here)}><span class="side-ico" aria-hidden="true">${ICONS[k]}</span><span class="side-lbl">${esc(t(key))}</span></a>${tree}`;
@@ -47,7 +37,7 @@ export function renderSide(route, party) {
   if (host) host.innerHTML = sideHtml(route, party);
 }
 
-/** Wire the collapse button and the Links group entries; restore the remembered state. */
+/** Wire the collapse button and the Today "+n more" links (they open the Portals page filtered to a group); restore the remembered state. */
 export function initSide() {
   if (localStorage.getItem(KEY) === "1") document.documentElement.dataset.side = "collapsed";
   document.addEventListener("click", (e) => {
@@ -65,5 +55,4 @@ export function initSide() {
     linksState.group = g.dataset.sideGroup; linksState.q = "";
     if (location.hash === "#/links") window.dispatchEvent(new Event("data-changed")); else location.hash = "#/links";
   });
-  window.addEventListener("links-filter", () => last && renderSide(...last));
 }

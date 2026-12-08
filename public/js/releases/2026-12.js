@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-08.1", title: { zh: "「快捷链接」改名为「门户网址」，左侧菜单只留一级目录", en: "Quick Links is now Portals, and the side menu keeps only the top level" }, items: [
+    { k: "better", zh: "菜单和页面标题改为「门户网址」（英文 Portals）。", en: "The menu and page title now read Portals (门户网址)." },
+    { k: "better", zh: "宽屏左侧菜单不再展开「全部 / 运维 / 人事…」这些分组，它们不是独立页面；按分组查看请用页面里的分组卡片或筛选。", en: "The wide-screen side menu no longer lists the groups (All, DevOps, HR…) since they are not pages; use the group tiles or the Group filter on the page." },
+  ] },
   { v: "2026-12-07.16", title: { zh: "保险库口令可以加一句只有你看得懂的提示", en: "Add a hint to your vault passphrase that only you can read" }, items: [
     { k: "new", zh: "创建保险库时可以写一句提示；以后解锁时会显示出来。已有保险库的话，在解锁窗口点「添加或修改提示」，输对口令后保存。", en: "When creating the vault you can write a hint, shown whenever you unlock. With an existing vault, open Add or change the hint in the unlock window; it is saved once the right passphrase is entered." },
     { k: "better", zh: "提示是明文保存的（包括云端），所以写了口令本身会被拒绝；窗口里也有提醒。", en: "The hint is stored as plain text (also in the cloud), so one that contains the passphrase is refused, and the window says so." },
