@@ -2,6 +2,7 @@
 // free-text group names of existing links into real groups. Safe to run on every start.
 import { createHash } from "node:crypto";
 import { DEFAULT_GROUPS, DEFAULT_SUBGROUPS } from "../public/js/core/workspaceDefaults.js";
+import { LOGIN_METHODS_SQL } from "./schema.js";
 export { DEFAULT_GROUPS, DEFAULT_SUBGROUPS };
 
 /** Stable id for a group made from a legacy free-text name, so two devices make the same one. */
@@ -42,6 +43,10 @@ export function migrateLinkGroups(db) {
   if (!cols.includes("note")) db.exec("ALTER TABLE quick_link ADD COLUMN note TEXT");   // what the portal is used for
   if (!cols.includes("username")) db.exec("ALTER TABLE quick_link ADD COLUMN username TEXT");   // optional saved login
   if (!cols.includes("secret_enc")) db.exec("ALTER TABLE quick_link ADD COLUMN secret_enc TEXT");   // password: browser-side ciphertext only
+  if (!cols.includes("login_method")) db.exec(`ALTER TABLE quick_link ADD COLUMN login_method TEXT CHECK (login_method IS NULL OR login_method IN (${LOGIN_METHODS_SQL}))`);   // how you sign in
+  if (!cols.includes("login_idp")) db.exec("ALTER TABLE quick_link ADD COLUMN login_idp TEXT");   // with which provider (google, okta, …)
+  if (!cols.includes("mfa")) db.exec("ALTER TABLE quick_link ADD COLUMN mfa TEXT NOT NULL DEFAULT '[]'");   // extra verification kinds in use
+  if (!cols.includes("mfa_note")) db.exec("ALTER TABLE quick_link ADD COLUMN mfa_note TEXT");   // which app / email / key (never a secret)
   const gcols = db.prepare("PRAGMA table_info(link_group)").all().map((c) => c.name);
   if (!gcols.includes("parent_id")) db.exec("ALTER TABLE link_group ADD COLUMN parent_id TEXT");   // sub-groups
   seedDefaults(db);

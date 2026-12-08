@@ -3,8 +3,12 @@ import { esc, toast, copyText } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { decryptJson, onLockChange } from "../core/vault.js";
 import { ensureUnlocked } from "./vaultGate.js";
-import { SECRET_FIELDS } from "./enums.js";
+import { SECRET_FIELDS, MAIN_SECRETS } from "./enums.js";
 import { CRED_SHAPE } from "../core/credModel.js";
+import { SHAPE, mainSecret } from "../core/loginModel.js";
+
+/** The record's own main secret key: a credential by its kind, a portal by its way of signing in ("" = it has none, only extras). */
+const mainKey = (rec) => (rec.kind ? mainSecret(CRED_SHAPE, rec.kind) : mainSecret(SHAPE, rec.login_method || "password"));
 
 const AUTO_HIDE_MS = 20_000;
 const timers = new WeakMap();
@@ -12,7 +16,7 @@ const timers = new WeakMap();
 /** The secret as one more row of the record's field list (same label column and alignment as Username): masked + Reveal, or "not stored". */
 export function secretBoxHtml(rec, compact = false) {
   if (compact) return `<div class="secret-box" data-compact="1">${rec.secret_enc ? `<span class="muted" aria-hidden="true">••••••••</span><button type="button" class="ui-btn" data-size="sm" data-tone="soft" data-act="reveal" data-id="${rec.id}" aria-label="${esc(t("common.reveal"))}">${esc(t("secret.show"))}</button>` : `<small class="muted">${esc(t("secret.none"))}</small>`}</div>`;
-  const label = t(`s.${CRED_SHAPE[rec.kind]?.secret[0] || "password"}`);
+  const mk = mainKey(rec), label = t(mk === "secrets" ? "secret.group" : `s.${mk}`);
   const val = rec.secret_enc
     ? `<span class="muted" aria-hidden="true">••••••••</span><button type="button" class="ui-btn" data-size="sm" data-tone="soft" data-act="reveal" data-id="${rec.id}" aria-label="${esc(t("common.reveal"))}">${esc(t("secret.show"))}</button>`
     : `<small>${esc(t("secret.empty"))}</small>`;
@@ -28,7 +32,7 @@ export function hideBox(box) {
 
 /** Copy the record's main secret (password, client secret, key or token) and say so. Silent when the browser refuses the clipboard. */
 async function autoCopy(obj, cred) {
-  const key = [CRED_SHAPE[cred.kind]?.secret[0] || "password", ...SECRET_FIELDS].find((k) => obj[k]);
+  const key = [mainKey(cred), ...MAIN_SECRETS].find((k) => obj[k]);
   if (key && await copyText(obj[key])) toast(t("secret.autoCopied", { name: t(`s.${key}`) }));
 }
 

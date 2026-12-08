@@ -2,6 +2,11 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-08.8", title: { zh: "登录方式可选：密码、Google / Apple、公司 SSO、额外验证", en: "Pick how you sign in: password, Google / Apple, company SSO, extra verification" }, items: [
+    { k: "new", zh: "门户表单里先选「登录方式」（用户名密码、第三方账号、公司 SSO 如 Okta、邮箱验证码、通行密钥、令牌、不需要账号），只显示这种方式要填的内容。", en: "The portal form starts with How you sign in (password, Google / Apple…, company SSO such as Okta, email code, passkey, token, no account) and shows only what that way needs." },
+    { k: "new", zh: "可勾选额外验证（验证器 App、短信、邮箱验证码、推送、安全密钥），并加密保存恢复码和手机号；验证器的设置密钥默认不保存，需要时在高级选项里自己打开。", en: "Tick extra verification (authenticator, SMS, email code, push, security key) and keep recovery codes and the phone number encrypted; the authenticator setup key is off by default, an advanced option you turn on yourself." },
+    { k: "better", zh: "集成的凭证表单用同一套选择；新增 SSO 登录、SFTP、Webhook、证书四种类型。门户列表上的小钥匙会提示登录方式，详情页也会显示。", en: "The integration credential form uses the same choices, with four new types: SSO login, SFTP, Webhook and Certificate. The key badge on the portal list shows the way, and the detail page lists it." },
+  ] },
   { v: "2026-12-08.7", title: { zh: "保险库不再有「账号」页：网站登录都放在门户里", en: "Vaults no longer has an Accounts page: website logins live on the portals" }, items: [
     { k: "better", zh: "保险库里的「我的账号与数据库」改为「数据库连接」，不再有「账号」标签；新建菜单里的「账号 / 网址」改为「门户（可带登录）」。", en: "Vaults › My accounts & databases is now just DB connections, with no Accounts tab; the New menu entry Account / URL became Portal with login." },
     { k: "new", zh: "「把账号并进门户」页现在可以删除已并入的旧账号（弹窗里列出名单，确认后才删）；没能并入的账号（没网址、已有另一个登录）留在这一页，仍可编辑。", en: "The Merge accounts page can now delete the old accounts that already live on a portal (a dialog lists them and you confirm); accounts that could not be merged (no URL, or the portal has another login) stay on that page and remain editable." },

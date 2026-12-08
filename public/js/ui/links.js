@@ -8,6 +8,15 @@ import { sectionsOf } from "../core/linkGroups.js";
 import { formMenu } from "../../shared/ui-form.js";
 import { linkForm, importForm } from "./linkForms.js";
 import { countBadge, sectionCount } from "./linksStats.js";
+import { methodOf, mfaOf } from "../core/loginModel.js";
+
+/** 🔑 when the portal has a saved way to sign in (🛡 added when it also has extra verification); hover / screen reader say which way. */
+function loginBadge(l) {
+  const m = methodOf(l);
+  if (m === "none" && !l.secret_enc) return "";
+  const label = `${t("links.hasLogin")}: ${t(`lm.${m}`)}`;
+  return ` <span class="ui-badge" data-size="sm" title="${esc(label)}" aria-label="${esc(label)}">🔑${mfaOf(l).length ? "🛡" : ""}</span>`;
+}
 
 export { linkForm, importForm };
 
@@ -18,7 +27,7 @@ export const tagBadges = (l) => (l.tags || []).map((k) => `<span class="ui-badge
 /** One link as a row card: title, badges, what it is for; the whole card opens the detail page. */
 function rowCard(l) {
   const note = l.note ? `<small class="lnote">${esc(l.note)}</small>` : "";
-  return `<li><a class="ui-row lrow" data-variant="card" href="#/links/${esc(l.id)}"><span class="lmain"><strong>${esc(l.title)}${tagBadges(l)}${l.secret_enc ? ` <span class="ui-badge" data-size="sm" title="${esc(t("links.hasLogin"))}" aria-label="${esc(t("links.hasLogin"))}">🔑</span>` : ""}</strong>${note}</span><span class="lgo" aria-hidden="true">›</span></a></li>`;
+  return `<li><a class="ui-row lrow" data-variant="card" href="#/links/${esc(l.id)}"><span class="lmain"><strong>${esc(l.title)}${tagBadges(l)}${loginBadge(l)}</strong>${note}</span><span class="lgo" aria-hidden="true">›</span></a></li>`;
 }
 
 /** Page header: title, Add (laptop) and a ⋯ menu with Import / Manage groups. */

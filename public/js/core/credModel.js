@@ -1,20 +1,29 @@
 // What a credential type asks for. Pure data + helpers (no DOM), shared by the form, the lists and the tests.
-// plain = visible columns (username, client_id); secret = keys of the encrypted blob. Every type may also carry an "other" secret.
+// plain = visible columns (username, client_id); secret = keys of the encrypted blob; idp = provider choices (sso). Every type may also carry an "other" secret.
+// The order is the order of the CHECK in server/schema.js (a test compares them).
+import { methodsShowing } from "./loginModel.js";
+
 export const CRED_SHAPE = {
   basic: { plain: ["username"], secret: ["password"] },
   oauth: { plain: ["client_id"], secret: ["client_secret"] },
   apikey: { plain: [], secret: ["api_key"] },
   token: { plain: [], secret: ["token"] },
+  sso: { plain: ["username"], secret: [], idp: ["okta", "entra", "onelogin", "google", "microsoft", "other"] },   // a client's portal you sign in to through their SSO
+  sftp: { plain: ["username"], secret: ["password", "private_key", "passphrase"] },   // SFTP / SSH: a password or a key
+  webhook: { plain: [], secret: ["signing_secret"] },
+  cert: { plain: [], secret: ["private_key", "passphrase"] },   // certificate / JWT private key
 };
+
+/** Kinds that are a person signing in (they can have extra verification); the rest are machine secrets. */
+export const HUMAN_KINDS = ["basic", "sso"];
 
 /** Value of the environment select that means "create a new environment together with this credential". */
 export const NEW_ENV = "__new";
 
 /** Kinds whose form shows `key` ("username", "s_password", ...); used for each field's showWhen. */
 export function kindsShowing(key) {
-  const own = key.startsWith("s_") ? "secret" : "plain", name = key.replace(/^s_/, "");
-  if (name === "other") return Object.keys(CRED_SHAPE);
-  return Object.keys(CRED_SHAPE).filter((k) => CRED_SHAPE[k][own].includes(name));
+  if (key === "s_other") return Object.keys(CRED_SHAPE);
+  return methodsShowing(CRED_SHAPE, key);
 }
 
 /** Short name of a tenant mapping for badges and selects: "Walgreens · WAG/1302". */

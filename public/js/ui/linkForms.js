@@ -7,26 +7,43 @@ import { parseLinks, KNOWN_TAGS } from "../core/linkImport.js";
 import { selectableGroups, groupLabel } from "../core/linkGroups.js";
 import { openForm } from "./formKit.js";
 import { packSecrets } from "./forms.js";
+import { SHAPE, METHODS, methodOf, dropMode } from "../core/loginModel.js";
+import { opts } from "./enums.js";
+import { signInFields, loginValues, loginRow, methodChanged } from "./loginFields.js";
 
 const lang = () => (getLang() === "zh" ? "zh" : "en");
 export const changed = async (msg) => { await refresh(); window.dispatchEvent(new Event("data-changed")); toast(t(msg)); };
 
+const MFA_METHODS = ["password", "social", "sso", "email"];
+
+function signInPart(l) {
+  const signIn = signInFields({ shapes: SHAPE, methodName: "login_method", mfaIn: MFA_METHODS, editing: !!l?.secret_enc });
+  return [{ section: t("login.section") },
+    { name: "login_method", label: t("login.method"), type: "select", full: true, options: opts("lm", METHODS), hint: t("links.loginHint") }, ...signIn];
+}
+
 export function linkForm(l = null) {
   const groups = selectableGroups(data.link_group, l?.group_id || "");
+  const method = l ? methodOf(l) : "none";
   const fields = [
     { name: "title", label: t("f.name"), required: true },
     { name: "url", label: t("f.url"), type: "url", required: true, full: true, placeholder: "https://" },
-    { name: "username", label: t("f.username"), hint: t("links.loginHint") },
-    { name: "s_password", label: t("s.password"), type: "secret", hint: t(l?.secret_enc ? "secret.hint" : "secret.hintNew") },
     { name: "note", label: t("f.linkNote"), type: "textarea", full: true, rows: 3, hint: t("f.linkNoteHint") },
     { name: "group_id", label: t("f.group"), type: "select", options: [{ v: "", l: "—" }, ...groups.map((g) => ({ v: g.id, l: groupLabel(g, data.link_group, lang()) + (g.enabled ? "" : ` (${t("groups.disabled")})`) }))], hint: t("groups.formHint") },
     { name: "tags", label: t("f.tags"), type: "checks", options: KNOWN_TAGS.map((k) => ({ v: k, l: t(`tag.${k}`) })) },
+    ...signInPart(l),
   ];
   openForm({
-    title: t("title.link"), fields, values: l || { tags: [] }, deleteName: l?.title, rebuild: () => linkForm(l),
-    onSave: async (v) => { await saveRow("quick_link", l?.id || uuid(), { title: v.title, url: v.url, note: (v.note || "").trim() || null, username: (v.username || "").trim() || null, ...(await packSecrets(v, l)), group_id: v.group_id, group_name: null, tags: v.tags }); await changed("common.saved"); },
+    title: t("title.link"), fields, values: { tags: [], ...l, login_method: method, ...loginValues(l, SHAPE, method) }, deleteName: l?.title, rebuild: () => linkForm(l),
+    onSave: async (v) => { await saveRow("quick_link", l?.id || uuid(), { title: v.title, url: v.url, note: (v.note || "").trim() || null, group_id: v.group_id, group_name: null, tags: v.tags, ...(await savedLogin(v, l)) }); await changed("common.saved"); },
     onDelete: l && (async () => { await deleteRow("quick_link", l.id); await changed("common.deleted"); }),
   });
+}
+
+/** The sign-in columns + encrypted blob of a portal; switching to a way with no extra verification wipes the old extras. */
+async function savedLogin(v, l) {
+  const m = v.login_method || "none", drop = dropMode(methodChanged(l, m), MFA_METHODS.includes(m));
+  return { login_method: m, username: (v.username || "").trim() || null, ...loginRow(v, m, SHAPE), ...(await packSecrets(v, l, { drop })) };
 }
 
 /** An existing group with this name (either language, any case) under  ("" = top level), or a new custom one. */

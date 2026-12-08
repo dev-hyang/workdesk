@@ -15,7 +15,7 @@ export function field(f, values) {
   const v = values[f.name];
   if (f.type === "checks") {
     const boxes = f.options.map((o) => `<label class="chk"><input type="checkbox" name="${f.name}" value="${esc(o.v)}"${(v || []).includes(o.v) ? " checked" : ""}> ${esc(o.l)}</label>`);
-    return `<fieldset class="fld full"${whenAttrs(f)}><legend>${esc(f.label)}</legend><div>${boxes.join("")}</div></fieldset>`;
+    return `<fieldset class="fld full${f.chips ? " chips" : ""}"${whenAttrs(f)}><legend>${esc(f.label)}</legend><div>${boxes.join("")}</div>${f.hint ? `<small>${esc(f.hint)}</small>` : ""}</fieldset>`;
   }
   const hint = f.hint ? `<small>${esc(f.hint)}</small>` : "";
   return `<label class="fld${f.full ? " full" : ""}"${whenAttrs(f)}><span>${esc(f.label)}${f.required ? " *" : ""}</span>${control(f, v)}${hint}</label>`;

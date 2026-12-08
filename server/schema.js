@@ -7,7 +7,7 @@ export const TABLES = {
   contact: ["party_id", "map_id", "side", "role", "full_name", "email", "phone", "address", "notes"],
   environment: ["party_id", "map_id", "env", "login_url", "api_url", "notes"],
   link_group: ["workspace_id", "name_zh", "name_en", "parent_id", "enabled", "sort"],
-  quick_link: ["workspace_id", "group_id", "group_name", "title", "url", "note", "username", "secret_enc", "tags", "sort"],
+  quick_link: ["workspace_id", "group_id", "group_name", "title", "url", "note", "username", "secret_enc", "login_method", "login_idp", "mfa", "mfa_note", "tags", "sort"],
   trace: ["party_id", "jira_key", "title", "service", "repo_url", "owner", "developer", "doc_url", "status", "notes"],
   vault_item: ["workspace_id", "kind", "label", "env", "tenant", "url", "username", "engine", "host", "port", "db_name", "secret_enc", "notes"],
   enum_option: ["workspace_id", "domain", "base", "name_zh", "name_en", "enabled", "sort"],
@@ -15,7 +15,7 @@ export const TABLES = {
   integration: ["party_id", "map_id", "name", "established", "history_note", "notes"],
   integration_step: ["integration_id", "step", "state", "started_on", "done_on", "summary"],
   integration_item: ["integration_id", "step", "kind", "title", "url", "body", "role", "email", "phone", "link_type", "happened_on"],
-  credential: ["party_id", "environment_id", "map_id", "kind", "label", "username", "client_id", "secret_enc", "expires_on", "last_verified", "notes"],
+  credential: ["party_id", "environment_id", "map_id", "kind", "label", "username", "client_id", "secret_enc", "login_idp", "mfa", "mfa_note", "expires_on", "last_verified", "notes"],
 };
 
 /** Tables that must NEVER be synced to a cloud copy (none today: personal accounts / DB connections sync as ciphertext since 019). The mechanism stays for any future table. */
@@ -30,7 +30,7 @@ export const SYNC_META_KEYS = ["vault", "plan_url", "jira_base", "vault_hint"];
 export const USAGE_COLS = "ref_type TEXT NOT NULL, ref_id TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0, last_at TEXT NOT NULL, PRIMARY KEY (ref_type, ref_id)";
 
 /** Columns stored as JSON text but exposed as arrays. */
-export const JSON_COLS = { party: ["integration_types"], quick_link: ["tags"], workspace: ["features"] };
+export const JSON_COLS = { party: ["integration_types"], quick_link: ["tags", "mfa"], credential: ["mfa"], workspace: ["features"] };
 
 /** One environment of a platform (map_id null: its shared links) or of one tenant mapping (its own links). Unique per scope + type (index in migrateEnvironments). */
 export const envDdl = (name) => `CREATE TABLE IF NOT EXISTS ${name} (
@@ -43,6 +43,24 @@ export const envDdl = (name) => `CREATE TABLE IF NOT EXISTS ${name} (
 )`;
 
 const STAMPS = `created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now'))`;
+
+/** Credential kinds: web logins (basic / sso), API secrets (oauth / apikey / token / webhook), files and servers (sftp / cert). Shared list with public/js/core/credModel.js (a test checks it). */
+export const CRED_KINDS_SQL = ["basic", "oauth", "apikey", "token", "sso", "sftp", "webhook", "cert"].map((k) => `'${k}'`).join(",");
+export const LOGIN_METHODS_SQL = ["password", "social", "sso", "email", "passkey", "token", "none"].map((k) => `'${k}'`).join(",");
+
+export const credDdl = (name) => `CREATE TABLE IF NOT EXISTS ${name} (
+  id TEXT PRIMARY KEY,
+  party_id TEXT NOT NULL REFERENCES party(id) ON DELETE CASCADE,
+  environment_id TEXT REFERENCES environment(id) ON DELETE SET NULL,
+  map_id TEXT REFERENCES tenant_map(id) ON DELETE CASCADE,   -- null = the whole platform; set = one tenant mapping
+  kind TEXT NOT NULL CHECK (kind IN (${CRED_KINDS_SQL})),
+  label TEXT NOT NULL,
+  username TEXT, client_id TEXT,
+  secret_enc TEXT,
+  login_idp TEXT, mfa TEXT NOT NULL DEFAULT '[]', mfa_note TEXT,   -- sign-in provider (sso kind) and extra verification kinds in use (never a secret)
+  expires_on TEXT, last_verified TEXT, notes TEXT,
+  ${STAMPS}
+)`;
 
 export const SCHEMA = `
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -86,18 +104,7 @@ CREATE TABLE IF NOT EXISTS contact (
 
 ${envDdl("environment")};
 
-CREATE TABLE IF NOT EXISTS credential (
-  id TEXT PRIMARY KEY,
-  party_id TEXT NOT NULL REFERENCES party(id) ON DELETE CASCADE,
-  environment_id TEXT REFERENCES environment(id) ON DELETE SET NULL,
-  map_id TEXT REFERENCES tenant_map(id) ON DELETE CASCADE,   -- null = the whole platform; set = one tenant mapping
-  kind TEXT NOT NULL CHECK (kind IN ('basic','oauth','apikey','token')),
-  label TEXT NOT NULL,
-  username TEXT, client_id TEXT,
-  secret_enc TEXT,
-  expires_on TEXT, last_verified TEXT, notes TEXT,
-  ${STAMPS}
-);
+${credDdl("credential")};
 
 -- Quick-link groups: never deleted, only disabled (a disabled group is hidden from the link form but still filterable while links use it).
 CREATE TABLE IF NOT EXISTS link_group (
@@ -114,7 +121,9 @@ CREATE TABLE IF NOT EXISTS quick_link (
   workspace_id TEXT REFERENCES workspace(id),
   group_id TEXT REFERENCES link_group(id) ON DELETE SET NULL,
   group_name TEXT, title TEXT NOT NULL, url TEXT NOT NULL, note TEXT,
-  username TEXT, secret_enc TEXT,   -- optional saved login: the password exists only as browser-side ciphertext
+  username TEXT, secret_enc TEXT,   -- optional saved login: every secret exists only as browser-side ciphertext
+  login_method TEXT CHECK (login_method IS NULL OR login_method IN (${LOGIN_METHODS_SQL})), login_idp TEXT,   -- how you sign in (null = legacy: username + password) and with which provider
+  mfa TEXT NOT NULL DEFAULT '[]', mfa_note TEXT,   -- extra verification kinds in use + which app / email / key (never a secret)
   tags TEXT NOT NULL DEFAULT '[]', sort INTEGER NOT NULL DEFAULT 0,
   ${STAMPS}
 );

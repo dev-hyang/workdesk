@@ -7,22 +7,24 @@ import { esc } from "../core/util.js";
 import { data, partyById } from "../core/state.js";
 import { mapsOf } from "../core/tenantView.js";
 import { encryptJson, decryptJson } from "../core/vault.js";
-import { NEW_ENV, kindsShowing, mapLabel, resolveEnv } from "../core/credModel.js";
+import { mergeSecrets, dropMode } from "../core/loginModel.js";
+import { NEW_ENV, CRED_SHAPE, HUMAN_KINDS, mapLabel, resolveEnv } from "../core/credModel.js";
 import { scopeOptions, envChoiceMap, freeTypeMap } from "./envChoices.js";
 import { ensureUnlocked } from "./vaultGate.js";
 import { CRED_KINDS, SECRET_FIELDS, opts } from "./enums.js";
+import { signInFields, loginValues, loginRow, methodChanged } from "./loginFields.js";
 import { badge } from "./detailParts.js";
 
-/** Secrets typed into the form are merged into the existing encrypted blob; blank inputs keep the current value. */
-export async function packSecrets(v, existing) {
+/** Secrets typed into the form are merged into the existing encrypted blob; blank inputs keep the current value.
+ *  drop: see loginModel.dropMode (the way of signing in changed: remove the old method's secrets, or everything). */
+export async function packSecrets(v, existing, { drop = "" } = {}) {
   const typed = Object.fromEntries(SECRET_FIELDS.filter((k) => v[`s_${k}`]).map((k) => [k, v[`s_${k}`]]));
-  if (!Object.keys(typed).length) return {};
+  if (!Object.keys(typed).length && !(drop && existing?.secret_enc)) return {};
   const key = await ensureUnlocked();
-  const merged = { ...(existing?.secret_enc ? await decryptJson(key, existing.secret_enc) : {}), ...typed };
-  return { secret_enc: await encryptJson(key, merged) };
+  const merged = mergeSecrets(existing?.secret_enc ? await decryptJson(key, existing.secret_enc) : {}, typed, drop);
+  return { secret_enc: Object.keys(merged).length ? await encryptJson(key, merged) : null };
 }
 
-const when = (key) => ({ name: "kind", in: kindsShowing(key) });
 function scopeFields(partyId) {
   const maps = mapsOf(data, partyId);
   if (!maps.length) return [];
@@ -42,13 +44,11 @@ function envFields(partyId, scope) {
 }
 
 function accountFields(c) {
-  const plain = [["username", "f.username"], ["client_id", "f.client_id"]].map(([name, key]) => ({ name, label: t(key), showWhen: when(name) }));
-  const secrets = SECRET_FIELDS.map((k) => ({ name: `s_${k}`, label: t(`s.${k}`), type: "secret", full: k === "other", showWhen: when(`s_${k}`),
-    hint: k !== "other" ? t(c ? "secret.hint" : "secret.hintNew") : "" }));
+  const signIn = signInFields({ shapes: CRED_SHAPE, methodName: "kind", mfaIn: HUMAN_KINDS, other: true, editing: !!c?.secret_enc });
   return [{ section: t("sec.cred.account") },
     { name: "label", label: t("f.label"), required: true, full: true },
     { name: "kind", label: t("f.credkind"), type: "select", options: opts("ckind", CRED_KINDS) },
-    ...plain, ...secrets,
+    ...signIn,
     { section: t("sec.datesNotes") },
     { name: "expires_on", label: t("f.expires_on"), type: "date" }, { name: "last_verified", label: t("f.last_verified"), type: "date" },
     { name: "notes", label: t("f.notesPlain"), type: "textarea", full: true }];
@@ -71,11 +71,11 @@ function contextHtml(partyId, mapId) {
 
 /** defaults = { environment_id, map_id } for a new credential opened from an environment or a tenant. */
 export function credSpec({ partyId, c = null, defaults = {}, changed, remover, reopen }) {
-  const values = { kind: "basic", ...(c || {}), environment_id: (c ? resolveEnv(data, c)?.id : defaults.environment_id) || "", map_id: (c ? c.map_id : defaults.map_id) || "" };
+  const values = { kind: "basic", ...(c || {}), ...loginValues(c, CRED_SHAPE, c?.kind || "basic"), environment_id: (c ? resolveEnv(data, c)?.id : defaults.environment_id) || "", map_id: (c ? c.map_id : defaults.map_id) || "" };
   const onSave = async (v) => {
     const map_id = ("map_id" in v ? v.map_id : c?.map_id) ?? null, environment_id = await makeEnv(partyId, v, map_id);
-    const row = { party_id: partyId, environment_id, map_id, kind: v.kind, label: v.label, username: v.username, client_id: v.client_id, expires_on: v.expires_on, last_verified: v.last_verified, notes: v.notes };
-    await saveRow("credential", c?.id || uuid(), { ...row, ...(await packSecrets(v, c)) });
+    const row = { party_id: partyId, environment_id, map_id, kind: v.kind, label: v.label, username: v.username, client_id: v.client_id, ...loginRow(v, v.kind, CRED_SHAPE), expires_on: v.expires_on, last_verified: v.last_verified, notes: v.notes };
+    await saveRow("credential", c?.id || uuid(), { ...row, ...(await packSecrets(v, c, { drop: dropMode(methodChanged(c, v.kind, "kind"), HUMAN_KINDS.includes(v.kind)) })) });
     await changed("common.saved");
     return { environment_id: environment_id || "", map_id: map_id || "" };
   };

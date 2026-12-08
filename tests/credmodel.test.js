@@ -11,12 +11,14 @@ test("every credential type is described, and every secret key is one the form k
 });
 
 test("each field is shown only for the types that need it; the 'other' secret is for all", () => {
-  assert.deepEqual(kindsShowing("username"), ["basic"]);
+  assert.deepEqual(kindsShowing("username"), ["basic", "sso", "sftp"]);
   assert.deepEqual(kindsShowing("client_id"), ["oauth"]);
-  assert.deepEqual(kindsShowing("s_password"), ["basic"]);
+  assert.deepEqual(kindsShowing("s_password"), ["basic", "sftp"]);
   assert.deepEqual(kindsShowing("s_client_secret"), ["oauth"]);
   assert.deepEqual(kindsShowing("s_api_key"), ["apikey"]);
   assert.deepEqual(kindsShowing("s_token"), ["token"]);
+  assert.deepEqual(kindsShowing("s_private_key"), ["sftp", "cert"]);
+  assert.deepEqual(kindsShowing("s_signing_secret"), ["webhook"]);
   assert.deepEqual(kindsShowing("s_other"), CRED_KINDS);
 });
 

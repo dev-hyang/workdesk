@@ -8,6 +8,8 @@ import { KNOWN_TAGS } from "../core/linkImport.js";
 import { linkForm } from "./linkForms.js";
 import { seqPair } from "./listNav.js";
 import { kvLine } from "./detailParts.js";
+import { methodOf } from "../core/loginModel.js";
+import { signInRowsHtml } from "./loginView.js";
 import { revealInto, hideBox, copySecret, secretBoxHtml } from "./credView.js";
 
 const lang = () => (getLang() === "zh" ? "zh" : "en");
@@ -21,8 +23,12 @@ function urlCell(l) {
   return `<a ${attrs}>${esc(l.url)}</a><a class="ui-btn url-open" data-size="sm" data-tone="soft" ${attrs} aria-label="${esc(t("links.open"))}">↗ ${esc(t("links.open"))}</a>`;
 }
 
-/** The optional saved login: username (Copy) and the password row (Show / Copy, same as everywhere else). Nothing when the portal has no login. */
-const login = (l) => kvLine(t("f.username"), l.username, "copy") + (l.secret_enc ? secretBoxHtml(l) : "");
+/** The optional saved login: way, provider, extra verification, account (Copy) and the password row (Show / Copy, same as everywhere else). Nothing when the portal has no login. */
+const login = (l) => {
+  const m = methodOf(l);
+  const way = m === "none" && !l.username && !l.secret_enc ? "" : t(`lm.${m}`);
+  return signInRowsHtml(l, way) + kvLine(t("f.account"), l.username, "copy") + (l.secret_enc ? secretBoxHtml(l) : "");
+};
 
 function rows(l) {
   const group = groupLabelOf(l, data.link_group, lang());

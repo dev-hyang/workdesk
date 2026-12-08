@@ -6,8 +6,10 @@ export const TRACE_TONE = { planned: "neutral", in_progress: "accent", done: "ok
 export const STATUSES = ["activated", "deactivated", "suspended"];
 export const ITYPES = ["api", "webhook", "portal"];
 export const ENVS = ["live", "sandbox", "dev"];
-export const CRED_KINDS = ["basic", "oauth", "apikey", "token"];
-export const SECRET_FIELDS = ["password", "client_secret", "api_key", "token", "other"];
+export const CRED_KINDS = ["basic", "oauth", "apikey", "token", "sso", "sftp", "webhook", "cert"];
+/** Keys of the encrypted blob, in the order they are shown. The first group are the secrets a Show also copies; the second group is never auto-copied. */
+export const MAIN_SECRETS = ["password", "client_secret", "api_key", "token", "signing_secret", "private_key"];
+export const SECRET_FIELDS = [...MAIN_SECRETS, "passphrase", "totp_secret", "phone", "recovery_codes", "other"];
 export const ROLES = {
   party: ["manager", "tech_support", "tech_owner"],
   lessen: ["stakeholder", "pm", "tech_owner", "developer"],
