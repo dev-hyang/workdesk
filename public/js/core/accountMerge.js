@@ -9,16 +9,16 @@ export function hostOf(url) {
 const pathKey = (url) => { try { const u = new URL(url); return hostOf(url) + u.pathname.replace(/\/+$/, ""); } catch { return ""; } };
 const hasLogin = (x) => !!(x.username || x.secret_enc);
 
-/** -> { rows: [{ item, status: "attach" | "new" | "done" | "conflict", link }], noUrl: n }.
+/** -> { rows: [{ item, status: "attach" | "new" | "done" | "conflict", link }], noUrl: n, noUrlItems: [item] }.
  *  attach = copy the login onto an existing portal of the same site; new = make a portal from the account;
  *  done = that portal already holds this very login; conflict = the portal (or another account) already claims the site. */
 export function mergePlan(items, links) {
   const accounts = items.filter((i) => i.kind === "account" && hasLogin(i));
   const claimed = new Set(), rows = [];
-  let noUrl = 0;
+  const noUrlItems = [];
   for (const item of accounts) {
     const host = hostOf(item.url);
-    if (!host) { noUrl++; continue; }
+    if (!host) { noUrlItems.push(item); continue; }
     const cands = links.filter((l) => hostOf(l.url) === host);
     const link = cands.find((l) => pathKey(l.url) === pathKey(item.url)) || cands[0] || null;
     if (!link) { rows.push({ item, status: "new", link: null }); continue; }
@@ -27,7 +27,7 @@ export function mergePlan(items, links) {
     if (!taken) claimed.add(link.id);
     rows.push({ item, status: taken ? "conflict" : "attach", link });
   }
-  return { rows, noUrl };
+  return { rows, noUrl: noUrlItems.length, noUrlItems };
 }
 
 /** The row to save for one plan row: the portal with the login copied in (a full row: the upsert needs title and url), or a new portal. */

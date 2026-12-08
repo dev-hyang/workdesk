@@ -27,7 +27,7 @@ test("mergePlan: one portal keeps one login: a portal that has another login, or
 test("mergePlan: with several portals on one site the one with the same path wins; accounts without a URL or a login are skipped and counted", () => {
   const { rows, noUrl } = mergePlan([acc("a1", "https://h.example.com/b"), acc("n1", ""), acc("e1", "https://z.example.com", { username: "", secret_enc: null }), { id: "d", kind: "db", url: "https://q.example.com", username: "u" }],
     [link("l1", "https://h.example.com/a"), link("l2", "https://h.example.com/b/")]);
-  assert.equal(rows.length, 1); assert.equal(rows[0].link.id, "l2"); assert.equal(noUrl, 1);
+  assert.equal(rows.length, 1); assert.equal(rows[0].link.id, "l2"); assert.equal(noUrl, 1); assert.equal(mergePlan([acc("n1", "")], []).noUrlItems[0].id, "n1");
 });
 
 test("mergeBody: copies the login (ciphertext as is) onto a full portal row, or builds a new portal", () => {

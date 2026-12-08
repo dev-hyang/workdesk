@@ -1,4 +1,4 @@
-// "Accounts & DBs" page: personal test accounts and DB connections, searchable, with encrypted secrets.
+// "DB connections" page (#/accounts): personal database connections, searchable, with encrypted secrets. Logins of websites live on the portals now (Portals › Merge accounts moves the old ones over).
 import { esc, toast, copyText } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { data } from "../core/state.js";
@@ -13,7 +13,7 @@ import { vaultTabsHtml } from "./vaultTabs.js";
 import { vaultHeadHtml, vaultFabHtml, onVaultNew } from "./vaultNew.js";
 
 // Module-level so tab + search survive re-renders (e.g. after saving).
-const view = { kind: "account", q: "" };
+const view = { kind: "db", q: "" };
 
 function cardHtml(it) {
   const hostPort = [it.host, it.port].filter(Boolean).join(":");
@@ -31,10 +31,8 @@ function paint(root) {
 }
 
 export function renderItems(root) {
-  const tab = (k, label) => `<button type="button" class="ui-btn" data-tone="${view.kind === k ? "primary" : "ghost"}" data-act="tab" data-kind="${k}" aria-pressed="${view.kind === k}">${esc(label)}</button>`;
   root.innerHTML = `${vaultHeadHtml()}
     ${vaultTabsHtml("mine")}
-    <div class="seg">${tab("account", t("items.tabAccounts"))}${tab("db", t("items.tabDbs"))}</div>
     <input class="q big" type="search" id="iq" value="${esc(view.q)}" placeholder="${esc(t("items.search"))}" aria-label="${esc(t("items.search"))}" autocomplete="off">
     <p class="muted local-note">🔒 ${esc(t("items.localOnly"))}</p><ul class="items vgrid" id="items"></ul>${vaultFabHtml()}`;
   paint(root);
@@ -50,12 +48,10 @@ async function onClick(e, root) {
   if (a && card) track("item", card.dataset.item);
   const b = e.target.closest("[data-act]");
   if (!b) return;
-  const { act, id, kind, val, k } = b.dataset;
+  const { act, id, val, k } = b.dataset;
   const item = data.vault_item.find((i) => i.id === (id || card?.dataset.item));
   const box = b.closest(".secret-box");
   switch (act) {
-    case "tab": view.kind = kind; return renderItems(root);
-    case "new-item": return itemForm(view.kind);
     case "edit-item": return itemForm(item.kind, item);
     case "copy": track("item", item.id); return toast((await copyText(val)) ? t("common.copied") : t("err.generic", { msg: "clipboard" }));
     case "reveal": track("item", item.id); return revealInto(box, item, { copy: true });

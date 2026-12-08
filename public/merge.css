@@ -10,3 +10,6 @@
 .merge-bar{position:sticky;bottom:0;display:flex;justify-content:flex-end;padding:12px 0;background:linear-gradient(to top,var(--bg) 70%,transparent)}
 @media (max-width:899px){.merge-bar{bottom:calc(56px + env(safe-area-inset-bottom))}.merge-bar .ui-btn{flex:1 1 auto;min-height:48px}}
 @media (min-width:900px){.merge-to{padding-left:0}}
+.merge-h{margin:20px 0 0}
+.merge-del{margin:16px 0 0}
+.merge-del p{margin:6px 0}

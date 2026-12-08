@@ -5,12 +5,13 @@ import { t } from "../core/i18n.js";
 import { data } from "../core/state.js";
 import { featuresOf } from "../core/features.js";
 import { itemForm } from "./itemForms.js";
+import { linkForm } from "./linkForms.js";
 import { credForm } from "./forms.js";
 import { fabHtml } from "./fab.js";
 import { showPartyPicker, pickedParty } from "./partyPick.js";
 
 const OPTIONS = [
-  { k: "account", icon: "👤", need: "vault" }, { k: "db", icon: "🗄️", need: "vault" }, { k: "cred", icon: "🔑", need: "integrations" },
+  { k: "portal", icon: "🔗", need: "links" }, { k: "db", icon: "🗄️", need: "vault" }, { k: "cred", icon: "🔑", need: "integrations" },
 ];
 const options = () => { const f = featuresOf(data); return OPTIONS.filter((o) => f.includes(o.need)); };
 
@@ -44,6 +45,6 @@ export function onVaultNew(e, root) {
   if (!b) { if (open && !e.target.closest(".vnew-pop")) setOpen(root, false); return false; }
   if (b.dataset.vnew === "cred") { showPartyPicker(pop.querySelector(".qa-pick"), { labelKey: "qa.pick.cred", goAttr: "data-vn-go", go: "cred" }); return true; }
   setOpen(root, false);
-  itemForm(b.dataset.vnew);
+  if (b.dataset.vnew === "portal") linkForm(); else itemForm(b.dataset.vnew);
   return true;
 }

@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-08.7", title: { zh: "保险库不再有「账号」页：网站登录都放在门户里", en: "Vaults no longer has an Accounts page: website logins live on the portals" }, items: [
+    { k: "better", zh: "保险库里的「我的账号与数据库」改为「数据库连接」，不再有「账号」标签；新建菜单里的「账号 / 网址」改为「门户（可带登录）」。", en: "Vaults › My accounts & databases is now just DB connections, with no Accounts tab; the New menu entry Account / URL became Portal with login." },
+    { k: "new", zh: "「把账号并进门户」页现在可以删除已并入的旧账号（弹窗里列出名单，确认后才删）；没能并入的账号（没网址、已有另一个登录）留在这一页，仍可编辑。", en: "The Merge accounts page can now delete the old accounts that already live on a portal (a dialog lists them and you confirm); accounts that could not be merged (no URL, or the portal has another login) stay on that page and remain editable." },
+  ] },
   { v: "2026-12-08.6", title: { zh: "把「我的账号」的登录信息并进门户", en: "Fold your My accounts logins into the portals" }, items: [
     { k: "new", zh: "门户网址页右上角 ⋯ 菜单新增「把账号并进门户」：先列出每个账号会发生什么（并入同一网站的门户 / 新建门户 / 已有登录则跳过），勾选后才写入。", en: "A new Merge accounts into portals entry in the Portals ⋯ menu first lists what would happen to each account (merge into the portal of the same site, make a new portal, or skip when the portal already has a login); only the ticked rows are written." },
     { k: "better", zh: "密码保持加密、不会被解密；旧账号不会被删除，确认没问题后再清理。", en: "Passwords stay encrypted and are never decrypted; the old accounts are not deleted, so you can retire them once you are happy." },
