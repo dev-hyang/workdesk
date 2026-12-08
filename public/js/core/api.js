@@ -19,5 +19,7 @@ export const saveRow = async (table, id, data) => { writable(table); const row =
 /** force: erasing an ended employer's data. */
 export const deleteRow = async (table, id, { force = false } = {}) => { writable(table, force); await (await use()).deleteRow(table, id); noteDelete(table, id); };
 export const saveVaultMeta = async (value) => { await (await use()).saveVaultMeta(value); noteMeta("vault", value); };
+/** A plain setting (e.g. the passphrase hint); an empty value clears it. */
+export const saveMeta = async (key, value) => { await (await use()).saveMeta(key, value); noteMeta(key, value); };
 /** Fire-and-forget: count one open of a link/party/item for the "most used" ranking. */
 export const recordUsage = (type, id) => { use().then((b) => b.recordUsage(type, id)).catch(() => {}); };

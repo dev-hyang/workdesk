@@ -117,7 +117,15 @@ const putUrlMeta = (key) => (db, body) => {
   db.prepare("INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(key, v);
 };
 
-const META_WRITERS = { vault: putVault, plan_url: putUrlMeta("plan_url"), jira_base: putUrlMeta("jira_base") };
+/** Passphrase hint: plain text the owner wrote, at most 120 characters. Empty clears it. */
+function putHint(db, body) {
+  const v = typeof body?.value === "string" ? body.value.trim() : "";
+  if (v.length > 120) throw new HttpError(400, "Hint is too long");
+  if (!v) { db.prepare("DELETE FROM meta WHERE key = 'vault_hint'").run(); return; }
+  db.prepare("INSERT INTO meta (key, value) VALUES ('vault_hint', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(v);
+}
+
+const META_WRITERS = { vault: putVault, plan_url: putUrlMeta("plan_url"), jira_base: putUrlMeta("jira_base"), vault_hint: putHint };
 
 /** Sync endpoints: apply a row from the cloud keeping its timestamps / apply a cloud deletion. Never for local-only tables. */
 function routeSync(db, method, action, table, id, body) {

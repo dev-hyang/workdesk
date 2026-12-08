@@ -2,6 +2,11 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-07.16", title: { zh: "保险库口令可以加一句只有你看得懂的提示", en: "Add a hint to your vault passphrase that only you can read" }, items: [
+    { k: "new", zh: "创建保险库时可以写一句提示；以后解锁时会显示出来。已有保险库的话，在解锁窗口点「添加或修改提示」，输对口令后保存。", en: "When creating the vault you can write a hint, shown whenever you unlock. With an existing vault, open Add or change the hint in the unlock window; it is saved once the right passphrase is entered." },
+    { k: "better", zh: "提示是明文保存的（包括云端），所以写了口令本身会被拒绝；窗口里也有提醒。", en: "The hint is stored as plain text (also in the cloud), so one that contains the passphrase is refused, and the window says so." },
+    { k: "better", zh: "新增自动检查：公开的代码库里不能出现密钥、令牌、口令、连接串，也不能在日志里打印它们。", en: "A new automatic check makes sure the public repository never holds a key, token, passphrase or connection string, and never logs one." },
+  ] },
   { v: "2026-12-07.15", title: { zh: "网页版也有「我的账号与数据库」：任何网址、账号、密码都能集中存放", en: "The web version has My accounts & databases too: keep any URL, login or password in one place" }, items: [
     { k: "new", zh: "保险库里的「我的账号与数据库」在网页版（手机）也能用，新建菜单里有「账号 / 网址」和「数据库连接」，不必挂在客户或供应商下面。", en: "Vaults › My accounts & databases now works on the web (phone) too; the New menu offers Account / URL and Database connection, with no client or vendor needed." },
     { k: "better", zh: "「账号」页的提示改为：密码在浏览器里加密，云端只看到密文（原来写着不同步）。", en: "The Accounts page note now says passwords are encrypted in your browser and the cloud sees only ciphertext (it used to say nothing syncs)." },

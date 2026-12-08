@@ -376,3 +376,7 @@ ul.ilinks{background:none;border:0;border-radius:0;overflow:visible;display:grid
 .ro-note a{font-weight:600;white-space:nowrap}
 
 .items .cred-head .acts{display:flex;flex-wrap:wrap;gap:8px}   /* employer rows: Switch / Export / Erase / Edit with room between */
+
+/* Passphrase hint fold-out on the unlock dialog: a full-height tap target */
+.hint-edit > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.hint-edit[open] > summary { margin-bottom: 4px; }

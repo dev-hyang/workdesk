@@ -95,5 +95,7 @@ export const enInt = {
   "ws.readOnlyErr": "This employer is Ended, so it is read-only. Set it to Active in Employers to change it.", "ws.banner": "{name} is a past employer: read-only.",
   "ws.export": "Export", "ws.erase": "Erase data", "ws.exported": "Exported (secrets stay encrypted)", "ws.erased": "Data erased", "ws.eraseType": "Type the employer name to confirm",
   "ws.eraseTitle": "Erase all data of {name}?", "ws.eraseMsg": "This permanently deletes the clients, vendors, links, vault items and status names of {name}, here and in the cloud. The employer stays in the list. Export first if you may need it. Type the employer name to confirm.",
+  "vault.hint": "Passphrase hint (optional)", "vault.hintNote": "Shown on the unlock screen and stored as plain text, also in the cloud. A nudge only: never write the passphrase itself.", "vault.hintShow": "Hint: {h}", "vault.hintEdit": "Add or change the hint",
+  "vault.hintLong": "The hint is too long (120 characters at most).", "vault.hintHasPass": "The hint contains your passphrase. Write something that only reminds you.",
   "today.overview": "Overview", "today.more": "+{n} more ›"
 };

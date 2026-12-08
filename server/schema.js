@@ -24,7 +24,7 @@ export const LOCAL_ONLY_TABLES = [];
 /** Tables mirrored to the cloud, parents before children (apply order). Never includes LOCAL_ONLY_TABLES. */
 export const SYNC_TABLES = ["workspace", "vault_item", "party", "link_group", "quick_link", "trace", "enum_option", "tenant_map", "environment", "credential", "contact", "integration", "integration_step", "integration_item"];
 /** Settings rows (meta) that are synced. The vault entry is write-once: see public/js/cloud/plan.js. */
-export const SYNC_META_KEYS = ["vault", "plan_url", "jira_base"];
+export const SYNC_META_KEYS = ["vault", "plan_url", "jira_base", "vault_hint"];
 
 /** usage.ref_type is validated in api.js (not a CHECK) so new kinds need no table rebuild. */
 export const USAGE_COLS = "ref_type TEXT NOT NULL, ref_id TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0, last_at TEXT NOT NULL, PRIMARY KEY (ref_type, ref_id)";

@@ -95,5 +95,7 @@ export const zhInt = {
   "ws.readOnlyErr": "该雇主已结束，只读。要修改请先在「雇主」里把它改回使用中。", "ws.banner": "「{name}」是过往雇主：只读。",
   "ws.export": "导出", "ws.erase": "清除数据", "ws.exported": "已导出（密码仍是加密的）", "ws.erased": "数据已清除", "ws.eraseType": "输入雇主名称以确认",
   "ws.eraseTitle": "清除「{name}」的全部数据？", "ws.eraseMsg": "将永久删除「{name}」的客户、供应商、链接、保险库条目和状态名，本机和云端都会删除。雇主本身仍保留在列表里。可能还需要的话请先导出。输入雇主名称以确认。",
+  "vault.hint": "口令提示（可选）", "vault.hintNote": "会显示在解锁界面，并以明文保存（包括云端）。只是提醒：千万不要把口令本身写进去。", "vault.hintShow": "提示：{h}", "vault.hintEdit": "添加或修改提示",
+  "vault.hintLong": "提示太长了（最多 120 个字符）。", "vault.hintHasPass": "提示里包含了口令本身，请改成只有你自己看得懂的提醒。",
   "today.overview": "概览", "today.more": "另外 {n} 个 ›"
 };

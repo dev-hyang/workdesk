@@ -37,6 +37,13 @@ test("web mode: save, load, delete go to the cloud tables; personal accounts syn
   assert.equal(sb.tables.ws_tombstone.get("party|p1").tbl, "party");
 });
 
+test("web mode: a plain setting (the passphrase hint) is saved and cleared in the cloud", async () => {
+  await api.saveMeta("vault_hint", "my first dog");
+  assert.equal(sb.tables.ws_meta.get("vault_hint").value, "my first dog");
+  await api.saveMeta("vault_hint", "");
+  assert.equal(sb.tables.ws_meta.has("vault_hint"), false);
+});
+
 test("web mode: a new top-level row gets the employer in use, so the page can see it again", async () => {
   const store = {}; globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
   try {

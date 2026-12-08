@@ -20,5 +20,6 @@ export const appApi = {
   async saveRow(table, id, data) { guard(table); return (await db()).saveRow(table, { id, ...data }); },   // returns the stored row
   async deleteRow(table, id) { guard(table); await (await db()).deleteRows(table, [{ id, deleted_at: new Date().toISOString() }]); },
   async saveVaultMeta(value) { await (await db()).putMeta("vault", value); },
+  async saveMeta(key, value) { const d = await db(); await (value ? d.putMeta(key, value) : d.deleteMeta(key)); },
   recordUsage(type, id) { db().then((d) => d.bumpUsage(type, id)).catch(() => {}); },
 };
