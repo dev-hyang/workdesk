@@ -1,4 +1,5 @@
 import { TABLES, JSON_COLS, LOCAL_ONLY_TABLES, SYNC_TABLES } from "./schema.js";
+import { ROOT_TABLES, defaultWorkspaceId, nextWorkspaceSort, seedWorkspace, scopeSnapshot } from "./workspaces.js";
 
 export class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -20,13 +21,16 @@ function parseJsonCols(table, row) {
 }
 
 /** Everything the UI needs in one call: tiny dataset, searched client-side. */
-function loadAll(db) {
-  const rows = (t) => db.prepare(`SELECT * FROM ${t} ORDER BY created_at, id`).all().map((r) => parseJsonCols(t, r));
+function loadAll(db, ws = null) {
+  const rows = (t) => db.prepare(`SELECT * FROM ${t} ORDER BY ${t === "workspace" ? "sort, " : ""}created_at, id`).all().map((r) => parseJsonCols(t, r));
   const meta = Object.fromEntries(db.prepare("SELECT key, value FROM meta").all().map((r) => [r.key, r.value]));
-  return {
-    party: rows("party"), contact: rows("contact"), environment: rows("environment"), credential: rows("credential"),
+  const all = {
+    workspace: rows("workspace"), party: rows("party"), contact: rows("contact"), environment: rows("environment"), credential: rows("credential"),
     link_group: rows("link_group"), quick_link: rows("quick_link"), trace: rows("trace"), enum_option: rows("enum_option"), tenant_map: rows("tenant_map"), integration: rows("integration"), integration_step: rows("integration_step"), integration_item: rows("integration_item"), vault_item: rows("vault_item"), usage: db.prepare("SELECT * FROM usage").all(), tombstone: db.prepare("SELECT tbl, id, deleted_at FROM tombstone").all(), meta,
   };
+  if (!ws) return all;
+  const id = all.workspace.some((w) => w.id === ws) ? ws : defaultWorkspaceId(db);   // unknown or "first" = the first employer
+  return { ...scopeSnapshot(all, id), current: id };
 }
 
 /** Keep only whitelisted columns with scalar values; refuse anything that looks like a plaintext secret. */
@@ -48,6 +52,9 @@ function cleanBody(table, body) {
 /** stamps = { created_at, updated_at } keeps the given timestamps (sync); otherwise updated_at = now. */
 function upsert(db, table, id, body, stamps = null) {
   const data = cleanBody(table, body);
+  const isNew = !db.prepare(`SELECT 1 FROM ${table} WHERE id = ?`).get(id);
+  if (isNew && table === "workspace" && !("sort" in data)) data.sort = nextWorkspaceSort(db);   // a new employer goes last
+  if (isNew && ROOT_TABLES.includes(table) && !data.workspace_id) data.workspace_id = defaultWorkspaceId(db);   // a new row without an employer lands in the first one
   const cols = Object.keys(data);
   const stampCols = stamps ? ["created_at", "updated_at"] : ["updated_at"];
   const names = ["id", ...cols, ...stampCols].join(", ");
@@ -60,6 +67,7 @@ function upsert(db, table, id, body, stamps = null) {
     throw new HttpError(400, `Rejected by database: ${e.message}`);
   }
   db.prepare("DELETE FROM tombstone WHERE tbl = ? AND id = ?").run(table, id);
+  if (isNew && table === "workspace") seedWorkspace(db, id);
 }
 
 /** The four fixed stages can only be renamed; a tenant status can be deleted only when no mapping uses it (otherwise disable it). */
@@ -127,10 +135,10 @@ function routeSync(db, method, action, table, id, body) {
 }
 
 /** Pure router: (method, "/api/...", parsed JSON body) -> JSON-able result. */
-export function route(db, method, path, body) {
+export function route(db, method, path, body, query = {}) {
   const [, name, a, b, c] = path.split("/").filter(Boolean); // ["api", name, ...]
   if (name === "sync") return routeSync(db, method, a, b, c, body);
-  if (method === "GET" && name === "all") return loadAll(db);
+  if (method === "GET" && name === "all") return loadAll(db, query.ws || null);
   if (method === "PUT" && name === "meta" && META_WRITERS[a]) { META_WRITERS[a](db, body); return { ok: true }; }
   if (method === "POST" && name === "usage") { bumpUsage(db, a, b); return { ok: true }; }
   if (!TABLES[name] || !ID_RE.test(a || "")) throw new HttpError(404, "Not found");

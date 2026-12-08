@@ -10,8 +10,9 @@ import { APP_VERSION } from "../core/version.js";
 import { MAIN, ICONS, SUB_HREF } from "../core/navItems.js";
 import { renderSide } from "./sideNav.js";
 import { topSearchHtml } from "./topSearch.js";
+import { workspaceMenuHtml } from "./workspaceMenu.js";
 
-const ME_ITEMS = [["profile", "👤", "me.profile"], ["settings", "⚙️", "me.settings"], ["releases", "📝", "me.releases"], ["sites", "🔗", "me.sites"]];
+const ME_ITEMS = [["profile", "👤", "me.profile"], ...(MODE === "local" ? [["employers", "🏢", "me.employers"]] : []), ["settings", "⚙️", "me.settings"], ["releases", "📝", "me.releases"], ["sites", "🔗", "me.sites"]];
 
 const cur = (on) => (on ? ' aria-current="page"' : "");
 
@@ -36,7 +37,7 @@ function topHtml(route) {
   return `<a class="brand" href="#/">🗂️ <span class="brand-name">${esc(t("app.title"))}</span> <small class="ver" title="${esc(t("rel.version"))}">v${esc(APP_VERSION)}</small></a>
     <nav class="nav desk-only" aria-label="Main">${links}</nav>
     ${topSearchHtml()}
-    <div class="top-tools">${langSwitch()}${meMenu(route)}</div>`;
+    <div class="top-tools">${workspaceMenuHtml()}${langSwitch()}${meMenu(route)}</div>`;
 }
 
 function tabsHtml(route) {

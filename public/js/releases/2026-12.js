@@ -2,6 +2,12 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-07.9", title: { zh: "多个雇主：顶栏切换，每个雇主有自己的客户、供应商、链接和保险库", en: "Several employers: switch in the top bar, each with its own clients, vendors, links and vault" }, items: [
+    { k: "new", zh: "顶栏多了雇主切换（本机版）：选一个雇主，页面只显示它的客户、供应商、链接、保险库账号和状态名称；也可以在这里新建雇主。", en: "An employer switcher in the top bar (this computer): pick one and every page shows only its clients, vendors, links, vault accounts and status names; add a new employer there too." },
+    { k: "new", zh: "我的 › 雇主：改名、标为「已结束」（以往的雇主会单独列出，数据保留，不删除）。", en: "Me › Employers: rename, or mark as Ended (past employers are listed separately, their data stays and is never deleted)." },
+    { k: "better", zh: "已有的数据自动归到第一个雇主「My employer」，可以改名；新雇主从空白开始，只带默认的链接分组和状态名称。", en: "Your existing data moves into the first employer, My employer, which you can rename; a new employer starts empty with the default link groups and status names." },
+    { k: "better", zh: "云端同步目前只同步第一个雇主的数据；今日报告链接和 Jira 前缀暂时各雇主共用。", en: "Cloud sync currently covers only the first employer; the report link and Jira prefix are still shared by all employers for now." },
+  ] },
   { v: "2026-12-07.8", title: { zh: "今日页：报告变成一行放在最上面，手机上快速添加改成右下角圆形 +，只显示常用链接", en: "Today: report is a flat row on top, Quick add is a round + button on phones, only most-used links shown" }, items: [
     { k: "better", zh: "「今日报告」改成扁平的一行，放在快速添加上面，不再占右侧一整块。", en: "Today's report is now one flat row above Quick add instead of a card in the side column." },
     { k: "new", zh: "手机上，快速添加是右下角的圆形 +，点开选要新建什么；电脑上仍是一排按钮。", en: "On a phone, Quick add is the round + at the bottom right: tap it and pick what to create. Laptops keep the row of buttons." },

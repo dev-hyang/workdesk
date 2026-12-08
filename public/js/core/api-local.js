@@ -11,7 +11,8 @@ async function call(method, path, body) {
   return json;
 }
 
-export const loadAll = () => call("GET", "/api/all");
+/** ws = employer id (or "first"); without it the server returns every employer's rows (sync uses that). */
+export const loadAll = (ws) => call("GET", ws ? `/api/all?ws=${encodeURIComponent(ws)}` : "/api/all");
 export const saveRow = (table, id, data) => call("PUT", `/api/${table}/${id}`, data);
 export const deleteRow = (table, id) => call("DELETE", `/api/${table}/${id}`);
 /** Save (or clear, with "") the link to today's report. */

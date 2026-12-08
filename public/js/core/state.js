@@ -1,17 +1,30 @@
 import { loadAll, loadTables } from "./api.js";
 import { MODE } from "./mode.js";
 import { applyPending, clearPending } from "./pendingWrites.js";
+import { rememberWorkspace } from "./workspace.js";
 
 /** In-memory copy of the tables the current page needs; the UI reads from here and calls refresh() after writes.
  *  Local mode loads everything in one call (the server is on this computer); the web loads per page, see core/pageTables.js. */
-export const data = { party: [], contact: [], environment: [], credential: [], link_group: [], quick_link: [], trace: [], enum_option: [], tenant_map: [], integration: [], integration_step: [], integration_item: [], vault_item: [], usage: [], meta: {} };
+export const data = { workspace: [], current: "", party: [], contact: [], environment: [], credential: [], link_group: [], quick_link: [], trace: [], enum_option: [], tenant_map: [], integration: [], integration_step: [], integration_item: [], vault_item: [], usage: [], meta: {} };
 
 const loaded = new Set();
+
+/** Take a local snapshot into memory and remember which employer it was for (the server may have mapped an old id to the first one). */
+function adopt(snapshot) {
+  Object.assign(data, snapshot);
+  if (snapshot.current) rememberWorkspace(snapshot.current);
+}
+
+/** Make another employer the current one and reload its data. */
+export async function switchWorkspace(id) {
+  rememberWorkspace(id);
+  await refresh();
+}
 
 /** Makes sure these tables are in memory (web: fetches only the missing ones, in parallel; local: everything once). */
 export async function ensure(tables = []) {
   if (MODE !== "cloud") {
-    if (!loaded.has("*")) { Object.assign(data, await loadAll()); loaded.add("*"); }
+    if (!loaded.has("*")) { adopt(await loadAll()); loaded.add("*"); }
     return;
   }
   const want = ["meta", ...tables].filter((t) => !loaded.has(t));
@@ -23,7 +36,7 @@ export async function ensure(tables = []) {
 /** After a save or delete. Local: re-read everything. Web: apply what was just written to memory (no request), and re-read
  *  only tables a delete changed behind our back (cascades). */
 export async function refresh() {
-  if (MODE !== "cloud") { clearPending(); Object.assign(data, await loadAll()); loaded.add("*"); return; }
+  if (MODE !== "cloud") { clearPending(); adopt(await loadAll()); loaded.add("*"); return; }
   const stale = applyPending(data, loaded);
   if (stale.length) Object.assign(data, await loadTables(stale));
 }

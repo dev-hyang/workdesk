@@ -8,6 +8,7 @@ import { migrateContacts } from "./migrateContacts.js";
 import { migrateCredentials } from "./migrateCredentials.js";
 import { migrateEnvironments } from "./migrateEnvironments.js";
 import { dropPartyEmailAddress } from "./migratePartyContact.js";
+import { migrateWorkspaces } from "./workspaces.js";
 
 /** Databases created before 2026-12-02 had CHECK (ref_type IN ('link','party')) on usage: rebuild it without the CHECK. */
 function migrateUsage(db) {
@@ -41,5 +42,6 @@ export function openDb(path) {
   migrateLinkGroups(db);   // after SCHEMA: quick_link.group_id + default groups + legacy group names
   migrateTenants(db);   // after SCHEMA: default names for the integration stages and tenant mapping statuses
   dropPartyEmailAddress(db);   // after SCHEMA: party.email / party.address moved into notes, then dropped
+  migrateWorkspaces(db);   // last: every seeded or older row gets an employer
   return db;
 }

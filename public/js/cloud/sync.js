@@ -12,9 +12,19 @@ const toCloudRow = (r) => stamps(r, toIso);
 const toLocalRow = (r) => stamps(r, toLocalStamp);
 const reversed = [...SYNC_TABLES].reverse();
 
+/** The cloud tables have no employer column yet: mirror only the first employer's rows, without workspace_id. */
+async function firstEmployerOnly(local) {
+  const all = await local.loadAll();
+  if (!all.workspace?.length) return all;
+  const scoped = await local.loadAll(all.workspace[0].id);
+  const out = { ...scoped };
+  for (const t of SYNC_TABLES) out[t] = scoped[t].map(({ workspace_id, ...row }) => row);
+  return out;
+}
+
 /** local: { loadAll, syncPutRow, syncDeleteRow, saveMeta }  ·  cloudDb: createCloudDb(...) */
 export async function runSync({ local, cloudDb }) {
-  const [L, C] = [await local.loadAll(), await cloudDb.fetchSnapshot()];
+  const [L, C] = [await firstEmployerOnly(local), await cloudDb.fetchSnapshot()];
   const plan = planAll(L, C);
   if (plan.error === "vault-mismatch") throw new SyncError("vault-mismatch", "The cloud already has a different vault passphrase setup than this computer. Nothing was changed.");
   if (plan.error) throw new SyncError(plan.error);

@@ -84,5 +84,9 @@ export const enInt = {
   "vtab.creds": "Client / vendor credentials", "vtab.mine": "My accounts & databases",
   "secret.autoCopied": "{name} copied to the clipboard",
   "plan.openShort": "Open",
+  "ws.menu": "Switch employer", "ws.new": "New employer", "ws.manage": "Manage employers", "ws.past": "Past employers", "me.employers": "Employers", "ws.title": "Employers",
+  "ws.intro": "Each employer has its own clients, vendors, links, vault and status names; after switching you only see the current employer's content. A past employer is marked Ended: its data stays and is never deleted.",
+  "ws.current": "Current", "ws.switch": "Switch to", "ws.active": "Active", "ws.ended": "Ended", "f.employer": "Employer name", "title.employer": "Employer", "ws.statusHint": "Set Ended after you leave: it moves under Past employers.",
+  "ws.syncNote": "Cloud sync currently covers only the first employer's data.",
   "today.overview": "Overview", "today.more": "+{n} more ›"
 };

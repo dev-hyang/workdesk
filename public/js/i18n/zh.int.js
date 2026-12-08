@@ -84,5 +84,9 @@ export const zhInt = {
   "vtab.creds": "客户 / 供应商凭证", "vtab.mine": "我的账号与数据库",
   "secret.autoCopied": "「{name}」已复制到剪贴板",
   "plan.openShort": "打开",
+  "ws.menu": "切换雇主", "ws.new": "新建雇主", "ws.manage": "管理雇主", "ws.past": "以往的雇主", "me.employers": "雇主", "ws.title": "雇主",
+  "ws.intro": "每个雇主有自己的客户、供应商、链接、保险库和状态名称；切换后只显示当前雇主的内容。以往的雇主标为「已结束」，数据保留，不会删除。",
+  "ws.current": "当前", "ws.switch": "切换到", "ws.active": "使用中", "ws.ended": "已结束", "f.employer": "雇主名称", "title.employer": "雇主", "ws.statusHint": "离职后改成「已结束」，它会移到「以往的雇主」里。",
+  "ws.syncNote": "云端同步目前只包含第一个雇主的数据。",
   "today.overview": "概览", "today.more": "另外 {n} 个 ›"
 };

@@ -26,6 +26,8 @@ import { renderReleases } from "./ui/releasesPage.js";
 import { renderSites } from "./ui/sitesPage.js";
 import { renderProfile, renderMeSettings } from "./ui/mePages.js";
 import { renderCloudPage } from "./ui/cloudPage.js";
+import { renderEmployers } from "./ui/employersPage.js";
+import { initWorkspaceMenu } from "./ui/workspaceMenu.js";
 import { renderAuthPanel } from "./ui/authPanel.js";
 import { renderIntegration } from "./ui/integrationPage.js";
 import { renderFormPage, rerenderForm, dropForm } from "./ui/formPage.js";
@@ -49,6 +51,7 @@ const PAGES = {
   "me-profile": () => renderProfile(main),
   "me-settings": () => renderMeSettings(main),
   "me-releases": () => renderReleases(main),
+  "me-employers": () => renderEmployers(main),
   "me-sites": () => renderSites(main),
   integration: (r) => renderIntegration(main, r.id, r.tab),
   form: () => renderFormPage(main),
@@ -82,6 +85,7 @@ initI18n();
 watchFormMenus();
 setSelectT(t); initSelectSearch();   // searchable dropdowns (shared with home-pantry): long lists and any <select data-search>
 initSide();
+initWorkspaceMenu();
 initTopSearch();
 initShell({ onLang: () => { if (route().name === "form") { chrome(); rerenderForm(main); } else render().catch(showLoadError); } });   // a form is redrawn in place, keeping what was typed
 chrome();

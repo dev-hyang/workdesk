@@ -32,6 +32,7 @@ export function parseRoute(hash, mode = "local") {
   const link = h.match(/^\/links\/([^/]+)$/);
   if (link) return { name: "link", id: decodeURIComponent(link[1]), section: "links" };
   if (h === "/links") return { name: "links", section: "links" };
+  if (mode === "local" && h === "/me/employers") return { name: "me-employers", section: "me" };
   if (mode === "local" && LOCAL_ONLY[h]) return { name: LOCAL_ONLY[h], section: "integrations" };
   return { name: "today", section: "today" };
 }

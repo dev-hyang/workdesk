@@ -39,8 +39,8 @@ export function startServer({ dbPath = join(ROOT, "data", "workdesk.db"), port =
     try {
       const bad = checkRequest(req, server.address().port);
       if (bad) throw new HttpError(403, bad);
-      const { pathname } = new URL(req.url, "http://localhost");
-      if (pathname.startsWith("/api/")) send(res, 200, route(db, req.method, pathname, req.method === "GET" ? null : await readBody(req)));
+      const { pathname, searchParams } = new URL(req.url, "http://localhost");
+      if (pathname.startsWith("/api/")) send(res, 200, route(db, req.method, pathname, req.method === "GET" ? null : await readBody(req), { ws: searchParams.get("ws") }));
       else if (req.method === "GET" || req.method === "HEAD") await serveStatic(res, pathname);
       else throw new HttpError(405, "Method not allowed");
     } catch (e) {

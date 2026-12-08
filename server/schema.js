@@ -2,14 +2,15 @@
 // Secrets are never plain columns: `credential.secret_enc` holds browser-side AES-GCM ciphertext only.
 
 export const TABLES = {
-  party: ["kind", "name", "short_name", "code", "external_id", "onboarding_date", "live_date", "status", "stage", "platform_type", "direct_map", "integration_types", "notes"],
+  workspace: ["name", "status", "features", "sort"],
+  party: ["workspace_id", "kind", "name", "short_name", "code", "external_id", "onboarding_date", "live_date", "status", "stage", "platform_type", "direct_map", "integration_types", "notes"],
   contact: ["party_id", "map_id", "side", "role", "full_name", "email", "phone", "address", "notes"],
   environment: ["party_id", "map_id", "env", "login_url", "api_url", "notes"],
-  link_group: ["name_zh", "name_en", "parent_id", "enabled", "sort"],
-  quick_link: ["group_id", "group_name", "title", "url", "note", "tags", "sort"],
+  link_group: ["workspace_id", "name_zh", "name_en", "parent_id", "enabled", "sort"],
+  quick_link: ["workspace_id", "group_id", "group_name", "title", "url", "note", "tags", "sort"],
   trace: ["party_id", "jira_key", "title", "service", "repo_url", "owner", "developer", "doc_url", "status", "notes"],
-  vault_item: ["kind", "label", "env", "tenant", "url", "username", "engine", "host", "port", "db_name", "secret_enc", "notes"],
-  enum_option: ["domain", "base", "name_zh", "name_en", "enabled", "sort"],
+  vault_item: ["workspace_id", "kind", "label", "env", "tenant", "url", "username", "engine", "host", "port", "db_name", "secret_enc", "notes"],
+  enum_option: ["workspace_id", "domain", "base", "name_zh", "name_en", "enabled", "sort"],
   tenant_map: ["party_id", "src_name", "src_id", "contact_name", "contact_email", "contact_phone", "lessen_name", "lessen_code", "lessen_id", "tenant_type", "stage_id", "notes"],
   integration: ["party_id", "map_id", "name", "established", "history_note", "notes"],
   integration_step: ["integration_id", "step", "state", "started_on", "done_on", "summary"],
@@ -29,7 +30,7 @@ export const SYNC_META_KEYS = ["vault", "plan_url", "jira_base"];
 export const USAGE_COLS = "ref_type TEXT NOT NULL, ref_id TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0, last_at TEXT NOT NULL, PRIMARY KEY (ref_type, ref_id)";
 
 /** Columns stored as JSON text but exposed as arrays. */
-export const JSON_COLS = { party: ["integration_types"], quick_link: ["tags"] };
+export const JSON_COLS = { party: ["integration_types"], quick_link: ["tags"], workspace: ["features"] };
 
 /** One environment of a platform (map_id null: its shared links) or of one tenant mapping (its own links). Unique per scope + type (index in migrateEnvironments). */
 export const envDdl = (name) => `CREATE TABLE IF NOT EXISTS ${name} (
@@ -46,8 +47,20 @@ const STAMPS = `created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at T
 export const SCHEMA = `
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 
+-- Employers. Everything top-level (clients / vendors, link groups and links, status names, personal accounts) belongs to one; ended = a past employer, kept for reference.
+-- features = which modules this employer uses (links, vault, integrations).
+CREATE TABLE IF NOT EXISTS workspace (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','ended')),
+  features TEXT NOT NULL DEFAULT '["links","vault","integrations"]',
+  sort INTEGER NOT NULL DEFAULT 0,
+  ${STAMPS}
+);
+
 CREATE TABLE IF NOT EXISTS party (
   id TEXT PRIMARY KEY,
+  workspace_id TEXT REFERENCES workspace(id),
   kind TEXT NOT NULL CHECK (kind IN ('client','vendor','internal')),
   name TEXT NOT NULL,
   short_name TEXT, code TEXT, external_id TEXT,
@@ -88,6 +101,7 @@ CREATE TABLE IF NOT EXISTS credential (
 -- Quick-link groups: never deleted, only disabled (a disabled group is hidden from the link form but still filterable while links use it).
 CREATE TABLE IF NOT EXISTS link_group (
   id TEXT PRIMARY KEY,
+  workspace_id TEXT REFERENCES workspace(id),
   name_zh TEXT NOT NULL, name_en TEXT NOT NULL,
   parent_id TEXT,   -- a top-level group's id when this is a sub-group (one level only; no FK so sync order does not matter)
   enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0,1)), sort INTEGER NOT NULL DEFAULT 0,
@@ -96,6 +110,7 @@ CREATE TABLE IF NOT EXISTS link_group (
 
 CREATE TABLE IF NOT EXISTS quick_link (
   id TEXT PRIMARY KEY,
+  workspace_id TEXT REFERENCES workspace(id),
   group_id TEXT REFERENCES link_group(id) ON DELETE SET NULL,
   group_name TEXT, title TEXT NOT NULL, url TEXT NOT NULL, note TEXT,
   tags TEXT NOT NULL DEFAULT '[]', sort INTEGER NOT NULL DEFAULT 0,
@@ -107,6 +122,7 @@ CREATE TABLE IF NOT EXISTS quick_link (
 -- Never deleted, only disabled (like link groups). Names may repeat on purpose: rows are told apart by id.
 CREATE TABLE IF NOT EXISTS enum_option (
   id TEXT PRIMARY KEY,
+  workspace_id TEXT REFERENCES workspace(id),
   domain TEXT NOT NULL CHECK (domain IN ('stage','tenant_stage')),
   base TEXT NOT NULL CHECK (base IN ('initiated','building','released','live')),
   name_zh TEXT NOT NULL, name_en TEXT NOT NULL,
@@ -171,6 +187,7 @@ CREATE TABLE IF NOT EXISTS usage (${USAGE_COLS});
 -- Plain columns are searchable metadata; password / tokens / connection strings live only in secret_enc (ciphertext).
 CREATE TABLE IF NOT EXISTS vault_item (
   id TEXT PRIMARY KEY,
+  workspace_id TEXT REFERENCES workspace(id),
   kind TEXT NOT NULL CHECK (kind IN ('account','db')),
   label TEXT NOT NULL,
   env TEXT CHECK (env IS NULL OR env IN ('dev','sandbox','live')),

@@ -1,7 +1,7 @@
 // "Cloud" page (local mode only): sign in with MFA, then "Sync now" to mirror this computer with Supabase.
 import { esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
-import { refresh } from "../core/state.js";
+import { refresh, data } from "../core/state.js";
 import * as localApi from "../core/api-local.js";
 import { getCloud } from "../cloud/client.js";
 import { runSync, SyncError } from "../cloud/sync.js";
@@ -17,7 +17,7 @@ const infoText = (email) => { const last = lastSync(); return t("cloud.signedInA
 
 function showSync(host, { email }) {
   host.innerHTML = `<div class="card-head"><h3>${esc(t("cloud.syncTitle"))}</h3></div>
-    <p class="muted" id="syncinfo">${esc(infoText(email))}</p>
+    <p class="muted" id="syncinfo">${esc(infoText(email))}</p>${data.workspace.length > 1 ? `<p class="muted">${esc(t("ws.syncNote"))}</p>` : ""}
     <div class="acts"><button type="button" class="ui-btn" data-tone="primary" data-act="sync">${esc(t("cloud.syncNow"))}</button>
     <button type="button" class="ui-btn" data-tone="ghost" data-act="signout">${esc(t("auth.signOut"))}</button></div>
     <p id="syncmsg" class="muted" role="status" aria-live="polite"></p>`;

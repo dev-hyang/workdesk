@@ -37,7 +37,7 @@ function frequentHtml() {
 export function renderToday(root) {
   const date = new Date().toLocaleDateString(getLang() === "zh" ? "zh-CN" : "en-US", { weekday: "long", month: "long", day: "numeric" });
   const freq = frequentHtml();
-  root.innerHTML = `<div class="page-head"><div><h1>${esc(t("nav.today"))}</h1><small>${esc(date)}</small></div></div>
+  root.innerHTML = `<div class="page-head"><div><h1>${esc(t("nav.today"))}</h1><small>${esc(date)}${data.workspace.length > 1 ? ` · ${esc(data.workspace.find((w) => w.id === data.current)?.name || "")}` : ""}</small></div></div>
     <input class="q big" type="search" id="tq" placeholder="${esc(t("today.search"))}" aria-label="${esc(t("today.search"))}" autocomplete="off">
     <div id="tres" class="tres" aria-live="polite" hidden></div><section class="card plan-flat" id="plan"></section>${quickAddHtml()}${remindersHtml()}
     <div class="today"><section class="card" id="links">${todayLinksHtml()}</section>
