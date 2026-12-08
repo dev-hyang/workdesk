@@ -20,3 +20,11 @@
 
 /* forms and the new-client stepper: do not stretch a text field across 1500px (same cap as home-pantry's form pages) */
 @media (min-width:1200px){main .formpage{max-width:880px}}
+
+/* Vaults (client / vendor credentials, my accounts & databases): a laptop shows the record cards two (three on a very wide screen) per row
+   instead of one 1100px-wide card per record; the field list gets a narrow name column so a card stays compact. Phone = one card per row as before. */
+@media (min-width:900px){
+  ul.items.vgrid{grid-template-columns:repeat(auto-fill,minmax(440px,1fr));align-items:start}
+  ul.items.vgrid>.empty{grid-column:1/-1}
+  ul.items.vgrid dl.kv{grid-template-columns:minmax(0,120px) minmax(0,1fr)}
+}

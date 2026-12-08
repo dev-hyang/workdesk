@@ -50,7 +50,7 @@ export function renderVaults(root, partyId = "") {
     ${vaultTabsHtml("creds")}
     ${party ? `<p class="scope"><span>${esc(t("vaults.only", { name: party.name }))}</span> <a href="#/int/vaults">${esc(t("vaults.showAll"))}</a></p>` : ""}
     ${filterBarHtml({ placeholder: t("vaults.search"), values: view, fields: fieldsFor(), extra: eyeHtml() })}
-    <small id="count" aria-live="polite"></small><ul class="items" id="items"></ul>${vaultFabHtml()}`;
+    <small id="count" aria-live="polite"></small><ul class="items vgrid" id="items"></ul>${vaultFabHtml()}`;
   paint(root);
   root.oninput = root.onchange = (e) => { const f = e.target.dataset.f; if (f) { view[f] = e.target.value; paint(root); } };
   root.onclick = (e) => onClick(e, root);

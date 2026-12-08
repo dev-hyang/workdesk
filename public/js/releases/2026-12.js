@@ -2,6 +2,9 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-08.3", title: { zh: "保险库宽屏下一行放两张卡片", en: "Vault cards sit two per row on a wide screen" }, items: [
+    { k: "better", zh: "宽屏下客户/供应商凭据和「我的账号与数据库」每行放两张（很宽的屏幕三张），不再一条记录占满整行；手机仍是一行一张。", en: "On a wide screen, client / vendor credentials and My accounts & databases show two cards per row (three on a very wide screen) instead of one full-width card; the phone keeps one per row." },
+  ] },
   { v: "2026-12-08.2", title: { zh: "所有列表的筛选条统一样式，已筛选的条件显示成标签", en: "One filter bar style everywhere, with chips for what is filtered" }, items: [
     { k: "better", zh: "宽屏：搜索框和下拉在同一行，下面一行显示当前筛选标签，点标签去掉那一项，「清除全部」一键重置。", en: "Laptop: search and dropdowns share one row; a row of chips shows what is filtered, tap a chip to remove it, Clear all resets everything." },
     { k: "better", zh: "窄屏：搜索框 + 「筛选」按钮，面板里放下拉，手机上是底部弹窗带「完成」按钮。和 home-pantry 的筛选保持一致。", en: "Narrow: search + a Filters button; the dropdowns open in a panel, a bottom sheet with a Done button on a phone. Same pattern as home-pantry." },

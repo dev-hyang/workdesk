@@ -36,7 +36,7 @@ export function renderItems(root) {
     ${vaultTabsHtml("mine")}
     <div class="seg">${tab("account", t("items.tabAccounts"))}${tab("db", t("items.tabDbs"))}</div>
     <input class="q big" type="search" id="iq" value="${esc(view.q)}" placeholder="${esc(t("items.search"))}" aria-label="${esc(t("items.search"))}" autocomplete="off">
-    <p class="muted local-note">🔒 ${esc(t("items.localOnly"))}</p><ul class="items" id="items"></ul>${vaultFabHtml()}`;
+    <p class="muted local-note">🔒 ${esc(t("items.localOnly"))}</p><ul class="items vgrid" id="items"></ul>${vaultFabHtml()}`;
   paint(root);
   root.oninput = (e) => { if (e.target.id === "iq") { view.q = e.target.value; paint(root); } };
   root.onauxclick = null;
