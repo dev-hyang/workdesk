@@ -64,7 +64,7 @@ async function onClick(e, root) {
   if (act === "eye") { view.eye = !view.eye; return renderVaults(root, root._partyId); }
   if (act === "edit-cred") return credForm(cred.party_id, null, cred);
   if (act === "copy") return toast((await copyText(val)) ? t("common.copied") : t("err.generic", { msg: "clipboard" }));
-  if (act === "reveal") { track("party", cred.party_id); return revealInto(box, cred); }
+  if (act === "reveal") { track("party", cred.party_id); return revealInto(box, cred, { copy: true }); }
   if (act === "hide") return hideBox(box);
   if (act === "copy-secret") return copySecret(box, k);
 }

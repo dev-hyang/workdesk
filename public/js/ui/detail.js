@@ -68,7 +68,7 @@ async function onClick(e, p) {
     case "add-cred": return credForm(p.id, env, null, b.dataset.map || null);
     case "edit-cred": return credForm(p.id, null, byId("credential", id));
     case "copy": return toast((await copyText(val)) ? t("common.copied") : t("err.generic", { msg: "clipboard" }));
-    case "reveal": return revealInto(box, byId("credential", id));
+    case "reveal": return revealInto(box, byId("credential", id), { copy: true });
     case "hide": return hideBox(box);
     case "copy-secret": return copySecret(box, k);
   }

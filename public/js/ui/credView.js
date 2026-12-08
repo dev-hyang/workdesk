@@ -26,7 +26,14 @@ export function hideBox(box) {
   box.innerHTML = box._orig ?? "";
 }
 
-export async function revealInto(box, cred) {
+/** Copy the record's main secret (password, client secret, key or token) and say so. Silent when the browser refuses the clipboard. */
+async function autoCopy(obj, cred) {
+  const key = [CRED_SHAPE[cred.kind]?.secret[0] || "password", ...SECRET_FIELDS].find((k) => obj[k]);
+  if (key && await copyText(obj[key])) toast(t("secret.autoCopied", { name: t(`s.${key}`) }));
+}
+
+/** copy = the user clicked Show for this one record, so its main secret also goes to the clipboard (never for "show all"). */
+export async function revealInto(box, cred, { copy = false } = {}) {
   let obj;
   try {
     const key = await ensureUnlocked();
@@ -42,6 +49,7 @@ export async function revealInto(box, cred) {
     const items = SECRET_FIELDS.filter((k) => obj[k]).map((k) => `<span class="sec-item"><small class="muted">${esc(t(`s.${k}`))}</small><code>${esc(obj[k])}</code><button type="button" class="ui-btn" data-size="sm" data-act="copy-secret" data-k="${k}" aria-label="${esc(t("common.copy"))}">${esc(t("common.copy"))}</button></span>`);
     box.innerHTML = `${items.join("") || `<small>${esc(t("secret.empty"))}</small>`}<button type="button" class="ui-btn" data-size="sm" data-act="hide">${esc(t("common.hide"))}</button>`;
     timers.set(box, setTimeout(() => hideBox(box), AUTO_HIDE_MS));
+    if (copy) autoCopy(obj, cred);
     return;
   }
   const rows = SECRET_FIELDS.filter((k) => obj[k]).map((k) =>
@@ -49,6 +57,7 @@ export async function revealInto(box, cred) {
   box.innerHTML = `${rows.join("") || `<dt>${esc(t("s.password"))}</dt><dd><small>${esc(t("secret.empty"))}</small></dd>`}
     <dt><small>${esc(t("secret.autoHide"))}</small></dt><dd><button type="button" class="ui-btn" data-size="sm" data-act="hide">${esc(t("common.hide"))}</button></dd>`;
   timers.set(box, setTimeout(() => hideBox(box), AUTO_HIDE_MS));
+  if (copy) autoCopy(obj, cred);
 }
 
 export async function copySecret(box, k) {

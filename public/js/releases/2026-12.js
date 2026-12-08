@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-07.7", title: { zh: "点「显示」就同时把密码复制到剪贴板", en: "Clicking Show also copies the password to the clipboard" }, items: [
+    { k: "new", zh: "点某一条的「显示」，密码显示出来的同时自动复制，并提示「已复制到剪贴板」，直接去目标网站粘贴即可。", en: "Click Show on one record and the password appears and is copied at once, with a Copied to the clipboard message; just paste it on the site." },
+    { k: "better", zh: "「显示密文」（全部显示）不会自动复制，避免一次覆盖剪贴板；密码仍然 20 秒后自动隐藏。", en: "Show all secrets does not copy anything, so the clipboard is not overwritten in bulk; passwords still hide again after 20 seconds." },
+  ] },
   { v: "2026-12-07.6", title: { zh: "保险库多了「我的账号与数据库」：记录网址、登录账号和密码，不必属于任何客户", en: "Vaults gets My accounts & databases: keep a URL, login and password that belong to no client" }, items: [
     { k: "new", zh: "保险库页顶部有两个标签：客户 / 供应商凭证，和「我的账号与数据库」。后者用来存自己的测试账号（比如内部门户），带网址、账号、密码，不用挂在客户下面。", en: "Vaults now has two tabs: client / vendor credentials, and My accounts & databases for your own test accounts (an internal portal, say): URL, login and password, no client needed." },
     { k: "better", zh: "「我的账号与数据库」只保存在这台电脑上（和之前一样，不上云）；网页版不显示这个标签。", en: "My accounts & databases stay on this computer only, as before; the web version does not show the tab." },

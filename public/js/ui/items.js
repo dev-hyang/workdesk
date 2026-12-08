@@ -56,7 +56,7 @@ async function onClick(e, root) {
     case "new-item": return itemForm(view.kind);
     case "edit-item": return itemForm(item.kind, item);
     case "copy": track("item", item.id); return toast((await copyText(val)) ? t("common.copied") : t("err.generic", { msg: "clipboard" }));
-    case "reveal": track("item", item.id); return revealInto(box, item);
+    case "reveal": track("item", item.id); return revealInto(box, item, { copy: true });
     case "hide": return hideBox(box);
     case "copy-secret": return copySecret(box, k);
   }

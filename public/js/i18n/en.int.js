@@ -82,5 +82,6 @@ export const enInt = {
   "qa.title": "Quick add", "qa.link": "Link", "qa.client": "Client", "qa.vendor": "Vendor", "qa.integration": "Integration", "qa.cred": "Credential", "qa.account": "My account",
   "qa.pick.integration": "Add an integration for which client / vendor?", "qa.pick.cred": "Add a credential for which client / vendor?", "qa.go": "Continue", "qa.noParty": "Add a client or vendor first.",
   "vtab.creds": "Client / vendor credentials", "vtab.mine": "My accounts & databases",
+  "secret.autoCopied": "{name} copied to the clipboard",
   "today.overview": "Overview", "today.more": "+{n} more ›"
 };
