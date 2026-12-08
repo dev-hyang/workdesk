@@ -79,5 +79,7 @@ export const zhInt = {
   "env.useOwn": "改用自己的链接", "env.newOwn": "+ 为该租户新建环境…", "env.tenantEmpty": "还没有自己的环境或账户；使用平台链接。",
   "env.fallbackHint": "租户没有某类自己的环境时，使用平台的链接；也可以随时为它新建自己的。", "env.scopeHint": "平台 = 所有租户共用的链接；选某个租户，则给它单独的链接。",
   "side.allLinks": "全部链接", "side.collapse": "收起菜单", "side.expand": "展开菜单",
+  "qa.title": "快速添加", "qa.link": "链接", "qa.client": "客户", "qa.vendor": "供应商", "qa.integration": "集成", "qa.cred": "凭证", "qa.account": "我的账号",
+  "qa.pick.integration": "为哪个客户 / 供应商添加集成？", "qa.pick.cred": "为哪个客户 / 供应商添加凭证？", "qa.go": "继续", "qa.noParty": "请先添加一个客户或供应商。",
   "today.overview": "概览", "today.more": "另外 {n} 个 ›"
 };

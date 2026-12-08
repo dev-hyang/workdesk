@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-07.5", title: { zh: "今日页新增「快速添加」：链接、客户、供应商、集成、凭证、我的账号一键新建", en: "Today gets Quick add: new link, client, vendor, integration, credential or personal account in one tap" }, items: [
+    { k: "new", zh: "今日页搜索框下面多了一排「快速添加」：链接、客户、供应商、集成、凭证、我的账号。", en: "A Quick add row under the search box on Today: link, client, vendor, integration, credential, my account." },
+    { k: "better", zh: "集成和凭证要先选是哪个客户 / 供应商，选好再继续，不用先跑到客户页面。", en: "For an integration or credential you pick the client / vendor right there, no need to open its page first." },
+  ] },
   { v: "2026-12-07.4", title: { zh: "宽屏收尾：平台客户卡片占整行，表单和新建向导不再拉满整屏", en: "Wide-screen polish: platform cards take a full row, forms and the new-client wizard stop stretching" }, items: [
     { k: "fix", zh: "带租户的平台客户卡片在列表里占整行，租户名不再被挤得换行。", en: "A platform client card with tenants takes a full row in the list, so tenant names no longer wrap." },
     { k: "better", zh: "宽屏上，添加 / 编辑表单和新建客户向导最宽 880px，输入框不再拉到一屏那么长。", en: "On wide screens the add / edit forms and the new-client wizard are at most 880px wide, so a text box no longer runs across the whole screen." },

@@ -30,3 +30,14 @@
 .ov-row:hover{background:var(--surface-2)}
 .ov-l{flex:1}
 .ov-row b{font-variant-numeric:tabular-nums}
+
+/* quick add strip: wraps on a phone, one row on a laptop; the party picker opens under it */
+.qadd{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+.qa-t{flex:none}
+.qa-btns{display:flex;flex-wrap:wrap;gap:8px}
+.qa-btn{min-height:44px}
+.qa-pick{flex:1 0 100%;display:grid;gap:6px}
+.qa-pick[hidden]{display:none}
+.qa-row{display:flex;gap:8px;flex-wrap:wrap}
+.qa-row select{flex:1 1 220px;min-width:0;min-height:44px}
+.qa-row .ui-btn{min-height:44px}

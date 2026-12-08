@@ -8,6 +8,7 @@ import { norm, scoreFields, searchParties } from "../core/search.js";
 import { renderPlanCard } from "./planCard.js";
 import { todayLinksHtml } from "./todayLinks.js";
 import { remindersHtml, overviewHtml } from "./todayParts.js";
+import { quickAddHtml, onQuickAdd } from "./quickAdd.js";
 
 const RESULTS_MAX = 6;
 
@@ -38,7 +39,7 @@ export function renderToday(root) {
   const freq = frequentHtml();
   root.innerHTML = `<div class="page-head"><div><h1>${esc(t("nav.today"))}</h1><small>${esc(date)}</small></div></div>
     <input class="q big" type="search" id="tq" placeholder="${esc(t("today.search"))}" aria-label="${esc(t("today.search"))}" autocomplete="off">
-    <div id="tres" class="tres" aria-live="polite" hidden></div>${remindersHtml()}
+    <div id="tres" class="tres" aria-live="polite" hidden></div>${quickAddHtml()}${remindersHtml()}
     <div class="today"><section class="card" id="links">${todayLinksHtml()}</section>
     <div class="t-rail">${overviewHtml()}${freq ? `<section class="card" id="freq">${freq}</section>` : ""}<section class="card" id="plan"></section></div></div>`;
   renderPlanCard(root.querySelector("#plan"));
@@ -48,6 +49,6 @@ export function renderToday(root) {
 
   const onLink = (e) => { const id = e.target.closest("[data-link]")?.dataset.link; if (id) track("link", id); };
   // Assign (not addEventListener): `root` is reused by every page, so listeners would pile up and over-count.
-  root.onclick = onLink;
+  root.onclick = (e) => { if (!onQuickAdd(e, root)) onLink(e); };
   root.onauxclick = onLink;   // middle-click opens in a new tab too
 }

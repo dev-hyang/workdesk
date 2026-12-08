@@ -79,5 +79,7 @@ export const enInt = {
   "env.useOwn": "Use own links", "env.newOwn": "+ New environment for this tenant…", "env.tenantEmpty": "No environments or accounts of its own yet; it uses the platform links.",
   "env.fallbackHint": "A tenant without its own environment of a type uses the platform links; add its own any time.", "env.scopeHint": "Platform = links shared by all tenants. Choose a tenant to give it its own links.",
   "side.allLinks": "All links", "side.collapse": "Collapse menu", "side.expand": "Expand menu",
+  "qa.title": "Quick add", "qa.link": "Link", "qa.client": "Client", "qa.vendor": "Vendor", "qa.integration": "Integration", "qa.cred": "Credential", "qa.account": "My account",
+  "qa.pick.integration": "Add an integration for which client / vendor?", "qa.pick.cred": "Add a credential for which client / vendor?", "qa.go": "Continue", "qa.noParty": "Add a client or vendor first.",
   "today.overview": "Overview", "today.more": "+{n} more ›"
 };
