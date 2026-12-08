@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 
 const DIR = join(import.meta.dirname, "..", "supabase", "migrations");
+const MIGRATION20 = join(DIR, "020_link_login.sql");
 const MIGRATION = join(DIR, "001_workdesk_cloud.sql"), MIGRATION2 = join(DIR, "002_party_stage_platform.sql"), MIGRATION3 = join(DIR, "003_signin_log.sql"), MIGRATION4 = join(DIR, "004_link_groups.sql"), MIGRATION5 = join(DIR, "005_tenant_mapping.sql"), MIGRATION6 = join(DIR, "006_integrations.sql"), MIGRATION7 = join(DIR, "007_integration_items.sql"), MIGRATION8 = join(DIR, "008_link_note.sql"), MIGRATION9 = join(DIR, "009_link_subgroups.sql"), MIGRATION10 = join(DIR, "010_contact_address_notes.sql"), MIGRATION11 = join(DIR, "011_contact_map.sql"), MIGRATION15 = join(DIR, "015_tenant_type.sql"), MIGRATION16 = join(DIR, "016_credential_map.sql"), MIGRATION17 = join(DIR, "017_environment_map.sql"), MIGRATION18 = join(DIR, "018_workspaces.sql"), MIGRATION19 = join(DIR, "019_vault_item.sql");
 const skip = !existsSync(MIGRATION) && "supabase/migrations/001_workdesk_cloud.sql not present (git-ignored, local only)";
 const OWNER = "11111111-1111-1111-1111-111111111111", OTHER = "22222222-2222-2222-2222-222222222222";
@@ -41,6 +42,7 @@ before(async () => {
   if (existsSync(MIGRATION17)) { await db.exec(readFileSync(MIGRATION17, "utf8")); await db.exec(readFileSync(MIGRATION17, "utf8")); }   // and 017 (environment.map_id, one per scope and type)
   if (existsSync(MIGRATION18)) { await db.exec(readFileSync(MIGRATION18, "utf8")); await db.exec(readFileSync(MIGRATION18, "utf8")); }   // and 018 (employers)
   if (existsSync(MIGRATION19)) { await db.exec(readFileSync(MIGRATION19, "utf8")); await db.exec(readFileSync(MIGRATION19, "utf8")); }   // and 019 (personal accounts / DB connections)
+  if (existsSync(MIGRATION20)) { await db.exec(readFileSync(MIGRATION20, "utf8")); await db.exec(readFileSync(MIGRATION20, "utf8")); }   // and 020 (a portal's saved login), re-runnable
 });
 after(async () => { await db?.close(); });
 
@@ -258,4 +260,14 @@ test("018 employers: owner with MFA only; workspace_id on the root tables; statu
   await as("authenticated", OTHER, "aal2", async () => { assert.equal(await count("ws_workspace"), 0); });
   await as("anon", null, null, async () => { await assert.rejects(() => db.query("select * from public.ws_workspace"), /permission denied/); });
   await db.exec("delete from public.ws_quick_link where id = 'lw1'; delete from public.ws_party where id = 'pw1'; delete from public.ws_workspace where id in ('w-a','w-b')");
+});
+
+test("020: a portal's saved login takes ciphertext only (never a plain password)", { skip: skip || !existsSync(MIGRATION20) }, async () => {
+  await as("authenticated", OWNER, "aal2", async () => {
+    await assert.rejects(() => db.query("insert into public.ws_quick_link (id, title, url, username, secret_enc) values ('q0','Jira','https://jira.example.test','me','hunter2')"), /check constraint/);
+    await db.query("insert into public.ws_quick_link (id, title, url, username, secret_enc) values ('q1','Jira','https://jira.example.test','me', $1)", [CIPHER]);
+    await db.query("insert into public.ws_quick_link (id, title, url) values ('q2','Wiki','https://wiki.example.test')");   // no login: still fine
+    assert.equal(await count("ws_quick_link"), 2);
+    await db.query("delete from public.ws_quick_link where id in ('q1','q2')");
+  });
 });

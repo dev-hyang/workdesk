@@ -40,6 +40,8 @@ export function migrateLinkGroups(db) {
   const cols = db.prepare("PRAGMA table_info(quick_link)").all().map((c) => c.name);
   if (!cols.includes("group_id")) db.exec("ALTER TABLE quick_link ADD COLUMN group_id TEXT REFERENCES link_group(id) ON DELETE SET NULL");
   if (!cols.includes("note")) db.exec("ALTER TABLE quick_link ADD COLUMN note TEXT");   // what the portal is used for
+  if (!cols.includes("username")) db.exec("ALTER TABLE quick_link ADD COLUMN username TEXT");   // optional saved login
+  if (!cols.includes("secret_enc")) db.exec("ALTER TABLE quick_link ADD COLUMN secret_enc TEXT");   // password: browser-side ciphertext only
   const gcols = db.prepare("PRAGMA table_info(link_group)").all().map((c) => c.name);
   if (!gcols.includes("parent_id")) db.exec("ALTER TABLE link_group ADD COLUMN parent_id TEXT");   // sub-groups
   seedDefaults(db);

@@ -7,7 +7,7 @@ export const TABLES = {
   contact: ["party_id", "map_id", "side", "role", "full_name", "email", "phone", "address", "notes"],
   environment: ["party_id", "map_id", "env", "login_url", "api_url", "notes"],
   link_group: ["workspace_id", "name_zh", "name_en", "parent_id", "enabled", "sort"],
-  quick_link: ["workspace_id", "group_id", "group_name", "title", "url", "note", "tags", "sort"],
+  quick_link: ["workspace_id", "group_id", "group_name", "title", "url", "note", "username", "secret_enc", "tags", "sort"],
   trace: ["party_id", "jira_key", "title", "service", "repo_url", "owner", "developer", "doc_url", "status", "notes"],
   vault_item: ["workspace_id", "kind", "label", "env", "tenant", "url", "username", "engine", "host", "port", "db_name", "secret_enc", "notes"],
   enum_option: ["workspace_id", "domain", "base", "name_zh", "name_en", "enabled", "sort"],
@@ -114,6 +114,7 @@ CREATE TABLE IF NOT EXISTS quick_link (
   workspace_id TEXT REFERENCES workspace(id),
   group_id TEXT REFERENCES link_group(id) ON DELETE SET NULL,
   group_name TEXT, title TEXT NOT NULL, url TEXT NOT NULL, note TEXT,
+  username TEXT, secret_enc TEXT,   -- optional saved login: the password exists only as browser-side ciphertext
   tags TEXT NOT NULL DEFAULT '[]', sort INTEGER NOT NULL DEFAULT 0,
   ${STAMPS}
 );

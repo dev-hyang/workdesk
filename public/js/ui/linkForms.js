@@ -6,6 +6,7 @@ import { saveRow, deleteRow } from "../core/api.js";
 import { parseLinks, KNOWN_TAGS } from "../core/linkImport.js";
 import { selectableGroups, groupLabel } from "../core/linkGroups.js";
 import { openForm } from "./formKit.js";
+import { packSecrets } from "./forms.js";
 
 const lang = () => (getLang() === "zh" ? "zh" : "en");
 export const changed = async (msg) => { await refresh(); window.dispatchEvent(new Event("data-changed")); toast(t(msg)); };
@@ -15,13 +16,15 @@ export function linkForm(l = null) {
   const fields = [
     { name: "title", label: t("f.name"), required: true },
     { name: "url", label: t("f.url"), type: "url", required: true, full: true, placeholder: "https://" },
+    { name: "username", label: t("f.username"), hint: t("links.loginHint") },
+    { name: "s_password", label: t("s.password"), type: "secret", hint: t(l?.secret_enc ? "secret.hint" : "secret.hintNew") },
     { name: "note", label: t("f.linkNote"), type: "textarea", full: true, rows: 3, hint: t("f.linkNoteHint") },
     { name: "group_id", label: t("f.group"), type: "select", options: [{ v: "", l: "—" }, ...groups.map((g) => ({ v: g.id, l: groupLabel(g, data.link_group, lang()) + (g.enabled ? "" : ` (${t("groups.disabled")})`) }))], hint: t("groups.formHint") },
     { name: "tags", label: t("f.tags"), type: "checks", options: KNOWN_TAGS.map((k) => ({ v: k, l: t(`tag.${k}`) })) },
   ];
   openForm({
     title: t("title.link"), fields, values: l || { tags: [] }, deleteName: l?.title, rebuild: () => linkForm(l),
-    onSave: async (v) => { await saveRow("quick_link", l?.id || uuid(), { title: v.title, url: v.url, note: (v.note || "").trim() || null, group_id: v.group_id, group_name: null, tags: v.tags }); await changed("common.saved"); },
+    onSave: async (v) => { await saveRow("quick_link", l?.id || uuid(), { title: v.title, url: v.url, note: (v.note || "").trim() || null, username: (v.username || "").trim() || null, ...(await packSecrets(v, l)), group_id: v.group_id, group_name: null, tags: v.tags }); await changed("common.saved"); },
     onDelete: l && (async () => { await deleteRow("quick_link", l.id); await changed("common.deleted"); }),
   });
 }

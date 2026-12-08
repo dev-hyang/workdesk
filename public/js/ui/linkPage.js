@@ -1,5 +1,5 @@
 // Quick link detail page (#/links/<id>): what the portal is, where it lives, with Edit in the top-right corner.
-import { esc, safeHref } from "../core/util.js";
+import { esc, safeHref, copyText, toast } from "../core/util.js";
 import { t, getLang } from "../core/i18n.js";
 import { data } from "../core/state.js";
 import { track } from "../core/track.js";
@@ -7,6 +7,8 @@ import { groupLabelOf } from "../core/linkGroups.js";
 import { KNOWN_TAGS } from "../core/linkImport.js";
 import { linkForm } from "./linkForms.js";
 import { seqPair } from "./listNav.js";
+import { kvLine } from "./detailParts.js";
+import { revealInto, hideBox, copySecret, secretBoxHtml } from "./credView.js";
 
 const lang = () => (getLang() === "zh" ? "zh" : "en");
 const tagName = (k) => (KNOWN_TAGS.includes(k) ? t(`tag.${k}`) : k);
@@ -19,12 +21,15 @@ function urlCell(l) {
   return `<a ${attrs}>${esc(l.url)}</a><a class="ui-btn url-open" data-size="sm" data-tone="soft" ${attrs} aria-label="${esc(t("links.open"))}">↗ ${esc(t("links.open"))}</a>`;
 }
 
+/** The optional saved login: username (Copy) and the password row (Show / Copy, same as everywhere else). Nothing when the portal has no login. */
+const login = (l) => kvLine(t("f.username"), l.username, "copy") + (l.secret_enc ? secretBoxHtml(l) : "");
+
 function rows(l) {
   const group = groupLabelOf(l, data.link_group, lang());
   const tags = (l.tags || []).map((k) => `<span class="ui-badge" data-tone="warn" data-size="sm">${esc(tagName(k))}</span>`).join(" ");
   const note = l.note ? `<span class="pre">${esc(l.note)}</span>` : `<span class="muted">${esc(t("links.noNote"))}</span>`;
   return [[t("f.name"), esc(l.title)], [t("f.url"), urlCell(l), "url-cell"], [t("links.about"), note], [t("f.group"), esc(group || t("links.other"))], tags ? [t("f.tags"), tags] : null]
-    .filter(Boolean).map(([k, v, cls]) => `<dt>${esc(k)}</dt><dd${cls ? ` class="${cls}"` : ""}>${v}</dd>`).join("");
+    .filter(Boolean).map(([k, v, cls]) => `<dt>${esc(k)}</dt><dd${cls ? ` class="${cls}"` : ""}>${v}</dd>`).join("") + login(l);
 }
 
 export function renderLinkPage(root, id) {
@@ -36,6 +41,17 @@ export function renderLinkPage(root, id) {
     ${seq.bar}<section class="card"><div class="card-head"><h3>${esc(t("links.section"))}</h3>
       <button type="button" class="ui-btn" data-tone="primary" data-act="edit-link">${esc(t("common.edit"))}</button></div><dl class="kv">${rows(l)}</dl></section>${seq.row}`;
   const onLink = (e) => { if (e.target.closest("[data-link]")) track("link", id); };
-  root.onclick = (e) => { onLink(e); if (e.target.closest("[data-act=edit-link]")) linkForm(l); };
+  root.onclick = (e) => { onLink(e); onAct(e, l); };
   root.onauxclick = onLink;
+}
+
+async function onAct(e, l) {
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const { act, val, k } = b.dataset, box = b.closest(".secret-box");
+  if (act === "edit-link") return linkForm(l);
+  if (act === "copy") return toast((await copyText(val)) ? t("common.copied") : t("err.generic", { msg: "clipboard" }));
+  if (act === "reveal") { track("link", l.id); return revealInto(box, l, { copy: true }); }
+  if (act === "hide") return hideBox(box);
+  if (act === "copy-secret") return copySecret(box, k);
 }

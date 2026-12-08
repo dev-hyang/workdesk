@@ -93,3 +93,11 @@ test("vault_item: account + db, ciphertext only, usage type 'item'", async () =>
   await fetch(srv.url + "/api/vault_item/v1", { method: "DELETE", headers: H });
   assert.equal((await (await fetch(srv.url + "/api/all")).json()).usage.some((u) => u.ref_type === "item"), false);
 });
+
+test("a portal's saved login: the password must be ciphertext, a plain one is refused", async () => {
+  const link = { title: "Jira", url: "https://jira.example.test", username: "me" };
+  assert.equal((await put("/api/quick_link/q1", { ...link, secret_enc: "hunter2" })).status, 400);
+  assert.equal((await put("/api/quick_link/q1", { ...link, secret_enc: CIPHER })).status, 200);
+  const all = await (await fetch(srv.url + "/api/all")).json();
+  assert.equal(all.quick_link.find((l) => l.id === "q1").username, "me");
+});

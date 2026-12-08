@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-08.5", title: { zh: "门户网址可以保存登录用户名和密码", en: "A portal can now keep its username and password" }, items: [
+    { k: "new", zh: "新建或编辑门户时可以填用户名和密码（都是可选的）。密码在浏览器里加密后才保存，云端只看到密文；详情页可以复制用户名、显示或复制密码。", en: "When adding or editing a portal you can fill in a username and password (both optional). The password is encrypted in your browser before saving, so the cloud only sees ciphertext; the detail page can copy the username and show or copy the password." },
+    { k: "better", zh: "存了登录信息的门户在列表里带一个 🔑 标记，一眼能看出来。", en: "A portal with a saved login shows a 🔑 mark in the list." },
+  ] },
   { v: "2026-12-08.4", title: { zh: "门户网址选了一个大类后，小类分成多列显示", en: "Portals: picking a group now shows its sub-groups in columns" }, items: [
     { k: "better", zh: "选中「运维」「人事」这类大类后，每个小类（日志、CI/CD…）各占一张卡片，宽屏下排成两列，不再是一张又长又窄的单列。手机仍是一列。", en: "After picking a group such as DevOps or HR, each sub-group (Logs, CI/CD…) gets its own card and a wide screen lays them out in columns instead of one tall column. The phone keeps one column." },
   ] },
