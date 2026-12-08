@@ -8,6 +8,7 @@ import { linkForm } from "./linkForms.js";
 import { partyForm, credForm } from "./forms.js";
 import { integrationForm } from "./integrationForm.js";
 import { itemForm } from "./itemForms.js";
+import { fabHtml } from "./fab.js";
 
 /** Shortcuts in display order. `pick` = needs a client / vendor first; `local` = only exists on this computer. */
 const ACTIONS = [
@@ -20,7 +21,7 @@ const activeParties = () => data.party.filter((p) => p.status === "activated").s
 
 export function quickAddHtml() {
   const b = (a) => `<button type="button" class="ui-btn qa-btn" data-qa="${a.k}"><span aria-hidden="true">${a.icon}</span> ${esc(t(`qa.${a.k}`))}</button>`;
-  return `<section class="qadd" aria-label="${esc(t("qa.title"))}"><strong class="qa-t">＋ ${esc(t("qa.title"))}</strong><div class="qa-btns">${visible().map(b).join("")}</div><div class="qa-pick" hidden></div></section>`;
+  return `<section class="qadd" aria-label="${esc(t("qa.title"))}"><strong class="qa-t">＋ ${esc(t("qa.title"))}</strong><div class="qa-btns">${visible().map(b).join("")}</div><div class="qa-pick" hidden></div></section>${fabHtml("qa-toggle", t("qa.title"))}`;
 }
 
 function showPicker(root, kind) {
@@ -40,8 +41,19 @@ const OPEN = {
   account: () => itemForm("account"),
 };
 
+/** Phone: the strip is a sheet above the round + button; laptop: the strip is always visible and the button is hidden by CSS. */
+function setSheet(root, open) {
+  const sheet = root.querySelector(".qadd"), fab = root.querySelector("[data-act=qa-toggle]");
+  sheet.toggleAttribute("data-open", open);
+  fab?.setAttribute("aria-expanded", String(open));
+  if (!open) { const pick = sheet.querySelector(".qa-pick"); pick.hidden = true; pick.innerHTML = ""; }
+}
+
 /** Click handler for the strip; returns true when the click was for it. */
 export function onQuickAdd(e, root) {
+  const sheet = root.querySelector(".qadd");
+  if (e.target.closest("[data-act=qa-toggle]")) { setSheet(root, !sheet.hasAttribute("data-open")); return true; }
+  if (sheet.hasAttribute("data-open") && !e.target.closest(".qadd")) setSheet(root, false);   // tap outside closes the sheet
   const go = e.target.closest("[data-qa-go]");
   if (go) {
     const party = data.party.find((p) => p.id === root.querySelector("#qa-sel")?.value);
@@ -51,6 +63,6 @@ export function onQuickAdd(e, root) {
   const b = e.target.closest("[data-qa]");
   if (!b) return false;
   const a = ACTIONS.find((x) => x.k === b.dataset.qa);
-  if (a.pick) showPicker(root, a.k); else OPEN[a.k]();
+  if (a.pick) showPicker(root, a.k); else { setSheet(root, false); OPEN[a.k](); }
   return true;
 }

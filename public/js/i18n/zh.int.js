@@ -83,5 +83,6 @@ export const zhInt = {
   "qa.pick.integration": "为哪个客户 / 供应商添加集成？", "qa.pick.cred": "为哪个客户 / 供应商添加凭证？", "qa.go": "继续", "qa.noParty": "请先添加一个客户或供应商。",
   "vtab.creds": "客户 / 供应商凭证", "vtab.mine": "我的账号与数据库",
   "secret.autoCopied": "「{name}」已复制到剪贴板",
+  "plan.openShort": "打开",
   "today.overview": "概览", "today.more": "另外 {n} 个 ›"
 };

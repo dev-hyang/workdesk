@@ -41,3 +41,32 @@
 .qa-row{display:flex;gap:8px;flex-wrap:wrap}
 .qa-row select{flex:1 1 220px;min-width:0;min-height:44px}
 .qa-row .ui-btn{min-height:44px}
+
+/* report: one flat row above quick add */
+.plan-flat{margin:10px 0 0;padding:8px 14px}
+.plan-row{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.plan-t{flex:none}
+.plan-row input{flex:1 1 180px;min-width:0;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font-size:16px}
+.plan-row .acts{margin-left:auto;display:flex;gap:6px}
+.plan-row .ui-btn{min-height:44px;text-decoration:none}
+
+/* phone: quick add is a sheet above the round + button; Today shows only the most-used links (all of them are one tap away on Quick Links) */
+.fab[aria-expanded=true] span{display:inline-block;transform:rotate(45deg)}
+@media (max-width:899px){
+  .qadd{display:none;position:fixed;left:16px;right:16px;bottom:calc(140px + env(safe-area-inset-bottom));z-index:23;margin:0;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+  .qadd[data-open]{display:flex}
+  .qa-btns{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .qa-btn{justify-content:flex-start}
+  .ltiles ~ .tgroups{display:none}
+}
+.plan-row .ic{display:none}
+@media (max-width:899px){
+  .plan-flat{padding:8px 12px}
+  .plan-row{flex-wrap:nowrap}
+  .plan-row>a.ui-btn{flex:1 1 auto;min-width:0;white-space:nowrap;justify-content:center}
+  .plan-row .acts{margin-left:0;flex:none}
+  .plan-row .acts .ui-btn{min-width:44px;padding:0}
+  .plan-row .lbl{display:none}.plan-row .ic{display:inline}
+  .plan-row input{flex:1 1 0}
+  .plan-row .plan-t{font-size:15px}
+}

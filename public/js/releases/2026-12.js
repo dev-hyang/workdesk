@@ -2,6 +2,11 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-07.8", title: { zh: "今日页：报告变成一行放在最上面，手机上快速添加改成右下角圆形 +，只显示常用链接", en: "Today: report is a flat row on top, Quick add is a round + button on phones, only most-used links shown" }, items: [
+    { k: "better", zh: "「今日报告」改成扁平的一行，放在快速添加上面，不再占右侧一整块。", en: "Today's report is now one flat row above Quick add instead of a card in the side column." },
+    { k: "new", zh: "手机上，快速添加是右下角的圆形 +，点开选要新建什么；电脑上仍是一排按钮。", en: "On a phone, Quick add is the round + at the bottom right: tap it and pick what to create. Laptops keep the row of buttons." },
+    { k: "better", zh: "手机上，今日页只显示常用链接，完整的链接在「快捷链接」里。", en: "On a phone, Today shows only your most-used links; the full list is under Quick Links." },
+  ] },
   { v: "2026-12-07.7", title: { zh: "点「显示」就同时把密码复制到剪贴板", en: "Clicking Show also copies the password to the clipboard" }, items: [
     { k: "new", zh: "点某一条的「显示」，密码显示出来的同时自动复制，并提示「已复制到剪贴板」，直接去目标网站粘贴即可。", en: "Click Show on one record and the password appears and is copied at once, with a Copied to the clipboard message; just paste it on the site." },
     { k: "better", zh: "「显示密文」（全部显示）不会自动复制，避免一次覆盖剪贴板；密码仍然 20 秒后自动隐藏。", en: "Show all secrets does not copy anything, so the clipboard is not overwritten in bulk; passwords still hide again after 20 seconds." },

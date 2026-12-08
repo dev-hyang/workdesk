@@ -83,5 +83,6 @@ export const enInt = {
   "qa.pick.integration": "Add an integration for which client / vendor?", "qa.pick.cred": "Add a credential for which client / vendor?", "qa.go": "Continue", "qa.noParty": "Add a client or vendor first.",
   "vtab.creds": "Client / vendor credentials", "vtab.mine": "My accounts & databases",
   "secret.autoCopied": "{name} copied to the clipboard",
+  "plan.openShort": "Open",
   "today.overview": "Overview", "today.more": "+{n} more ›"
 };
