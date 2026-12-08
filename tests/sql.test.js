@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 
 const DIR = join(import.meta.dirname, "..", "supabase", "migrations");
-const MIGRATION = join(DIR, "001_workdesk_cloud.sql"), MIGRATION2 = join(DIR, "002_party_stage_platform.sql"), MIGRATION3 = join(DIR, "003_signin_log.sql"), MIGRATION4 = join(DIR, "004_link_groups.sql"), MIGRATION5 = join(DIR, "005_tenant_mapping.sql"), MIGRATION6 = join(DIR, "006_integrations.sql"), MIGRATION7 = join(DIR, "007_integration_items.sql"), MIGRATION8 = join(DIR, "008_link_note.sql"), MIGRATION9 = join(DIR, "009_link_subgroups.sql"), MIGRATION10 = join(DIR, "010_contact_address_notes.sql"), MIGRATION11 = join(DIR, "011_contact_map.sql"), MIGRATION15 = join(DIR, "015_tenant_type.sql"), MIGRATION16 = join(DIR, "016_credential_map.sql"), MIGRATION17 = join(DIR, "017_environment_map.sql");
+const MIGRATION = join(DIR, "001_workdesk_cloud.sql"), MIGRATION2 = join(DIR, "002_party_stage_platform.sql"), MIGRATION3 = join(DIR, "003_signin_log.sql"), MIGRATION4 = join(DIR, "004_link_groups.sql"), MIGRATION5 = join(DIR, "005_tenant_mapping.sql"), MIGRATION6 = join(DIR, "006_integrations.sql"), MIGRATION7 = join(DIR, "007_integration_items.sql"), MIGRATION8 = join(DIR, "008_link_note.sql"), MIGRATION9 = join(DIR, "009_link_subgroups.sql"), MIGRATION10 = join(DIR, "010_contact_address_notes.sql"), MIGRATION11 = join(DIR, "011_contact_map.sql"), MIGRATION15 = join(DIR, "015_tenant_type.sql"), MIGRATION16 = join(DIR, "016_credential_map.sql"), MIGRATION17 = join(DIR, "017_environment_map.sql"), MIGRATION18 = join(DIR, "018_workspaces.sql");
 const skip = !existsSync(MIGRATION) && "supabase/migrations/001_workdesk_cloud.sql not present (git-ignored, local only)";
 const OWNER = "11111111-1111-1111-1111-111111111111", OTHER = "22222222-2222-2222-2222-222222222222";
 const CIPHER = "v1.AAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAA";
@@ -39,6 +39,7 @@ before(async () => {
   if (existsSync(MIGRATION15)) { await db.exec(readFileSync(MIGRATION15, "utf8")); await db.exec(readFileSync(MIGRATION15, "utf8")); }   // and 015 (tenant_type)
   if (existsSync(MIGRATION16)) { await db.exec(readFileSync(MIGRATION16, "utf8")); await db.exec(readFileSync(MIGRATION16, "utf8")); }   // and 016 (credential.map_id)
   if (existsSync(MIGRATION17)) { await db.exec(readFileSync(MIGRATION17, "utf8")); await db.exec(readFileSync(MIGRATION17, "utf8")); }   // and 017 (environment.map_id, one per scope and type)
+  if (existsSync(MIGRATION18)) { await db.exec(readFileSync(MIGRATION18, "utf8")); await db.exec(readFileSync(MIGRATION18, "utf8")); }   // and 018 (employers)
 });
 after(async () => { await db?.close(); });
 
@@ -234,4 +235,17 @@ test("014: party email / address move into notes, the columns go, and the migrat
     assert.equal(notes.b, "Email: b@x.test");
     assert.equal(notes.c, "keep me");
   } finally { await fresh.close(); }
+});
+
+test("018 employers: owner with MFA only; workspace_id on the root tables; status checked", { skip: skip || !existsSync(MIGRATION18) }, async () => {
+  await as("authenticated", OWNER, "aal2", async () => {
+    await db.query("insert into public.ws_workspace (id, name, features) values ('w-a','A','[\"links\"]'), ('w-b','B',default)");
+    await db.query("insert into public.ws_party (id, kind, name, workspace_id) values ('pw1','client','Acme','w-a')");
+    await db.query("insert into public.ws_quick_link (id, title, url, workspace_id) values ('lw1','Jira','https://j.example.test','w-b')");
+    await assert.rejects(() => db.query("insert into public.ws_workspace (id, name, status) values ('w-c','C','bogus')"), /check/);
+    assert.equal(await count("ws_workspace"), 2);
+  });
+  await as("authenticated", OTHER, "aal2", async () => { assert.equal(await count("ws_workspace"), 0); });
+  await as("anon", null, null, async () => { await assert.rejects(() => db.query("select * from public.ws_workspace"), /permission denied/); });
+  await db.exec("delete from public.ws_quick_link where id = 'lw1'; delete from public.ws_party where id = 'pw1'; delete from public.ws_workspace where id in ('w-a','w-b')");
 });

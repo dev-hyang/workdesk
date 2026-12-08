@@ -2,6 +2,11 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-07.12", title: { zh: "网页版也能用多个雇主：同步会带上所有雇主和各自的数据", en: "The web version supports several employers too: sync now carries every employer and its data" }, items: [
+    { k: "new", zh: "云端现在记得每个雇主（名称、状态、功能模块、报告链接、Jira 前缀）；网页版和电脑版一样可以切换雇主、新建雇主。", en: "The cloud now keeps every employer (name, status, modules, report link, Jira prefix); the web version can switch and add employers like the computer version." },
+    { k: "better", zh: "同步不再只带第一个雇主，所有雇主的客户、链接、状态名都会同步，并保持各自分开。", en: "Sync no longer carries only the first employer: every employer's clients, links and status names sync and stay separate." },
+    { k: "better", zh: "云端已有的数据已归入一个叫「My employer」的雇主，可以在「我的 › 雇主」里改名。", en: "Data already in the cloud was put under one employer called My employer; rename it in Me › Employers." },
+  ] },
   { v: "2026-12-07.11", title: { zh: "保险库两个标签页都有「新建」：账号 / 网址、数据库连接、客户或供应商凭证", en: "Both Vaults tabs have New: account / URL, database connection, client or vendor credential" }, items: [
     { k: "new", zh: "保险库页右上角（手机是右下角圆形 +）有「新建」菜单：账号 / 网址（网址、登录名、密码填哪几项都行，只存一个网址也可以）、数据库连接、客户或供应商凭证。", en: "A New menu at the top right of Vaults (the round + on a phone): account / URL (a URL, a login, a password: any of them, even just a URL), database connection, client or vendor credential." },
     { k: "fix", zh: "保险库默认的「客户 / 供应商凭证」标签以前没有任何新建入口；现在两个标签页都有。", en: "The default Client / vendor credentials tab used to have no way to add anything; both tabs have it now." },

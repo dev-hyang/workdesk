@@ -1,14 +1,13 @@
 // Top-bar employer switcher (this computer only): the current employer, a menu to switch, add one, or manage them.
 import { esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
-import { MODE } from "../core/mode.js";
 import { data, switchWorkspace } from "../core/state.js";
 import { employerForm } from "./employerForms.js";
 
 const opt = (w) => `<button type="button" role="menuitem" class="ui-opt" data-act="ws-pick" data-id="${esc(w.id)}"${w.id === data.current ? ' aria-current="true"' : ""}><span aria-hidden="true">${w.id === data.current ? "✓" : "&nbsp;"}</span><span class="ws-item">${esc(w.name)}</span></button>`;
 
 export function workspaceMenuHtml() {
-  if (MODE !== "local" || !data.workspace.length) return "";
+  if (!data.workspace.length) return "";
   const cur = data.workspace.find((w) => w.id === data.current), past = data.workspace.filter((w) => w.status === "ended");
   const pastHtml = past.length ? `<small class="ws-h">${esc(t("ws.past"))}</small>${past.map(opt).join("")}` : "";
   return `<div class="me-wrap ws-wrap"><button type="button" class="ui-btn ws-btn" data-act="ws" aria-haspopup="menu" aria-expanded="false" title="${esc(t("ws.menu"))}"><span aria-hidden="true">🏢</span><span class="ws-name">${esc(cur?.name || "")}</span><span aria-hidden="true">▾</span></button>

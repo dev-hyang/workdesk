@@ -12,12 +12,13 @@ const loaded = new Set();
 /** Take a local snapshot into memory and remember which employer it was for (the server may have mapped an old id to the first one). */
 function adopt(snapshot) {
   Object.assign(data, snapshot);
-  if (snapshot.current) rememberWorkspace(snapshot.current);
+  if (snapshot.current !== undefined) rememberWorkspace(snapshot.current);   // "" = the cloud has no employers yet: nothing to stamp
 }
 
 /** Make another employer the current one and reload its data. */
 export async function switchWorkspace(id) {
   rememberWorkspace(id);
+  if (MODE === "cloud") { loaded.clear(); return; }   // the web re-reads each page's tables for the new employer when it opens
   await refresh();
 }
 
@@ -27,9 +28,9 @@ export async function ensure(tables = []) {
     if (!loaded.has("*")) { adopt(await loadAll()); loaded.add("*"); }
     return;
   }
-  const want = ["meta", ...tables].filter((t) => !loaded.has(t));
+  const want = ["meta", "workspace", ...tables].filter((t) => !loaded.has(t));
   if (!want.length) return;
-  Object.assign(data, await loadTables(want));
+  adopt(await loadTables(want));
   want.forEach((t) => loaded.add(t));
 }
 
@@ -38,7 +39,7 @@ export async function ensure(tables = []) {
 export async function refresh() {
   if (MODE !== "cloud") { clearPending(); adopt(await loadAll()); loaded.add("*"); return; }
   const stale = applyPending(data, loaded);
-  if (stale.length) Object.assign(data, await loadTables(stale));
+  if (stale.length) adopt(await loadTables(stale));
 }
 
 export const partyById = (id) => data.party.find((p) => p.id === id);

@@ -10,7 +10,7 @@ const ID_RE = /^[\w-]{1,64}$/;
 const CIPHER_RE = /^v1\.[A-Za-z0-9+/=]{16}\.[A-Za-z0-9+/=]{16,}$/;
 const HTTP_URL_RE = /^https?:\/\/\S+$/i;
 // Columns that must hold an http(s) URL (required for quick_link.url, optional elsewhere).
-const URL_COLS = { quick_link: ["url"], trace: ["repo_url", "doc_url"], integration_item: ["url"] };
+const URL_COLS = { workspace: ["plan_url", "jira_base"], quick_link: ["url"], trace: ["repo_url", "doc_url"], integration_item: ["url"] };
 const USAGE_TYPES = ["link", "party", "item"];
 const STAMP_RE = /^\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d/;
 
@@ -68,7 +68,7 @@ function upsert(db, table, id, body, stamps = null) {
     throw new HttpError(400, `Rejected by database: ${e.message}`);
   }
   db.prepare("DELETE FROM tombstone WHERE tbl = ? AND id = ?").run(table, id);
-  if (isNew && table === "workspace") seedWorkspace(db, id);
+  if (isNew && table === "workspace" && !stamps) seedWorkspace(db, id);   // a workspace that arrives by sync already has its groups and names in the cloud
 }
 
 /** The four fixed stages can only be renamed; a tenant status can be deleted only when no mapping uses it (otherwise disable it). */

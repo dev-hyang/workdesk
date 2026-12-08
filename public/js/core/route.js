@@ -37,13 +37,12 @@ function routeOf(hash, mode) {
   const itg = h.match(/^\/i\/([^/]+)(?:\/(procedure|profile|links))?$/);
   if (itg) return { name: "integration", id: decodeURIComponent(itg[1]), tab: itg[2] || "procedure", section: "integrations" };
   if (h === "/form") return { name: "form", section: "integrations" };   // create / edit page; the chrome follows the page it came from
-  const me = h.match(/^\/me\/(profile|settings|releases|sites)$/);
+  const me = h.match(/^\/me\/(profile|settings|releases|sites|employers)$/);
   if (me) return { name: `me-${me[1]}`, section: "me" };
   if (h === "/links/groups") return { name: "link-groups", section: "links" };
   const link = h.match(/^\/links\/([^/]+)$/);
   if (link) return { name: "link", id: decodeURIComponent(link[1]), section: "links" };
   if (h === "/links") return { name: "links", section: "links" };
-  if (mode === "local" && h === "/me/employers") return { name: "me-employers", section: "me" };
   if (mode === "local" && LOCAL_ONLY[h]) return { ...LOCAL_ONLY[h] };
   return { name: "today", section: "today" };
 }

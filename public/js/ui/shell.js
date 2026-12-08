@@ -14,7 +14,7 @@ import { renderSide } from "./sideNav.js";
 import { topSearchHtml } from "./topSearch.js";
 import { workspaceMenuHtml } from "./workspaceMenu.js";
 
-const ME_ITEMS = [["profile", "👤", "me.profile"], ...(MODE === "local" ? [["employers", "🏢", "me.employers"]] : []), ["settings", "⚙️", "me.settings"], ["releases", "📝", "me.releases"], ...(MODE === "local" ? [["cloud", "☁️", "cloud.title", "#/cloud"]] : []), ["sites", "🔗", "me.sites"]];
+const ME_ITEMS = [["profile", "👤", "me.profile"], ["employers", "🏢", "me.employers"], ["settings", "⚙️", "me.settings"], ["releases", "📝", "me.releases"], ...(MODE === "local" ? [["cloud", "☁️", "cloud.title", "#/cloud"]] : []), ["sites", "🔗", "me.sites"]];
 
 const cur = (on) => (on ? ' aria-current="page"' : "");
 

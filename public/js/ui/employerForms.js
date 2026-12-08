@@ -4,8 +4,16 @@ import { uuid } from "../core/util.js";
 import { saveRow } from "../core/api.js";
 import { rememberWorkspace } from "../core/workspace.js";
 import { FEATURES } from "../core/features.js";
+import { MODE } from "../core/mode.js";
+import { seedRows } from "../core/workspaceDefaults.js";
 import { openForm } from "./formKit.js";
 import { changed } from "./forms.js";
+
+/** Default link groups and status names for a new employer made on the web. */
+async function seedCloud(ws) {
+  const rows = seedRows(ws);
+  await Promise.all([...rows.link_group.map((r) => saveRow("link_group", r.id, r)), ...rows.enum_option.map((r) => saveRow("enum_option", r.id, r))]);
+}
 
 export function employerForm(w = null) {
   const fields = [
@@ -17,7 +25,8 @@ export function employerForm(w = null) {
     title: t("title.employer"), fields, values: w || { status: "active", features: FEATURES }, rebuild: () => employerForm(w),
     onSave: async (v) => {
       const id = w?.id || uuid();
-      await saveRow("workspace", id, { name: v.name.trim(), status: v.status || "active", features: v.features || [] });
+      await saveRow("workspace", id, { name: v.name.trim(), status: v.status || "active", features: v.features || [], plan_url: w?.plan_url ?? null, jira_base: w?.jira_base ?? null });
+      if (!w && MODE === "cloud") await seedCloud(id);
       if (!w) rememberWorkspace(id);
       await changed("common.saved");
     },

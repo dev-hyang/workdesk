@@ -8,7 +8,7 @@ import { storedWorkspace, withWorkspace } from "./workspace.js";
 let impl;
 const use = async () => (impl ??= MODE === "cloud" ? (await import("../cloud/appApi.js")).appApi : local);
 
-export const loadAll = async () => { const b = await use(); return MODE === "cloud" ? b.loadAll() : b.loadAll(storedWorkspace() || "first"); };   // the web has no employers yet
+export const loadAll = async () => { const b = await use(); return MODE === "cloud" ? b.loadAll() : b.loadAll(storedWorkspace() || "first"); };   // the web scopes by employer itself
 /** Only the named tables (web: one parallel request each). Local mode has no per-table call and returns everything. */
 export const loadTables = async (names) => { const b = await use(); return b.loadTables ? b.loadTables(names) : b.loadAll(); };
 export const saveRow = async (table, id, data) => { const row = await (await use()).saveRow(table, id, MODE === "cloud" ? data : withWorkspace(table, data)); noteSave(table, row?.id ? row : null); return row; };

@@ -1,7 +1,7 @@
 // Employers ("workspaces"): every top-level table carries workspace_id; everything under a client / vendor follows its party.
 // Older databases get the column, one default workspace, and all existing rows moved into it. Safe to run on every start.
-import { DEFAULT_GROUPS, DEFAULT_SUBGROUPS } from "./migrateGroups.js";
-import { DEFAULT_ENUMS, EXTRA_TENANT_ENUMS } from "./migrateTenants.js";
+import { seedRows } from "../public/js/core/workspaceDefaults.js";
+export { scopeSnapshot } from "../public/js/core/scope.js";
 
 /** Tables that belong to one employer directly. Their children are found through party_id / integration_id. */
 export const ROOT_TABLES = ["party", "link_group", "quick_link", "enum_option", "vault_item"];
@@ -16,32 +16,20 @@ export const nextWorkspaceSort = (db) => (db.prepare("SELECT MAX(sort) AS m FROM
 
 export function migrateWorkspaces(db) {
   for (const t of ROOT_TABLES) if (!hasColumn(db, t, "workspace_id")) db.exec(`ALTER TABLE ${t} ADD COLUMN workspace_id TEXT REFERENCES workspace(id)`);
+  for (const c of ["plan_url", "jira_base"]) if (!hasColumn(db, "workspace", c)) db.exec(`ALTER TABLE workspace ADD COLUMN ${c} TEXT`);
   if (!defaultWorkspaceId(db)) db.prepare("INSERT INTO workspace (id, name, features, sort) VALUES (?, 'My employer', ?, 10)").run(DEFAULT_WORKSPACE_ID, JSON.stringify(ALL_FEATURES));
   const ws = defaultWorkspaceId(db);
   for (const t of ROOT_TABLES) db.prepare(`UPDATE ${t} SET workspace_id = ? WHERE workspace_id IS NULL`).run(ws);
+  for (const c of ["plan_url", "jira_base"]) {   // the report link and Jira prefix were global settings: they become the first employer's
+    db.prepare(`UPDATE workspace SET ${c} = (SELECT value FROM meta WHERE key = ?) WHERE id = ? AND ${c} IS NULL`).run(c, ws);
+  }
 }
 
 /** A new employer starts with the same default link groups and status names as the first one (ids made unique per employer). */
 export function seedWorkspace(db, ws) {
-  const gid = (id) => `${ws}-${id}`;
+  const rows = seedRows(ws);
   const grp = db.prepare("INSERT OR IGNORE INTO link_group (id, name_zh, name_en, parent_id, enabled, sort, workspace_id) VALUES (?, ?, ?, ?, 1, ?, ?)");
-  DEFAULT_GROUPS.forEach((g, i) => grp.run(gid(g.id), g.name_zh, g.name_en, null, (i + 1) * 10, ws));
-  DEFAULT_SUBGROUPS.forEach((g, i) => grp.run(gid(g.id), g.name_zh, g.name_en, gid(g.parent), (i + 1) * 10, ws));
+  for (const g of rows.link_group) grp.run(g.id, g.name_zh, g.name_en, g.parent_id, g.sort, ws);
   const en = db.prepare("INSERT OR IGNORE INTO enum_option (id, domain, base, name_zh, name_en, enabled, sort, workspace_id) VALUES (?, ?, ?, ?, ?, 1, ?, ?)");
-  for (const e of DEFAULT_ENUMS) en.run(gid(e.id), e.domain, e.base, e.name_zh, e.name_en, e.sort, ws);
-  for (const e of EXTRA_TENANT_ENUMS) en.run(gid(e.id), "tenant_stage", e.base, e.name_zh, e.name_en, e.sort, ws);
-}
-
-/** The snapshot restricted to one employer: its top-level rows plus everything under its clients / vendors. Employers themselves stay listed. */
-export function scopeSnapshot(all, ws) {
-  const mine = (rows) => rows.filter((r) => r.workspace_id === ws);
-  const party = mine(all.party), ids = new Set(party.map((p) => p.id));
-  const ofParty = (rows) => rows.filter((r) => ids.has(r.party_id));
-  const integration = ofParty(all.integration), iids = new Set(integration.map((i) => i.id));
-  const ofIntegration = (rows) => rows.filter((r) => iids.has(r.integration_id));
-  return {
-    ...all, party, link_group: mine(all.link_group), quick_link: mine(all.quick_link), enum_option: mine(all.enum_option), vault_item: mine(all.vault_item),
-    contact: ofParty(all.contact), environment: ofParty(all.environment), credential: ofParty(all.credential), trace: ofParty(all.trace), tenant_map: ofParty(all.tenant_map),
-    integration, integration_step: ofIntegration(all.integration_step), integration_item: ofIntegration(all.integration_item),
-  };
+  for (const e of rows.enum_option) en.run(e.id, e.domain, e.base, e.name_zh, e.name_en, e.sort, ws);
 }

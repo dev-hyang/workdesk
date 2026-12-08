@@ -80,13 +80,34 @@ test("an employer can be marked ended and renamed; its data stays", async () => 
   assert.equal((await fetch(base + "/api/workspace/w2", { method: "PUT", headers: H, body: JSON.stringify({ status: "bogus" }) })).status, 400);
 });
 
-test("cloud sync mirrors only the first employer, without the employer column", async () => {
-  const sb = createFakeSupabase({ pk: { ws_usage: ["ref_type", "ref_id"], ws_tombstone: ["tbl", "id"], ws_meta: ["key"] } });
+const PK = { ws_usage: ["ref_type", "ref_id"], ws_tombstone: ["tbl", "id"], ws_meta: ["key"] };
+
+test("cloud sync mirrors every employer with its data, and a pulled employer is not seeded a second time", async () => {
+  const sb = createFakeSupabase({ pk: PK });
   await runSync({ local, cloudDb: createCloudDb(sb) });
-  const parties = [...sb.tables.ws_party.values()];
-  assert.deepEqual(parties.map((p) => p.id), ["p1"]);
-  assert.equal("workspace_id" in parties[0], false);
-  assert.equal([...(sb.tables.ws_quick_link?.values() ?? [])].some((l) => l.id === "l2"), false);
+  assert.deepEqual([...sb.tables.ws_workspace.keys()].sort(), [DEFAULT_WORKSPACE_ID, "w2"].sort());
+  assert.deepEqual([...sb.tables.ws_party.values()].map((p) => [p.id, p.workspace_id]).sort(), [["p1", DEFAULT_WORKSPACE_ID], ["p2", "w2"]]);
+  assert.equal([...sb.tables.ws_quick_link.values()].find((l) => l.id === "l2").workspace_id, "w2");
+  const groups = (await call("GET", "/api/all")).link_group.length;
+  await call("PUT", "/api/sync/row/workspace/w9", { name: "From cloud", features: ["links"], created_at: "2026-01-01 00:00:00", updated_at: "2026-01-01 00:00:00" });
+  assert.equal((await call("GET", "/api/all")).link_group.length, groups, "a workspace that arrives by sync brings its groups with it, it is not seeded again");
+});
+
+test("web: the cloud reads are cut to one employer (children through their client), and the answer names the employer", async () => {
+  const cloud = createCloudDb(createFakeSupabase({ pk: PK }));
+  await cloud.upsertRows("workspace", [{ id: "a", name: "A", sort: 10, created_at: "2026-01-01T00:00:00Z" }, { id: "b", name: "B", sort: 20, created_at: "2026-01-02T00:00:00Z" }]);
+  await cloud.upsertRows("party", [{ id: "pa", workspace_id: "a" }, { id: "pb", workspace_id: "b" }]);
+  await cloud.upsertRows("contact", [{ id: "ca", party_id: "pa" }, { id: "cb", party_id: "pb" }]);
+  await cloud.upsertRows("integration", [{ id: "ia", party_id: "pa" }, { id: "ib", party_id: "pb" }]);
+  await cloud.upsertRows("integration_step", [{ id: "sa", integration_id: "ia" }, { id: "sb", integration_id: "ib" }]);
+  await cloud.upsertRows("quick_link", [{ id: "la", workspace_id: "a" }, { id: "lb", workspace_id: "b" }]);
+  const ids = (rows) => rows.map((r) => r.id);
+  const b = await cloud.fetchTables(["party", "contact", "integration_step", "quick_link"], "b");
+  assert.equal(b.current, "b"); assert.deepEqual(ids(b.party), ["pb"]); assert.deepEqual(ids(b.contact), ["cb"]); assert.deepEqual(ids(b.integration_step), ["sb"]); assert.deepEqual(ids(b.quick_link), ["lb"]);
+  assert.deepEqual(ids(b.workspace), ["a", "b"]);
+  assert.equal((await cloud.fetchTables(["party"], "gone")).current, "a", "an unknown employer falls back to the first");
+  await cloud.saveRow("party", { id: "pa2", workspace_id: "a" });
+  assert.deepEqual(ids((await cloud.fetchTables(["party", "contact"], "a")).party).sort(), ["pa", "pa2"], "a new client shows up at once (the employer index is dropped on save)");
 });
 
 test("an employer's modules are stored as a list of known modules only", async () => {

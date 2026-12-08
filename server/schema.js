@@ -2,7 +2,7 @@
 // Secrets are never plain columns: `credential.secret_enc` holds browser-side AES-GCM ciphertext only.
 
 export const TABLES = {
-  workspace: ["name", "status", "features", "sort"],
+  workspace: ["name", "status", "features", "sort", "plan_url", "jira_base"],
   party: ["workspace_id", "kind", "name", "short_name", "code", "external_id", "onboarding_date", "live_date", "status", "stage", "platform_type", "direct_map", "integration_types", "notes"],
   contact: ["party_id", "map_id", "side", "role", "full_name", "email", "phone", "address", "notes"],
   environment: ["party_id", "map_id", "env", "login_url", "api_url", "notes"],
@@ -22,7 +22,7 @@ export const TABLES = {
 export const LOCAL_ONLY_TABLES = ["vault_item"];
 
 /** Tables mirrored to the cloud, parents before children (apply order). Never includes LOCAL_ONLY_TABLES. */
-export const SYNC_TABLES = ["party", "link_group", "quick_link", "trace", "enum_option", "tenant_map", "environment", "credential", "contact", "integration", "integration_step", "integration_item"];
+export const SYNC_TABLES = ["workspace", "party", "link_group", "quick_link", "trace", "enum_option", "tenant_map", "environment", "credential", "contact", "integration", "integration_step", "integration_item"];
 /** Settings rows (meta) that are synced. The vault entry is write-once: see public/js/cloud/plan.js. */
 export const SYNC_META_KEYS = ["vault", "plan_url", "jira_base"];
 
@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS workspace (
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','ended')),
   features TEXT NOT NULL DEFAULT '["links","vault","integrations"]',
   sort INTEGER NOT NULL DEFAULT 0,
+  plan_url TEXT, jira_base TEXT,   -- this employer's report link (Today) and Jira base URL
   ${STAMPS}
 );
 
