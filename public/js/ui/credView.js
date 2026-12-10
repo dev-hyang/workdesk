@@ -49,9 +49,9 @@ export async function revealInto(box, cred, { copy = false } = {}) {
   box._orig = box.innerHTML;
   box._secrets = obj;
   box.dataset.open = "1";
-  if (box.dataset.compact) {   // one table cell: each secret as "name value ⧉", then Hide
-    const items = SECRET_FIELDS.filter((k) => obj[k]).map((k) => `<span class="sec-item"><small class="muted">${esc(t(`s.${k}`))}</small><code>${esc(obj[k])}</code><button type="button" class="ui-btn" data-size="sm" data-act="copy-secret" data-k="${k}" aria-label="${esc(t("common.copy"))}">${esc(t("common.copy"))}</button></span>`);
-    box.innerHTML = `${items.join("") || `<small>${esc(t("secret.empty"))}</small>`}<button type="button" class="ui-btn" data-size="sm" data-act="hide">${esc(t("common.hide"))}</button>`;
+  if (box.dataset.compact) {   // table row: opens as a full-width panel under the row, one line per secret "name | value | ⧉", then hint + Hide
+    const items = SECRET_FIELDS.filter((k) => obj[k]).map((k) => `<div class="sec-item"><small class="muted">${esc(t(`s.${k}`))}</small><code>${esc(obj[k])}</code><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-act="copy-secret" data-k="${k}" title="${esc(t("common.copy"))}" aria-label="${esc(t("common.copy"))} ${esc(t(`s.${k}`))}">${esc(t("common.copy"))}</button></div>`);
+    box.innerHTML = `${items.join("") || `<small>${esc(t("secret.empty"))}</small>`}<div class="sec-foot"><small class="muted">${esc(t("secret.autoHide"))}</small><button type="button" class="ui-btn" data-size="sm" data-act="hide">${esc(t("common.hide"))}</button></div>`;
     timers.set(box, setTimeout(() => hideBox(box), AUTO_HIDE_MS));
     if (copy) autoCopy(obj, cred);
     return;

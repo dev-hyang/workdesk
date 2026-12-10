@@ -41,8 +41,15 @@
 .c-acct .ui-btn[data-act=copy]{flex:none;width:32px;min-height:32px;padding:0;font-size:0}
 .c-acct .ui-btn[data-act=copy]::before{content:"⧉";font-size:16px}
 .secret-box[data-compact]{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0}
-.sec-item{display:inline-flex;align-items:center;gap:6px;min-width:0}
-.sec-item code{overflow-wrap:anywhere}
+/* Revealed: the secret leaves its narrow column and opens as a panel under the row (label | value | copy, aligned), hint + Hide at the end. */
+.cred-row:has(.secret-box[data-open])>*{grid-row:1}
+.cred-row:has(.secret-box[data-open])>.c-secret{grid-row:2;grid-column:2/-1}
+.secret-box[data-compact][data-open]{display:grid;grid-template-columns:max-content minmax(0,1fr) auto;align-items:center;gap:6px 12px;margin:2px 0 4px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface)}
+.sec-item{display:contents}
+.sec-item code{min-width:0;padding:4px 8px;border-radius:4px;background:var(--surface-2);font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.45;word-break:break-all;user-select:all}
+.sec-item .ui-btn[data-act=copy-secret]{width:32px;min-height:32px;padding:0;font-size:0}
+.sec-item .ui-btn[data-act=copy-secret]::before{content:"⧉";font-size:16px}
+.sec-foot{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding-top:6px;border-top:1px solid var(--line)}
 .c-act{justify-self:end}
 
 @media (max-width:899px){
@@ -67,4 +74,11 @@
   .c-acct::before,.c-secret::before,.c-exp::before{content:attr(data-label);color:var(--muted);font-size:14px;flex:none}
   .c-acct .c-val{margin-left:auto;text-align:right}
   .secret-box[data-compact]{justify-content:flex-end}
+  .cred-row:has(.secret-box[data-open])>.c-secret{grid-row:auto;grid-column:1/-1;flex-wrap:wrap}
+  .cred-row:has(.secret-box[data-open])>.c-name,.cred-row:has(.secret-box[data-open])>.c-act{grid-row:1}
+  .cred-row:has(.secret-box[data-open])>.c-acct,.cred-row:has(.secret-box[data-open])>.c-exp{grid-row:auto}
+  .secret-box[data-compact][data-open]{flex:1 1 100%;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
+  .sec-item small{grid-column:1/-1;margin-top:4px}
+  .sec-item .ui-btn[data-act=copy-secret]{width:44px;min-height:44px}
+  .sec-foot .ui-btn{min-height:44px}
 }

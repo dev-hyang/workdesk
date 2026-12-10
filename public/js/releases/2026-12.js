@@ -2,6 +2,9 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-10.3", title: { zh: "环境与凭证：显示密钥后不再挤成一团", en: "Environments & credentials: shown secrets no longer cramped" }, items: [
+    { k: "better", zh: "点「显示」后，密钥在这一行下方展开成一整块：每项一行，名称、等宽字体的值、复制按钮对齐，长密钥在自己的框里换行；底部是「20 秒后自动隐藏」和「隐藏」。电脑和手机都一样清楚。", en: "After Show, the secrets open as a full-width panel under the row: one line each with name, value in a fixed-width font and a copy button, long values wrap inside their own box; the auto-hide hint and Hide sit at the bottom. Clear on laptop and phone." },
+  ] },
   { v: "2026-12-10.2", title: { zh: "同一个工具的几个环境合成一张卡片", en: "One card per tool, with a button per environment" }, items: [
     { k: "new", zh: "门户页：工具名相同的链接合成一张卡片，下面固定按 Dev → Stage → Prod 排列打开按钮；Prod 是红色、带 ⚠，和前面用竖线隔开。点工具名进详情，不会直接打开网站。", en: "Portals: links with the same tool show as one card with Open buttons always in the order Dev → Stage → Prod; Prod is red with a ⚠ and set apart by a divider. The tool name opens the details, never the site." },
     { k: "new", zh: "详情页顶部可以在同一工具的各个环境之间切换，当前环境高亮。", en: "A portal's page lets you switch between the tool's environments; the current one is highlighted." },
