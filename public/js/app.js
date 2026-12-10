@@ -34,6 +34,7 @@ import { renderAuthPanel } from "./ui/authPanel.js";
 import { renderIntegration } from "./ui/integrationPage.js";
 import { renderFormPage, rerenderForm, dropForm } from "./ui/formPage.js";
 import { getForm } from "./core/formState.js";
+import { startNotifier } from "./ui/notifier.js";
 
 const main = document.getElementById("main");
 const showLoadError = () => { main.innerHTML = `<div class="empty"><strong>${esc(t("err.load"))}</strong></div>`; };
@@ -98,6 +99,7 @@ try {
   // On the web the data is behind login + MFA: nothing is requested until the session has passed both.
   if (MODE === "cloud") await new Promise((ready) => renderAuthPanel(main, { onReady: ready }));
   await render(true);
+  startNotifier();   // daily expiry notification, only when turned on in 我的 › Settings
 } catch {
   showLoadError();
 }

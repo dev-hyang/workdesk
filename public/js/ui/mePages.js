@@ -3,7 +3,7 @@ import { esc, toast } from "../core/util.js";
 import { t, getLang } from "../core/i18n.js";
 import { MODE } from "../core/mode.js";
 import { CAPS, mostUsedCap, setMostUsedCap } from "../core/prefs.js";
-import { expirySettingsHtml, onExpirySettings } from "./expirySettings.js";
+import { expirySettingsHtml, onExpirySettings, onExpiryClick } from "./expirySettings.js";
 
 const when = (iso) => (iso ? new Date(iso).toLocaleString(getLang() === "zh" ? "zh-CN" : "en-US", { dateStyle: "medium", timeStyle: "short" }) : "—");
 
@@ -43,5 +43,6 @@ export async function renderProfile(root) {
 export function renderMeSettings(root) {
   const cap = mostUsedCap();
   root.innerHTML = `<div class="page-head"><h1>${esc(t("me.settings"))}</h1></div><section class="card"><div class="fld"><label for="pref-cap">${esc(t("pref.mostUsed"))}</label><select id="pref-cap">${CAPS.map((n) => `<option value="${n}"${n === cap ? " selected" : ""}>${n}</option>`).join("")}</select><small class="muted">${esc(t("pref.mostUsedHint"))}</small></div></section>${expirySettingsHtml()}`;
+  root.onclick = (e) => { onExpiryClick(e); };
   root.onchange = (e) => { if (onExpirySettings(e)) return; if (e.target.id === "pref-cap") { setMostUsedCap(e.target.value); toast(t("common.saved")); } };
 }

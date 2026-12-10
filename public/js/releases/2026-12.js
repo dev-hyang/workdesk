@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-10.6", title: { zh: "到期提醒：系统通知和日历", en: "Expiry reminders: notifications and your calendar" }, items: [
+    { k: "new", zh: "我的 › 设置 › 到期提醒 › 「在这台设备上通知我」：浏览器开着 Workdesk 时，每天一条系统通知列出快到期和已过期的项目；点通知回到今日页。只在勾选的设备上生效。", en: "Me › Settings › Expiry reminders › Notify me on this device: while Workdesk is open in the browser, one system notification a day lists what is due or overdue; clicking it opens Today. Only on the devices where you tick it." },
+    { k: "new", zh: "「加入我的日历（.ics）」：下载后导入 Outlook、Google 或 Apple 日历，每个到期日一个全天事件，按提前天数提醒，Workdesk 没打开也会提醒。再次导入只会更新，不会重复。文件里只有名称和日期。", en: "Add to my calendar (.ics): import it into Outlook, Google or Apple Calendar for an all-day event per expiry date with an alert at its warning window, even when Workdesk is closed. Importing again updates instead of doubling. Names and dates only." },
+  ] },
   { v: "2026-12-10.5", title: { zh: "门户、DB 连接、凭证都有到期提醒", en: "Expiry reminders for portals, DB connections and credentials" }, items: [
     { k: "new", zh: "门户和 DB 连接的表单新增「到期」：到期日、续期周期（30 / 60 / 90 / 180 / 365 天）、提前提醒（当天到 90 天，或用默认）。凭证的「日期与备注」里也多了这两项。只填续期周期不填日期时，从今天开始算。", en: "Portal and DB connection forms get an Expiry part: date, renew every (30 / 60 / 90 / 180 / 365 days) and warn ahead (on the day up to 90 days, or the default). Credentials get the same two in Dates & notes. A renew period with no date starts counting today." },
     { k: "new", zh: "设了续期周期的，到期处有「已续期」按钮：点一下到期日顺延一个周期（凭证同时把最近验证记为今天）。今日页、门户详情、DB 连接和凭证卡片上都有。", en: "Anything with a renew period shows a Renewed button: one tap moves the date on by one period (a credential also records today as last verified). On Today, the portal page and the DB connection and credential cards." },
