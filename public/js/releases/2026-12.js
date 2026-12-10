@@ -2,6 +2,11 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-10.2", title: { zh: "同一个工具的几个环境合成一张卡片", en: "One card per tool, with a button per environment" }, items: [
+    { k: "new", zh: "门户页：工具名相同的链接合成一张卡片，下面固定按 Dev → Stage → Prod 排列打开按钮；Prod 是红色、带 ⚠，和前面用竖线隔开。点工具名进详情，不会直接打开网站。", en: "Portals: links with the same tool show as one card with Open buttons always in the order Dev → Stage → Prod; Prod is red with a ⚠ and set apart by a divider. The tool name opens the details, never the site." },
+    { k: "new", zh: "详情页顶部可以在同一工具的各个环境之间切换，当前环境高亮。", en: "A portal's page lets you switch between the tool's environments; the current one is highlighted." },
+    { k: "better", zh: "今日页的门户分组也按工具合并；「最常用」小卡片标出环境（Prod 为红色）。", en: "Today groups portals by tool too, and Most used tiles show the environment (Prod in red)." },
+  ] },
   { v: "2026-12-10.1", title: { zh: "门户可以标明「工具」和「环境」（Dev / Stage / Prod）", en: "Portals can say which tool and which environment (Dev / Stage / Prod)" }, items: [
     { k: "new", zh: "门户表单新增「工具与环境」：填同一个工具名（如 Grafana），再选 Dev / Stage / Prod。", en: "The portal form has a new Tool & environment part: give the same tool name (e.g. Grafana) and pick Dev / Stage / Prod." },
     { k: "new", zh: "门户详情页新增「复制为另一个环境」：网址、分组、登录方式一起带过来，密码不复制，原来那条也会归到同一个工具。", en: "New on a portal's page: Copy as another environment. Address, group and sign-in way come along, the password does not, and the original joins the same tool." },

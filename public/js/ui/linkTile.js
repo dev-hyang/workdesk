@@ -3,6 +3,7 @@ import { esc, safeHref } from "../core/util.js";
 import { getLang } from "../core/i18n.js";
 import { data } from "../core/state.js";
 import { groupLabelOf } from "../core/linkGroups.js";
+import { envBadge } from "./linkEnv.js";
 
 const lang = () => (getLang() === "zh" ? "zh" : "en");
 
@@ -11,4 +12,4 @@ export function opener(l, cls, inner, extra = "") {
   return href ? `<a class="${cls}"${extra} href="${esc(href)}" target="_blank" rel="noopener noreferrer" data-link="${l.id}" title="${esc(l.url)}">${inner}</a>` : `<span class="${cls}"${extra}>${inner}</span>`;
 }
 
-export const tile = (l, hue = "") => opener(l, "ltile", `<span class="lt-main"><strong>${esc(l.title)}</strong><small>${esc(groupLabelOf(l, data.link_group, lang()))}</small></span><span class="lgo" aria-hidden="true">↗</span>`, hue);
+export const tile = (l, hue = "") => opener(l, "ltile", `<span class="lt-main"><strong>${esc(l.title)}</strong><small>${envBadge(l.env)}${l.env ? " " : ""}${esc(groupLabelOf(l, data.link_group, lang()))}</small></span><span class="lgo" aria-hidden="true">↗</span>`, hue);

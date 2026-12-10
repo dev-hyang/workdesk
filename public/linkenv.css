@@ -6,4 +6,24 @@
 .lenv-btn[data-env=live]{color:var(--out);border-color:var(--out);background:var(--out-bg);font-weight:700}
 .lenv-btn[data-env=live]:hover{border-color:var(--out)}
 .lenv-sep{width:1px;align-self:stretch;min-height:24px;background:var(--line);margin:0 6px}
-@media (max-width:640px),(pointer:coarse){.lenv-btn{min-height:44px;min-width:80px}}
+@media (max-width:640px),(pointer:coarse){.lenv-btn{min-height:44px}}
+@media (max-width:640px){.lrow.lfam .lenv-row,.chip-fam .lenv-row{flex-wrap:nowrap;align-self:stretch;width:100%}.lrow.lfam .lenv-btn,.chip-fam .lenv-btn{flex:1 1 0;min-width:0;padding-inline:6px}.lenv-sep{margin:0 2px}}
+/* Portals list: a tool's card = name + note on the left, Open buttons on the right (below on a phone). The card itself is not a link. */
+.lrow.lfam{flex-wrap:wrap;row-gap:10px}
+.lrow.lfam:hover{background:var(--surface);border-color:var(--line)}
+.lfam-head{flex:1 1 100%;color:var(--ink);text-decoration:none;border-radius:var(--radius-sm)}
+.lfam-head:hover strong{text-decoration:underline}
+.lfam-head strong::after{content:" ›";color:var(--muted);font-weight:400}
+/* Today: one pill per tool holding its Open buttons */
+.chip-fam{display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:100%;padding:8px 10px 10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);font-weight:600}
+.chip-fam .lenv-row{gap:6px}
+.chip-fam .lenv-btn{min-width:0;padding-inline:8px;gap:4px}
+.chip-fam .lenv-sep{margin:0}
+/* Detail page: tabs to the other environments of the same tool */
+.lenv-switch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.lenv-switch>.muted{margin-right:4px}
+.lenv-tab{background:var(--surface);border-color:var(--line)}
+.lenv-tab[data-env=live]{color:var(--out);border-color:var(--out)}
+.lenv-tab[aria-current=page]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.lenv-tab[data-env=live][aria-current=page]{background:var(--out);border-color:var(--out);color:#fff}
+@media (max-width:640px){.lenv-tab{min-height:44px}}

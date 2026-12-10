@@ -10,19 +10,26 @@ import { mostUsedCap } from "../core/prefs.js";
 import { opener, tile } from "./linkTile.js";
 import { tagBadges } from "./links.js";
 import { sectionCount, countBadge } from "./linksStats.js";
+import { foldFamilies } from "../core/linkFamily.js";
+import { envButtons } from "./linkEnv.js";
 
 const PER_GROUP = 8;
 const lang = () => (getLang() === "zh" ? "zh" : "en");
 
 const chip = (l) => opener(l, "chip", `<span class="chip-t">${esc(l.title)}</span>${tagBadges(l)}`);
-const chips = (ls) => (ls.length ? `<div class="chips">${ls.map(chip).join("")}</div>` : "");
+/** A tool in several environments: its name, then an Open button per environment (Dev / Stage / | Prod). */
+const famChip = (c) => `<span class="chip-fam"><span class="chip-t">${esc(c.name)}</span>${envButtons(c.links, c.name)}</span>`;
+const cardOf = (c) => (c.kind === "fam" ? famChip(c) : chip(c.link));
+const chips = (cards) => (cards.length ? `<div class="chips">${cards.map(cardOf).join("")}</div>` : "");
+/** The first `n` cards (a tool counts once) and how many portals they hold. */
+const firstCards = (ls, n) => { const cards = foldFamilies(ls).slice(0, n); return { cards, n: cards.reduce((k, c) => k + (c.kind === "fam" ? c.links.length : 1), 0) }; };
 
 function groupHtml(s, hues) {
-  const own = s.own.slice(0, PER_GROUP), subs = s.subs.map((g) => ({ ...g, shown: g.links.slice(0, PER_GROUP) }));
-  const hidden = sectionCount(s) - own.length - subs.reduce((n, g) => n + g.shown.length, 0);
-  const subHtml = subs.map((g) => `<h5 class="subgrp">${esc(g.label)}</h5>${chips(g.shown)}`).join("");
+  const own = firstCards(s.own, PER_GROUP), subs = s.subs.map((g) => ({ ...g, shown: firstCards(g.links, PER_GROUP) }));
+  const hidden = sectionCount(s) - own.n - subs.reduce((n, g) => n + g.shown.n, 0);
+  const subHtml = subs.map((g) => `<h5 class="subgrp">${esc(g.label)}</h5>${chips(g.shown.cards)}`).join("");
   const more = hidden ? `<a class="tmore" href="#/links" data-side-group="${esc(s.key || NO_GROUP)}">${esc(t("today.more", { n: hidden }))}</a>` : "";
-  return `<section class="tgrp"${hueAttr(hues, s.key)}><h4 class="t-h">${esc(s.label || t("links.other"))} ${countBadge(sectionCount(s))}</h4>${chips(own)}${subHtml}${more}</section>`;
+  return `<section class="tgrp"${hueAttr(hues, s.key)}><h4 class="t-h">${esc(s.label || t("links.other"))} ${countBadge(sectionCount(s))}</h4>${chips(own.cards)}${subHtml}${more}</section>`;
 }
 
 export function todayLinksHtml() {

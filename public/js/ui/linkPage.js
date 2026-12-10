@@ -6,7 +6,8 @@ import { track } from "../core/track.js";
 import { groupLabelOf } from "../core/linkGroups.js";
 import { KNOWN_TAGS } from "../core/linkImport.js";
 import { linkForm, envCopyForm } from "./linkForms.js";
-import { envBadge } from "./linkEnv.js";
+import { envBadge, envSwitchHtml } from "./linkEnv.js";
+import { siblingsOf } from "../core/linkFamily.js";
 import { seqPair } from "./listNav.js";
 import { kvLine } from "./detailParts.js";
 import { methodOf } from "../core/loginModel.js";
@@ -45,7 +46,7 @@ export function renderLinkPage(root, id) {
   const back = `<a class="ui-btn" data-tone="ghost" href="#/links" aria-label="${esc(t("common.back"))}">‹ <span>${esc(t("common.back"))}</span></a>`;
   const seq = seqPair("link", id, (x) => data.quick_link.some((q) => q.id === x));
   root.innerHTML = `<div class="page-head"><div class="back-title">${back}<h1>${esc(l.title)}</h1></div></div>
-    ${seq.bar}<section class="card"><div class="card-head"><h3>${esc(t("links.section"))}</h3>
+    ${envSwitchHtml(l, siblingsOf(l, data.quick_link))}${seq.bar}<section class="card"><div class="card-head"><h3>${esc(t("links.section"))}</h3>
       <span class="acts"><button type="button" class="ui-btn" data-tone="soft" data-act="copy-env">${esc(t("lenv.copy"))}</button><button type="button" class="ui-btn" data-tone="primary" data-act="edit-link">${esc(t("common.edit"))}</button></span></div><dl class="kv">${rows(l)}</dl></section>${seq.row}`;
   const onLink = (e) => { if (e.target.closest("[data-link]")) track("link", id); };
   root.onclick = (e) => { onLink(e); onAct(e, l); };

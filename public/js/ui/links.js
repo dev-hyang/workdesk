@@ -12,6 +12,8 @@ import { formMenu } from "../../shared/ui-form.js";
 import { linkForm, importForm } from "./linkForms.js";
 import { countBadge, sectionCount } from "./linksStats.js";
 import { methodOf, mfaOf } from "../core/loginModel.js";
+import { foldFamilies } from "../core/linkFamily.js";
+import { envButtons } from "./linkEnv.js";
 
 /** 🔑 when the portal has a saved way to sign in (🛡 added when it also has extra verification); hover / screen reader say which way. */
 function loginBadge(l) {
@@ -30,6 +32,17 @@ function rowCard(l) {
   const note = l.note ? `<small class="lnote">${esc(l.note)}</small>` : "";
   return `<li><a class="ui-row lrow" data-variant="card" href="#/links/${esc(l.id)}"><span class="lmain"><strong>${esc(l.title)}${tagBadges(l)}${loginBadge(l)}</strong>${note}</span><span class="lgo" aria-hidden="true">›</span></a></li>`;
 }
+
+/** One tool in several environments: the name (opens the first one's detail page, never the site) and an Open button per environment. */
+function famCard(c) {
+  const first = c.links[0], note = c.links.find((l) => l.note)?.note, tags = [...new Set(c.links.flatMap((l) => l.tags || []))];
+  const login = c.links.map(loginBadge).find(Boolean) || "";   // 🔑 when any environment has a saved login
+  const head = `<a class="lmain lfam-head" href="#/links/${esc(first.id)}"><strong>${esc(c.name)}${tagBadges({ tags })}${login}</strong>${note ? `<small class="lnote">${esc(note)}</small>` : ""}</a>`;
+  return `<li><div class="ui-row lrow lfam" data-variant="card">${head}${envButtons(c.links, c.name)}</div></li>`;
+}
+
+/** A list of portals; portals of the same tool fold into one card. */
+export const cardList = (ls) => `<ul class="lrows">${foldFamilies(ls).map((c) => (c.kind === "fam" ? famCard(c) : rowCard(c.link))).join("")}</ul>`;
 
 /** Page header: title, Add (laptop) and a ⋯ menu with Import / Manage groups. */
 export function linksHeadHtml() {
@@ -53,7 +66,7 @@ export function linksBodyHtml(links) {
   if (!data.quick_link.length) return `<div class="empty">${esc(t("links.empty"))}</div>`;
   if (!links.length) return `<div class="empty">${esc(t("links.noMatch"))}</div>`;
   const hues = hueMap(data.link_group);
-  const list = (ls) => `<ul class="lrows">${ls.map(rowCard).join("")}</ul>`;
+  const list = cardList;
   const sub = (s) => `<h5 class="subgrp">${esc(s.label)} ${countBadge(s.links.length)}</h5>${list(s.links)}`;
   const section = (title, own, subs = [], count = null, key = "") => `<section class="card grp"${hueAttr(hues, key)}><h4>${esc(title)}${count == null ? "" : ` ${countBadge(count)}`}</h4>${own.length ? list(own) : ""}${subs.map(sub).join("")}</section>`;
   const lang = getLang() === "zh" ? "zh" : "en";
