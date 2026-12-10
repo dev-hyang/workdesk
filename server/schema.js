@@ -7,7 +7,7 @@ export const TABLES = {
   contact: ["party_id", "map_id", "side", "role", "full_name", "email", "phone", "address", "notes"],
   environment: ["party_id", "map_id", "env", "login_url", "api_url", "notes"],
   link_group: ["workspace_id", "name_zh", "name_en", "parent_id", "enabled", "sort"],
-  quick_link: ["workspace_id", "group_id", "group_name", "title", "url", "note", "username", "secret_enc", "login_method", "login_idp", "mfa", "mfa_note", "tags", "sort"],
+  quick_link: ["workspace_id", "group_id", "group_name", "title", "url", "note", "username", "secret_enc", "login_method", "login_idp", "mfa", "mfa_note", "tags", "sort", "env", "family"],
   trace: ["party_id", "jira_key", "title", "service", "repo_url", "owner", "developer", "doc_url", "status", "notes"],
   vault_item: ["workspace_id", "kind", "label", "env", "tenant", "url", "username", "engine", "host", "port", "db_name", "secret_enc", "notes"],
   enum_option: ["workspace_id", "domain", "base", "name_zh", "name_en", "enabled", "sort"],
@@ -41,6 +41,9 @@ export const envDdl = (name) => `CREATE TABLE IF NOT EXISTS ${name} (
   login_url TEXT, api_url TEXT, notes TEXT,
   ${STAMPS}
 )`;
+
+/** A portal's environment (dev / sandbox / live = Dev / Stage / Prod) and the tool it belongs to: portals with the same family show as one card. */
+export const LINK_ENV_COLS = "env TEXT CHECK (env IS NULL OR env IN ('dev','sandbox','live')), family TEXT";
 
 const STAMPS = `created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now'))`;
 
@@ -125,6 +128,7 @@ CREATE TABLE IF NOT EXISTS quick_link (
   login_method TEXT CHECK (login_method IS NULL OR login_method IN (${LOGIN_METHODS_SQL})), login_idp TEXT,   -- how you sign in (null = legacy: username + password) and with which provider
   mfa TEXT NOT NULL DEFAULT '[]', mfa_note TEXT,   -- extra verification kinds in use + which app / email / key (never a secret)
   tags TEXT NOT NULL DEFAULT '[]', sort INTEGER NOT NULL DEFAULT 0,
+  ${LINK_ENV_COLS},
   ${STAMPS}
 );
 

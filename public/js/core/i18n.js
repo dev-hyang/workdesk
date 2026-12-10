@@ -4,9 +4,11 @@ import { zhInt } from "../i18n/zh.int.js";
 import { enInt } from "../i18n/en.int.js";
 import { zhLogin } from "../i18n/zh.login.js";
 import { enLogin } from "../i18n/en.login.js";
+import { zhLinks } from "../i18n/zh.links.js";
+import { enLinks } from "../i18n/en.links.js";
 
-const en = { ...enBase, ...enInt, ...enLogin };
-const DICTS = { zh: { ...zh, ...zhInt, ...zhLogin }, en };
+const en = { ...enBase, ...enInt, ...enLogin, ...enLinks };
+const DICTS = { zh: { ...zh, ...zhInt, ...zhLogin, ...zhLinks }, en };
 const KEY = "workdesk.lang";
 let lang = "en";
 

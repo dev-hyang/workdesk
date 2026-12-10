@@ -41,6 +41,9 @@ test("an old quick_link table gains the sign-in columns; a bad login method is r
   assert.deepEqual({ ...db.prepare("SELECT login_method, mfa FROM quick_link WHERE id = 'l1'").get() }, { login_method: null, mfa: "[]" });
   db.prepare("UPDATE quick_link SET login_method = 'sso', login_idp = 'okta' WHERE id = 'l1'").run();
   assert.throws(() => db.prepare("UPDATE quick_link SET login_method = 'magic' WHERE id = 'l1'").run(), /CHECK/);
+  assert.deepEqual({ ...db.prepare("SELECT env, family FROM quick_link WHERE id = 'l1'").get() }, { env: null, family: null });   // environments: older rows untouched
+  db.prepare("UPDATE quick_link SET env = 'live', family = 'Grafana' WHERE id = 'l1'").run();
+  assert.throws(() => db.prepare("UPDATE quick_link SET env = 'qa' WHERE id = 'l1'").run(), /CHECK/);
   db.close();
   rmSync(dir, { recursive: true, force: true });
 });

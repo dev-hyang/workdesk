@@ -5,7 +5,8 @@ import { data } from "../core/state.js";
 import { track } from "../core/track.js";
 import { groupLabelOf } from "../core/linkGroups.js";
 import { KNOWN_TAGS } from "../core/linkImport.js";
-import { linkForm } from "./linkForms.js";
+import { linkForm, envCopyForm } from "./linkForms.js";
+import { envBadge } from "./linkEnv.js";
 import { seqPair } from "./listNav.js";
 import { kvLine } from "./detailParts.js";
 import { methodOf } from "../core/loginModel.js";
@@ -34,7 +35,7 @@ function rows(l) {
   const group = groupLabelOf(l, data.link_group, lang());
   const tags = (l.tags || []).map((k) => `<span class="ui-badge" data-tone="warn" data-size="sm">${esc(tagName(k))}</span>`).join(" ");
   const note = l.note ? `<span class="pre">${esc(l.note)}</span>` : `<span class="muted">${esc(t("links.noNote"))}</span>`;
-  return [[t("f.name"), esc(l.title)], [t("f.url"), urlCell(l), "url-cell"], [t("links.about"), note], [t("f.group"), esc(group || t("links.other"))], tags ? [t("f.tags"), tags] : null]
+  return [[t("f.name"), esc(l.title)], [t("f.url"), urlCell(l), "url-cell"], [t("links.about"), note], [t("f.group"), esc(group || t("links.other"))], l.family ? [t("lenv.family"), esc(l.family)] : null, l.env ? [t("f.env"), envBadge(l.env)] : null, tags ? [t("f.tags"), tags] : null]
     .filter(Boolean).map(([k, v, cls]) => `<dt>${esc(k)}</dt><dd${cls ? ` class="${cls}"` : ""}>${v}</dd>`).join("") + login(l);
 }
 
@@ -45,7 +46,7 @@ export function renderLinkPage(root, id) {
   const seq = seqPair("link", id, (x) => data.quick_link.some((q) => q.id === x));
   root.innerHTML = `<div class="page-head"><div class="back-title">${back}<h1>${esc(l.title)}</h1></div></div>
     ${seq.bar}<section class="card"><div class="card-head"><h3>${esc(t("links.section"))}</h3>
-      <button type="button" class="ui-btn" data-tone="primary" data-act="edit-link">${esc(t("common.edit"))}</button></div><dl class="kv">${rows(l)}</dl></section>${seq.row}`;
+      <span class="acts"><button type="button" class="ui-btn" data-tone="soft" data-act="copy-env">${esc(t("lenv.copy"))}</button><button type="button" class="ui-btn" data-tone="primary" data-act="edit-link">${esc(t("common.edit"))}</button></span></div><dl class="kv">${rows(l)}</dl></section>${seq.row}`;
   const onLink = (e) => { if (e.target.closest("[data-link]")) track("link", id); };
   root.onclick = (e) => { onLink(e); onAct(e, l); };
   root.onauxclick = onLink;
@@ -56,6 +57,7 @@ async function onAct(e, l) {
   if (!b) return;
   const { act, val, k } = b.dataset, box = b.closest(".secret-box");
   if (act === "edit-link") return linkForm(l);
+  if (act === "copy-env") return envCopyForm(l);
   if (act === "copy") return toast((await copyText(val)) ? t("common.copied") : t("err.generic", { msg: "clipboard" }));
   if (act === "reveal") { track("link", l.id); return revealInto(box, l, { copy: true }); }
   if (act === "hide") return hideBox(box);

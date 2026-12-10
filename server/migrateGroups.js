@@ -47,6 +47,8 @@ export function migrateLinkGroups(db) {
   if (!cols.includes("login_idp")) db.exec("ALTER TABLE quick_link ADD COLUMN login_idp TEXT");   // with which provider (google, okta, …)
   if (!cols.includes("mfa")) db.exec("ALTER TABLE quick_link ADD COLUMN mfa TEXT NOT NULL DEFAULT '[]'");   // extra verification kinds in use
   if (!cols.includes("mfa_note")) db.exec("ALTER TABLE quick_link ADD COLUMN mfa_note TEXT");   // which app / email / key (never a secret)
+  if (!cols.includes("env")) db.exec("ALTER TABLE quick_link ADD COLUMN env TEXT CHECK (env IS NULL OR env IN ('dev','sandbox','live'))");   // Dev / Stage / Prod
+  if (!cols.includes("family")) db.exec("ALTER TABLE quick_link ADD COLUMN family TEXT");   // the tool its environments share (one card)
   const gcols = db.prepare("PRAGMA table_info(link_group)").all().map((c) => c.name);
   if (!gcols.includes("parent_id")) db.exec("ALTER TABLE link_group ADD COLUMN parent_id TEXT");   // sub-groups
   seedDefaults(db);

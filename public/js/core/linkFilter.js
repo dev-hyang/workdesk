@@ -2,7 +2,8 @@
 import { NO_GROUP, groupKeyOf } from "./linkGroups.js";
 export { NO_GROUP };
 
-const text = (l) => `${l.title || ""} ${l.url || ""} ${l.note || ""} ${l.group_name || ""} ${l.group_label || ""} ${(l.tags || []).join(" ")}`.toLowerCase();
+const ENV_WORDS = { dev: "dev", sandbox: "stage sandbox", live: "prod production live" };   // so "grafana prod" finds the Prod portal
+const text = (l) => `${l.title || ""} ${l.url || ""} ${l.note || ""} ${l.group_name || ""} ${l.group_label || ""} ${(l.tags || []).join(" ")} ${l.family || ""} ${ENV_WORDS[l.env] || ""}`.toLowerCase();
 const byCreated = (a, b) => String(a.created_at || "").localeCompare(String(b.created_at || "")) || String(a.id).localeCompare(String(b.id));
 
 /** view = { q, group ("" = all | NO_GROUP | group name), sort: "new" | "old" | "name" } */

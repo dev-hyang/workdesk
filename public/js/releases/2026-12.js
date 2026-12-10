@@ -2,6 +2,11 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-10.1", title: { zh: "门户可以标明「工具」和「环境」（Dev / Stage / Prod）", en: "Portals can say which tool and which environment (Dev / Stage / Prod)" }, items: [
+    { k: "new", zh: "门户表单新增「工具与环境」：填同一个工具名（如 Grafana），再选 Dev / Stage / Prod。", en: "The portal form has a new Tool & environment part: give the same tool name (e.g. Grafana) and pick Dev / Stage / Prod." },
+    { k: "new", zh: "门户详情页新增「复制为另一个环境」：网址、分组、登录方式一起带过来，密码不复制，原来那条也会归到同一个工具。", en: "New on a portal's page: Copy as another environment. Address, group and sign-in way come along, the password does not, and the original joins the same tool." },
+    { k: "better", zh: "搜索「grafana prod」就能直接找到生产环境那一条。", en: "Searching \"grafana prod\" finds the production one directly." },
+  ] },
   { v: "2026-12-08.9", title: { zh: "门户：「最常用」单独一行、分组柔和底色、侧栏二级目录", en: "Portals: Most used as its own row, soft group colours, sidebar sub-menus" }, items: [
     { k: "better", zh: "「最常用」从分组里移出，放在顶部分组卡片下面，单独一行；点一下直接打开网站。显示几条可以在 我的 › 设置 里选（5 / 6 / 8 / 10 / 12 / 20，默认 6）。", en: "Most used moved out of the groups into its own row under the group cards; a tap opens the site. Pick how many it shows in Me › Settings (5 / 6 / 8 / 10 / 12 / 20, default 6)." },
     { k: "better", zh: "每个大类有一个淡淡的底色，分组卡片、顶部小卡片、今日页的门户和最常用都用同一套，容易区分又不刺眼。", en: "Each top-level group has a quiet tint, shared by the group cards, the top tiles and the Today page, easy to tell apart without being loud." },

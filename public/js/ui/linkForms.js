@@ -10,6 +10,7 @@ import { packSecrets } from "./forms.js";
 import { SHAPE, METHODS, methodOf, dropMode } from "../core/loginModel.js";
 import { opts } from "./enums.js";
 import { signInFields, loginValues, loginRow, methodChanged } from "./loginFields.js";
+import { LINK_ENVS, familyNames, envCopy } from "../core/linkFamily.js";
 
 const lang = () => (getLang() === "zh" ? "zh" : "en");
 export const changed = async (msg) => { await refresh(); window.dispatchEvent(new Event("data-changed")); toast(t(msg)); };
@@ -22,23 +23,39 @@ function signInPart(l) {
     { name: "login_method", label: t("login.method"), type: "select", full: true, options: opts("lm", METHODS), hint: t("links.loginHint") }, ...signIn];
 }
 
-export function linkForm(l = null) {
-  const groups = selectableGroups(data.link_group, l?.group_id || "");
-  const method = l ? methodOf(l) : "none";
+/** Which tool this portal is and which environment: portals with the same tool name show as one card (Dev / Stage / Prod buttons). */
+const envPart = () => [{ section: t("lenv.section") },
+  { name: "family", label: t("lenv.family"), list: familyNames(data.quick_link), hint: t("lenv.familyHint") },
+  { name: "env", label: t("f.env"), type: "select", options: [{ v: "", l: "—" }, ...opts("lenv", LINK_ENVS)], hint: t("lenv.envHint") }];
+
+/** linkForm(link) edits; linkForm(null, { draft, source }) adds a copy of `source` as another environment (see envCopyForm). */
+export function linkForm(l = null, copy = null) {
+  const base = l || copy?.draft || null;
+  const groups = selectableGroups(data.link_group, base?.group_id || "");
+  const method = base ? methodOf(base) : "none";
   const fields = [
     { name: "title", label: t("f.name"), required: true },
     { name: "url", label: t("f.url"), type: "url", required: true, full: true, placeholder: "https://" },
     { name: "note", label: t("f.linkNote"), type: "textarea", full: true, rows: 3, hint: t("f.linkNoteHint") },
     { name: "group_id", label: t("f.group"), type: "select", options: [{ v: "", l: "—" }, ...groups.map((g) => ({ v: g.id, l: groupLabel(g, data.link_group, lang()) + (g.enabled ? "" : ` (${t("groups.disabled")})`) }))], hint: t("groups.formHint") },
     { name: "tags", label: t("f.tags"), type: "checks", options: KNOWN_TAGS.map((k) => ({ v: k, l: t(`tag.${k}`) })) },
+    ...envPart(),
     ...signInPart(l),
   ];
   openForm({
-    title: t("title.link"), fields, values: { tags: [], ...l, login_method: method, ...loginValues(l, SHAPE, method) }, deleteName: l?.title, rebuild: () => linkForm(l),
-    onSave: async (v) => { await saveRow("quick_link", l?.id || uuid(), { title: v.title, url: v.url, note: (v.note || "").trim() || null, group_id: v.group_id, group_name: null, tags: v.tags, ...(await savedLogin(v, l)) }); await changed("common.saved"); },
+    title: t(copy ? "lenv.copyTitle" : "title.link"), fields, values: { tags: [], ...base, login_method: method, ...loginValues(base, SHAPE, method) }, deleteName: l?.title, rebuild: () => linkForm(l, copy),
+    onSave: async (v) => {
+      const family = (v.family || "").trim() || null;
+      await saveRow("quick_link", l?.id || uuid(), { title: v.title, url: v.url, note: (v.note || "").trim() || null, group_id: v.group_id, group_name: null, tags: v.tags, env: v.env || null, family, ...(await savedLogin(v, l)) });
+      if (copy && family && !copy.source.family) await saveRow("quick_link", copy.source.id, { ...copy.source, family });   // the original joins the same card
+      await changed("common.saved");
+    },
     onDelete: l && (async () => { await deleteRow("quick_link", l.id); await changed("common.deleted"); }),
   });
 }
+
+/** Add a copy of portal `src` as another environment of the same tool (no password copied). */
+export const envCopyForm = (src) => linkForm(null, { draft: envCopy(src, data.quick_link), source: src });
 
 /** The sign-in columns + encrypted blob of a portal; switching to a way with no extra verification wipes the old extras. */
 async function savedLogin(v, l) {

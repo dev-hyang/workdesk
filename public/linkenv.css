@@ -1,0 +1,9 @@
+/* Portals in several environments: env badges, the Open buttons of a family card (fixed order Dev → Stage → | Prod), the detail-page switcher. */
+.lenv-b[data-env=live]{font-weight:700}
+.lenv-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lenv-btn{background:var(--surface);border-color:var(--line);min-width:72px}
+.lenv-btn:hover{border-color:var(--brand)}
+.lenv-btn[data-env=live]{color:var(--out);border-color:var(--out);background:var(--out-bg);font-weight:700}
+.lenv-btn[data-env=live]:hover{border-color:var(--out)}
+.lenv-sep{width:1px;align-self:stretch;min-height:24px;background:var(--line);margin:0 6px}
+@media (max-width:640px),(pointer:coarse){.lenv-btn{min-height:44px;min-width:80px}}
