@@ -3,7 +3,8 @@
 import { esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { data } from "../core/state.js";
-import { buildSections, expiryTone, accountOf, SORTS } from "../core/envView.js";
+import { buildSections, accountOf, SORTS } from "../core/envView.js";
+import { toneOf } from "../core/expiry.js";
 import { badge, btn, urlLine } from "./detailParts.js";
 import { secretBoxHtml } from "./credView.js";
 import { ENVS, ENV_TONE, CRED_KINDS, opts } from "./enums.js";
@@ -18,7 +19,7 @@ const attrs = (env, map) => `data-env="${esc(env)}" data-map="${esc(map)}"`;
 const head = () => `<div class="cred-row head" role="row"><span>${esc(t("col.name"))}</span><span>${esc(t("col.account"))}</span><span>${esc(t("col.secret"))}</span><span>${esc(t("col.expires"))}</span><span></span></div>`;
 
 function rowHtml(c) {
-  const acct = accountOf(c), tone = expiryTone(c.expires_on);
+  const acct = accountOf(c), tone = toneOf(c, data);   // inside its own warning window (or the employer default)
   const note = c.notes ? `<small class="muted c-note" title="${esc(c.notes)}">${esc(c.notes)}</small>` : "";
   return `<div class="cred-row" role="row"><div class="c-name"><strong>${esc(c.label)}</strong> ${badge("neutral", t(`ckind.${c.kind}`), 'data-size="sm"')}${note}</div>
     <div class="c-acct${acct ? "" : " c-empty"}" data-label="${esc(t("col.account"))}">${acct ? `<span class="c-val">${esc(acct)}</span>${btn("copy", t("common.copy"), `data-val="${esc(acct)}"`, "ghost")}` : '<span class="muted">—</span>'}</div>

@@ -25,7 +25,7 @@ export function employerForm(w = null) {
     title: t("title.employer"), fields, values: w || { status: "active", features: FEATURES }, rebuild: () => employerForm(w),
     onSave: async (v) => {
       const id = w?.id || uuid();
-      await saveRow("workspace", id, { name: v.name.trim(), status: v.status || "active", features: v.features || [], plan_url: w?.plan_url ?? null, jira_base: w?.jira_base ?? null });
+      await saveRow("workspace", id, { name: v.name.trim(), status: v.status || "active", features: v.features || [], plan_url: w?.plan_url ?? null, jira_base: w?.jira_base ?? null, remind_days: w?.remind_days ?? null });
       if (!w && MODE === "cloud") await seedCloud(id);
       if (!w) rememberWorkspace(id);
       await changed("common.saved");

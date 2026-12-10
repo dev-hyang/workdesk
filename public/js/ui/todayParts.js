@@ -2,15 +2,22 @@
 import { esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { data } from "../core/state.js";
-import { expiringCreds } from "../core/reminders.js";
+import { dueItems } from "../core/reminders.js";
+import { leftText, renewBtn } from "./expiryParts.js";
 
-/** Banner listing credentials that expire within 30 days (or already did). Empty string when all is calm. */
-export function remindersHtml(now = new Date()) {
-  const due = expiringCreds(data, now).slice(0, 5);
+const REM_MAX = 6;
+const NEEDS = { credential: "integrations", quick_link: "links", vault_item: "vault" };   // only what this employer uses
+
+/** One reminder: what it is (portal / DB connection / credential of a client), the days left, and Renewed when it has a renew-every. */
+const remRow = ({ table, rec, name, where, href, daysLeft }) => `<li><a href="${href}"><small class="muted">${esc(t(`rem.${table}`))}</small> <strong>${esc(name)}</strong>${where ? ` · ${esc(where)}` : ""}</a>
+    <span class="rem-act"><span class="ui-badge" data-tone="${daysLeft < 0 ? "danger" : "warn"}" data-size="sm">${esc(leftText(daysLeft))}</span>${renewBtn(table, rec)}</span></li>`;
+
+/** Banner listing portals, DB connections and credentials inside their warning window (or past). Empty string when all is calm. */
+export function remindersHtml(features = ["links", "vault", "integrations"], now = new Date()) {
+  const due = dueItems(data, now).filter((x) => features.includes(NEEDS[x.table]));
   if (!due.length) return "";
-  const row = ({ cred, party, daysLeft }) => `<li><a href="#/p/${encodeURIComponent(party.id)}"><strong>${esc(cred.label)}</strong> · ${esc(party.name)}</a>
-    <span class="ui-badge" data-tone="${daysLeft < 0 ? "danger" : "warn"}" data-size="sm">${esc(daysLeft < 0 ? t("rem.expired", { n: -daysLeft }) : t("rem.inDays", { n: daysLeft }))}</span></li>`;
-  return `<section class="card banner" role="region" aria-label="${esc(t("rem.title"))}"><div class="card-head"><h3>⚠ ${esc(t("rem.title"))}</h3></div><ul class="rem">${due.map(row).join("")}</ul></section>`;
+  const more = due.length > REM_MAX ? `<li class="muted">${esc(t("rem.more", { n: due.length - REM_MAX }))}</li>` : "";
+  return `<section class="card banner" role="region" aria-label="${esc(t("rem.title"))}"><div class="card-head"><h3>⚠ ${esc(t("rem.title"))}</h3></div><ul class="rem">${due.slice(0, REM_MAX).map(remRow).join("")}${more}</ul></section>`;
 }
 
 /** Overview card: integrations per stage (activated ones) and a count per main area, each row a shortcut. */

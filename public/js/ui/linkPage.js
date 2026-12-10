@@ -13,6 +13,7 @@ import { kvLine } from "./detailParts.js";
 import { methodOf } from "../core/loginModel.js";
 import { signInRowsHtml } from "./loginView.js";
 import { revealInto, hideBox, copySecret, secretBoxHtml } from "./credView.js";
+import { expiryKv, onRenewClick } from "./expiryParts.js";
 
 const lang = () => (getLang() === "zh" ? "zh" : "en");
 const tagName = (k) => (KNOWN_TAGS.includes(k) ? t(`tag.${k}`) : k);
@@ -37,7 +38,7 @@ function rows(l) {
   const tags = (l.tags || []).map((k) => `<span class="ui-badge" data-tone="warn" data-size="sm">${esc(tagName(k))}</span>`).join(" ");
   const note = l.note ? `<span class="pre">${esc(l.note)}</span>` : `<span class="muted">${esc(t("links.noNote"))}</span>`;
   return [[t("f.name"), esc(l.title)], [t("f.url"), urlCell(l), "url-cell"], [t("links.about"), note], [t("f.group"), esc(group || t("links.other"))], l.family ? [t("lenv.family"), esc(l.family)] : null, l.env ? [t("f.env"), envBadge(l.env)] : null, tags ? [t("f.tags"), tags] : null]
-    .filter(Boolean).map(([k, v, cls]) => `<dt>${esc(k)}</dt><dd${cls ? ` class="${cls}"` : ""}>${v}</dd>`).join("") + login(l);
+    .filter(Boolean).map(([k, v, cls]) => `<dt>${esc(k)}</dt><dd${cls ? ` class="${cls}"` : ""}>${v}</dd>`).join("") + login(l) + expiryKv("quick_link", l);
 }
 
 export function renderLinkPage(root, id) {
@@ -49,7 +50,7 @@ export function renderLinkPage(root, id) {
     ${envSwitchHtml(l, siblingsOf(l, data.quick_link))}${seq.bar}<section class="card"><div class="card-head"><h3>${esc(t("links.section"))}</h3>
       <span class="acts"><button type="button" class="ui-btn" data-tone="soft" data-act="copy-env">${esc(t("lenv.copy"))}</button><button type="button" class="ui-btn" data-tone="primary" data-act="edit-link">${esc(t("common.edit"))}</button></span></div><dl class="kv">${rows(l)}</dl></section>${seq.row}`;
   const onLink = (e) => { if (e.target.closest("[data-link]")) track("link", id); };
-  root.onclick = (e) => { onLink(e); onAct(e, l); };
+  root.onclick = (e) => { onLink(e); if (!onRenewClick(e)) onAct(e, l); };
   root.onauxclick = onLink;
 }
 

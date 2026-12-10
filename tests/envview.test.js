@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildSections, expiryTone, accountOf } from "../public/js/core/envView.js";
+import { buildSections, accountOf } from "../public/js/core/envView.js";
 
 const ctx = { order: ["live", "sandbox", "dev"], envName: (k) => ({ live: "Prod", sandbox: "Stage", dev: "Dev" })[k] };
 const data = {
@@ -51,11 +51,7 @@ test("sorting inside a group: name, soonest expiry first, most recently changed 
   assert.equal(order("updated"), "bca");
 });
 
-test("expiry tone and the account column", () => {
-  assert.equal(expiryTone("2026-12-01", "2026-12-04"), "danger");
-  assert.equal(expiryTone("2026-12-20", "2026-12-04"), "warn");
-  assert.equal(expiryTone("2027-03-01", "2026-12-04"), "");
-  assert.equal(expiryTone(null), "");
+test("the account column", () => {
   assert.equal(accountOf({ username: "u", client_id: "c" }), "u");
   assert.equal(accountOf({ client_id: "c" }), "c");
   assert.equal(accountOf({}), "");

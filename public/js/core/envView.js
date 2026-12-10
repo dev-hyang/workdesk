@@ -11,14 +11,6 @@ const bySort = {
   updated: (a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")) || byName(a, b),
 };
 
-/** "danger" when the date is past, "warn" within `days` days, else "". */
-export function expiryTone(date, today = new Date().toISOString().slice(0, 10), days = 30) {
-  if (!date) return "";
-  if (date < today) return "danger";
-  const limit = new Date(Date.parse(today) + days * 864e5).toISOString().slice(0, 10);
-  return date <= limit ? "warn" : "";
-}
-
 const credText = (c, ...extra) => norm([c.label, c.username, c.client_id, c.notes, c.kind, ...extra].filter(Boolean).join(" "));
 const envText = (e, name) => norm([e.env, name(e.env), e.login_url, e.api_url, e.notes].filter(Boolean).join(" "));
 

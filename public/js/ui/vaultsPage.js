@@ -13,6 +13,7 @@ import { filterBarHtml, syncFilterBar } from "./filterBar.js";
 import { ENVS, ENV_TONE } from "./enums.js";
 import { vaultTabsHtml } from "./vaultTabs.js";
 import { vaultHeadHtml, vaultFabHtml, onVaultNew } from "./vaultNew.js";
+import { expiryKv, onRenewClick } from "./expiryParts.js";
 
 // Module-level so search + filters survive re-renders; `eye` resets when the vault locks.
 const view = { q: "", kind: "", env: "", eye: false };
@@ -27,7 +28,7 @@ const eyeHtml = () => `<button type="button" class="ui-btn" data-act="eye" aria-
 
 function cardHtml({ cred, party }) {
   const env = credEnv(data, cred);
-  const meta = [signInRowsHtml(cred), kvLine(t("f.account"), cred.username, "copy"), kvLine(t("f.client_id"), cred.client_id, "copy"), kvLine(t("f.expires_on"), cred.expires_on), kvLine(t("f.notes"), cred.notes)].join("");
+  const meta = [signInRowsHtml(cred), kvLine(t("f.account"), cred.username, "copy"), kvLine(t("f.client_id"), cred.client_id, "copy"), kvLine(t("f.notes"), cred.notes), expiryKv("credential", cred)].join("");
   return `<li class="card item" data-cred="${cred.id}"><div class="cred-head"><span class="item-title"><strong>${esc(cred.label)}</strong>
     ${badge("neutral", t(`ckind.${cred.kind}`), 'data-size="sm"')}${env ? badge(ENV_TONE[env], t(`env.${env}`), 'data-size="sm"') : ""}${scopeBadge(cred)}</span>${btn("edit-cred", t("common.edit"), `data-id="${cred.id}"`, "ghost")}</div>
     <a class="vault-party" href="#/p/${encodeURIComponent(party.id)}">${esc(party.name)} · ${esc(t(`kind.${party.kind}`))}</a>
@@ -58,7 +59,7 @@ export function renderVaults(root, partyId = "") {
 }
 
 async function onClick(e, root) {
-  if (onVaultNew(e, root)) return;
+  if (onVaultNew(e, root) || onRenewClick(e)) return;
   const b = e.target.closest("[data-act]");
   if (!b) return;
   const { act, id, val, k } = b.dataset;

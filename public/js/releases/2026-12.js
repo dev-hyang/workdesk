@@ -2,6 +2,12 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-10.5", title: { zh: "门户、DB 连接、凭证都有到期提醒", en: "Expiry reminders for portals, DB connections and credentials" }, items: [
+    { k: "new", zh: "门户和 DB 连接的表单新增「到期」：到期日、续期周期（30 / 60 / 90 / 180 / 365 天）、提前提醒（当天到 90 天，或用默认）。凭证的「日期与备注」里也多了这两项。只填续期周期不填日期时，从今天开始算。", en: "Portal and DB connection forms get an Expiry part: date, renew every (30 / 60 / 90 / 180 / 365 days) and warn ahead (on the day up to 90 days, or the default). Credentials get the same two in Dates & notes. A renew period with no date starts counting today." },
+    { k: "new", zh: "设了续期周期的，到期处有「已续期」按钮：点一下到期日顺延一个周期（凭证同时把最近验证记为今天）。今日页、门户详情、DB 连接和凭证卡片上都有。", en: "Anything with a renew period shows a Renewed button: one tap moves the date on by one period (a credential also records today as last verified). On Today, the portal page and the DB connection and credential cards." },
+    { k: "better", zh: "今日页「需要关注」现在列出三类（标明是门户、DB 连接还是凭证），各按自己的提前天数；没开「集成」模块的雇主也会显示。", en: "Today's Needs attention now lists all three kinds (marked portal, DB connection or credential), each by its own warning window, also for employers without Integrations." },
+    { k: "new", zh: "我的 › 设置 › 到期提醒：设当前雇主的默认提前天数（默认 30 天）。", en: "Me › Settings › Expiry reminders: the current employer's default warning window (30 days unless changed)." },
+  ] },
   { v: "2026-12-10.4", title: { zh: "到期提醒的数据准备", en: "Groundwork for expiry reminders" }, items: [
     { k: "better", zh: "门户和 DB 连接也能记录到期日；门户、DB 连接和凭证都能记「每 N 天续期一次」和「提前几天提醒」；每个雇主有一个默认提醒天数。本地和云端都已加好，现有数据不变。下一个版本在页面上用起来。", en: "Portals and DB connections can now store an expiry date; portals, DB connections and credentials can store how often they are renewed and how early to warn; each employer gets a default warning window. Added locally and in the cloud, existing data unchanged. The next version puts it on the pages." },
   ] },

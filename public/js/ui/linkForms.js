@@ -11,6 +11,8 @@ import { SHAPE, METHODS, methodOf, dropMode } from "../core/loginModel.js";
 import { opts } from "./enums.js";
 import { signInFields, loginValues, loginRow, methodChanged } from "./loginFields.js";
 import { LINK_ENVS, familyNames, envCopy } from "../core/linkFamily.js";
+import { expiryFields, expiryFormValues } from "./expiryParts.js";
+import { expiryValues } from "../core/expiry.js";
 
 const lang = () => (getLang() === "zh" ? "zh" : "en");
 export const changed = async (msg) => { await refresh(); window.dispatchEvent(new Event("data-changed")); toast(t(msg)); };
@@ -41,12 +43,13 @@ export function linkForm(l = null, copy = null) {
     { name: "tags", label: t("f.tags"), type: "checks", options: KNOWN_TAGS.map((k) => ({ v: k, l: t(`tag.${k}`) })) },
     ...envPart(),
     ...signInPart(l),
+    ...expiryFields(),
   ];
   openForm({
-    title: t(copy ? "lenv.copyTitle" : "title.link"), fields, values: { tags: [], ...base, login_method: method, ...loginValues(base, SHAPE, method) }, deleteName: l?.title, rebuild: () => linkForm(l, copy),
+    title: t(copy ? "lenv.copyTitle" : "title.link"), fields, values: { tags: [], ...base, ...expiryFormValues(base), login_method: method, ...loginValues(base, SHAPE, method) }, deleteName: l?.title, rebuild: () => linkForm(l, copy),
     onSave: async (v) => {
       const family = (v.family || "").trim() || null;
-      await saveRow("quick_link", l?.id || uuid(), { title: v.title, url: v.url, note: (v.note || "").trim() || null, group_id: v.group_id, group_name: null, tags: v.tags, env: v.env || null, family, ...(await savedLogin(v, l)) });
+      await saveRow("quick_link", l?.id || uuid(), { title: v.title, url: v.url, note: (v.note || "").trim() || null, group_id: v.group_id, group_name: null, tags: v.tags, env: v.env || null, family, ...expiryValues(v), ...(await savedLogin(v, l)) });
       if (copy && family && !copy.source.family) await saveRow("quick_link", copy.source.id, { ...copy.source, family });   // the original joins the same card
       await changed("common.saved");
     },

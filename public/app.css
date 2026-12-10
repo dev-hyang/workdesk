@@ -197,6 +197,11 @@ ul.pcards{background:none;border:0;border-radius:0;overflow:visible;display:grid
 .rem{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .rem li{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .rem a{color:var(--ink)}
+.rem-act{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+dl.kv dd.exp-cell.exp-cell{flex-wrap:wrap;gap:6px 10px}
+.exp-cell .muted{white-space:nowrap;font-size:13px}
+.rem li>a{flex:1 1 220px}.rem-act{margin-left:auto}
+@media (max-width:899px){.ui-btn[data-act=renew]{min-height:44px}}
 #fcount:empty{display:none}
 
 /* ── Top-right: version, language switch, 我的 ── */

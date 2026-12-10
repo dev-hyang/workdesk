@@ -14,6 +14,8 @@ import { ensureUnlocked } from "./vaultGate.js";
 import { CRED_KINDS, SECRET_FIELDS, opts } from "./enums.js";
 import { signInFields, loginValues, loginRow, methodChanged } from "./loginFields.js";
 import { badge } from "./detailParts.js";
+import { expiryFields, expiryFormValues } from "./expiryParts.js";
+import { expiryValues } from "../core/expiry.js";
 
 /** Secrets typed into the form are merged into the existing encrypted blob; blank inputs keep the current value.
  *  drop: see loginModel.dropMode (the way of signing in changed: remove the old method's secrets, or everything). */
@@ -49,8 +51,7 @@ function accountFields(c) {
     { name: "label", label: t("f.label"), required: true, full: true },
     { name: "kind", label: t("f.credkind"), type: "select", options: opts("ckind", CRED_KINDS) },
     ...signIn,
-    { section: t("sec.datesNotes") },
-    { name: "expires_on", label: t("f.expires_on"), type: "date" }, { name: "last_verified", label: t("f.last_verified"), type: "date" },
+    ...expiryFields([{ name: "last_verified", label: t("f.last_verified"), type: "date" }], t("sec.datesNotes")),
     { name: "notes", label: t("f.notesPlain"), type: "textarea", full: true }];
 }
 
@@ -71,10 +72,10 @@ function contextHtml(partyId, mapId) {
 
 /** defaults = { environment_id, map_id } for a new credential opened from an environment or a tenant. */
 export function credSpec({ partyId, c = null, defaults = {}, changed, remover, reopen }) {
-  const values = { kind: "basic", ...(c || {}), ...loginValues(c, CRED_SHAPE, c?.kind || "basic"), environment_id: (c ? resolveEnv(data, c)?.id : defaults.environment_id) || "", map_id: (c ? c.map_id : defaults.map_id) || "" };
+  const values = { kind: "basic", ...(c || {}), ...expiryFormValues(c), ...loginValues(c, CRED_SHAPE, c?.kind || "basic"), environment_id: (c ? resolveEnv(data, c)?.id : defaults.environment_id) || "", map_id: (c ? c.map_id : defaults.map_id) || "" };
   const onSave = async (v) => {
     const map_id = ("map_id" in v ? v.map_id : c?.map_id) ?? null, environment_id = await makeEnv(partyId, v, map_id);
-    const row = { party_id: partyId, environment_id, map_id, kind: v.kind, label: v.label, username: v.username, client_id: v.client_id, ...loginRow(v, v.kind, CRED_SHAPE), expires_on: v.expires_on, last_verified: v.last_verified, notes: v.notes };
+    const row = { party_id: partyId, environment_id, map_id, kind: v.kind, label: v.label, username: v.username, client_id: v.client_id, ...loginRow(v, v.kind, CRED_SHAPE), ...expiryValues(v), last_verified: v.last_verified, notes: v.notes };
     await saveRow("credential", c?.id || uuid(), { ...row, ...(await packSecrets(v, c, { drop: dropMode(methodChanged(c, v.kind, "kind"), HUMAN_KINDS.includes(v.kind)) })) });
     await changed("common.saved");
     return { environment_id: environment_id || "", map_id: map_id || "" };

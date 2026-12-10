@@ -6,6 +6,8 @@ import { refresh } from "../core/state.js";
 import { openForm } from "./formKit.js";
 import { packSecrets } from "./forms.js";
 import { ENVS, opts } from "./enums.js";
+import { expiryFields, expiryFormValues } from "./expiryParts.js";
+import { expiryValues } from "../core/expiry.js";
 
 export const ENGINES = ["postgres", "mysql", "mssql", "mongodb", "redis", "other"];
 const SECRETS = { account: ["password", "token", "other"], db: ["password", "other"] };
@@ -18,26 +20,26 @@ function fieldsFor(kind, editing) {
     name: `s_${k}`, label: t(k === "other" && kind === "db" ? "s.connstr" : `s.${k}`), type: "secret", full: k === "other",
     hint: k === "password" ? t(editing ? "secret.hint" : "secret.hintNew") : "",
   }));
-  const notes = { name: "notes", label: t("f.notesPlain"), type: "textarea", full: true };
+  const notes = [{ name: "notes", label: t("f.notesPlain"), type: "textarea", full: true }, ...expiryFields()];
   if (kind === "account") {
     return [{ name: "label", label: t("f.label"), required: true, full: true }, { name: "tenant", label: t("f.tenant") }, env,
-      { name: "url", label: t("f.login_url"), type: "url", full: true, placeholder: "https://" }, { name: "username", label: t("f.username") }, ...secrets, notes];
+      { name: "url", label: t("f.login_url"), type: "url", full: true, placeholder: "https://" }, { name: "username", label: t("f.username") }, ...secrets, ...notes];
   }
   return [{ name: "label", label: t("f.label"), required: true, full: true }, env,
     { name: "engine", label: t("f.engine"), type: "select", options: ENGINES.map((e) => ({ v: e, l: t(`engine.${e}`) })) },
     { name: "host", label: t("f.host") }, { name: "port", label: t("f.port"), inputmode: "numeric" }, { name: "db_name", label: t("f.dbname") },
-    { name: "username", label: t("f.username") }, ...secrets, notes];
+    { name: "username", label: t("f.username") }, ...secrets, ...notes];
 }
 
 /** item = existing row to edit, or null to create a new one of `kind`. */
 export function itemForm(kind, item = null) {
   const fields = fieldsFor(kind, !!item);
-  const keep = fields.filter((f) => !f.name.startsWith("s_")).map((f) => f.name);
+  const keep = fields.filter((f) => f.name && !f.name.startsWith("s_")).map((f) => f.name);
   openForm({
-    title: t(kind === "db" ? "title.db" : "title.account"), fields, values: item || { env: "", engine: "postgres" }, deleteName: item?.label, rebuild: () => itemForm(kind, item),
+    title: t(kind === "db" ? "title.db" : "title.account"), fields, values: item ? { ...item, ...expiryFormValues(item) } : { env: "", engine: "postgres" }, deleteName: item?.label, rebuild: () => itemForm(kind, item),
     onSave: async (v) => {
       const row = Object.fromEntries(keep.map((k) => [k, v[k]]));
-      await saveRow("vault_item", item?.id || uuid(), { ...row, kind, ...(await packSecrets(v, item)) });
+      await saveRow("vault_item", item?.id || uuid(), { ...row, kind, ...expiryValues(v), ...(await packSecrets(v, item)) });
       await changed("common.saved");
     },
     onDelete: item && (async () => { await deleteRow("vault_item", item.id); await changed("common.deleted"); }),
