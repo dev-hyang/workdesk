@@ -2,6 +2,9 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-10.4", title: { zh: "到期提醒的数据准备", en: "Groundwork for expiry reminders" }, items: [
+    { k: "better", zh: "门户和 DB 连接也能记录到期日；门户、DB 连接和凭证都能记「每 N 天续期一次」和「提前几天提醒」；每个雇主有一个默认提醒天数。本地和云端都已加好，现有数据不变。下一个版本在页面上用起来。", en: "Portals and DB connections can now store an expiry date; portals, DB connections and credentials can store how often they are renewed and how early to warn; each employer gets a default warning window. Added locally and in the cloud, existing data unchanged. The next version puts it on the pages." },
+  ] },
   { v: "2026-12-10.3", title: { zh: "环境与凭证：显示密钥后不再挤成一团", en: "Environments & credentials: shown secrets no longer cramped" }, items: [
     { k: "better", zh: "点「显示」后，密钥在这一行下方展开成一整块：每项一行，名称、等宽字体的值、复制按钮对齐，长密钥在自己的框里换行；底部是「20 秒后自动隐藏」和「隐藏」。电脑和手机都一样清楚。", en: "After Show, the secrets open as a full-width panel under the row: one line each with name, value in a fixed-width font and a copy button, long values wrap inside their own box; the auto-hide hint and Hide sit at the bottom. Clear on laptop and phone." },
   ] },

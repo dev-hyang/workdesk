@@ -11,6 +11,7 @@ const MIGRATION20 = join(DIR, "020_link_login.sql");
 const MIGRATION21 = join(DIR, "021_login_methods.sql");
 const MIGRATION22 = join(DIR, "022_credential_login.sql");
 const MIGRATION23 = join(DIR, "023_link_env.sql");
+const MIGRATION24 = join(DIR, "024_expiry.sql");
 const MIGRATION = join(DIR, "001_workdesk_cloud.sql"), MIGRATION2 = join(DIR, "002_party_stage_platform.sql"), MIGRATION3 = join(DIR, "003_signin_log.sql"), MIGRATION4 = join(DIR, "004_link_groups.sql"), MIGRATION5 = join(DIR, "005_tenant_mapping.sql"), MIGRATION6 = join(DIR, "006_integrations.sql"), MIGRATION7 = join(DIR, "007_integration_items.sql"), MIGRATION8 = join(DIR, "008_link_note.sql"), MIGRATION9 = join(DIR, "009_link_subgroups.sql"), MIGRATION10 = join(DIR, "010_contact_address_notes.sql"), MIGRATION11 = join(DIR, "011_contact_map.sql"), MIGRATION15 = join(DIR, "015_tenant_type.sql"), MIGRATION16 = join(DIR, "016_credential_map.sql"), MIGRATION17 = join(DIR, "017_environment_map.sql"), MIGRATION18 = join(DIR, "018_workspaces.sql"), MIGRATION19 = join(DIR, "019_vault_item.sql");
 const skip = !existsSync(MIGRATION) && "supabase/migrations/001_workdesk_cloud.sql not present (git-ignored, local only)";
 const OWNER = "11111111-1111-1111-1111-111111111111", OTHER = "22222222-2222-2222-2222-222222222222";
@@ -46,7 +47,7 @@ before(async () => {
   if (existsSync(MIGRATION18)) { await db.exec(readFileSync(MIGRATION18, "utf8")); await db.exec(readFileSync(MIGRATION18, "utf8")); }   // and 018 (employers)
   if (existsSync(MIGRATION19)) { await db.exec(readFileSync(MIGRATION19, "utf8")); await db.exec(readFileSync(MIGRATION19, "utf8")); }   // and 019 (personal accounts / DB connections)
   if (existsSync(MIGRATION20)) { await db.exec(readFileSync(MIGRATION20, "utf8")); await db.exec(readFileSync(MIGRATION20, "utf8")); }   // and 020 (a portal's saved login), re-runnable
-  for (const m of [MIGRATION21, MIGRATION22, MIGRATION23]) if (existsSync(m)) { await db.exec(readFileSync(m, "utf8")); await db.exec(readFileSync(m, "utf8")); }   // and 021 / 022 (sign-in methods, credential kinds)
+  for (const m of [MIGRATION21, MIGRATION22, MIGRATION23, MIGRATION24]) if (existsSync(m)) { await db.exec(readFileSync(m, "utf8")); await db.exec(readFileSync(m, "utf8")); }   // and 021 / 022 (sign-in methods, credential kinds)
 });
 after(async () => { await db?.close(); });
 
@@ -293,5 +294,22 @@ test("023: a portal environment is Dev / Stage / Prod only; family is free text"
     await db.query("insert into public.ws_quick_link (id, title, url, env, family) values ('q6','Grafana','https://g.example.test','live','Grafana')");
     assert.equal(await count("ws_quick_link"), 1);
     await db.query("delete from public.ws_quick_link where id = 'q6'");
+  });
+});
+
+test("024: expiry date, renew-every and warn-ahead on portals, DB connections and credentials; a default window on the employer", { skip: skip || !existsSync(MIGRATION24) }, async () => {
+  await as("authenticated", OWNER, "aal2", async () => {
+    await assert.rejects(() => db.query("insert into public.ws_quick_link (id, title, url, rotate_days) values ('q7','X','https://x.example.test',0)"), /check constraint/);
+    await assert.rejects(() => db.query("insert into public.ws_quick_link (id, title, url, remind_days) values ('q7','X','https://x.example.test',400)"), /check constraint/);
+    await db.query("insert into public.ws_quick_link (id, title, url, expires_on, rotate_days, remind_days) values ('q8','Jenkins','https://j.example.test','2027-03-01',90,14)");
+    const r = (await db.query("select expires_on::text e, rotate_days, remind_days from public.ws_quick_link where id = 'q8'")).rows[0];
+    assert.deepEqual(r, { e: "2027-03-01", rotate_days: 90, remind_days: 14 });
+    await db.query("delete from public.ws_quick_link where id = 'q8'");
+    for (const t of ["ws_vault_item", "ws_credential"]) {
+      const cols = (await db.query(`select column_name from information_schema.columns where table_name = '${t}' and column_name in ('expires_on','rotate_days','remind_days')`)).rows.map((x) => x.column_name).sort();
+      assert.deepEqual(cols, ["expires_on", "remind_days", "rotate_days"]);
+    }
+    const w = (await db.query("select 1 from information_schema.columns where table_name = 'ws_workspace' and column_name = 'remind_days'")).rows.length;
+    assert.equal(w, 1);
   });
 });

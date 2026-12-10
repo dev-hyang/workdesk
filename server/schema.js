@@ -1,21 +1,31 @@
 // SQLite schema + the per-table column whitelist used by the API.
 // Secrets are never plain columns: `credential.secret_enc` holds browser-side AES-GCM ciphertext only.
 
+/** When a portal / DB connection / credential stops working: the date, how often it is renewed (days: "Renewed" moves the date on by this much)
+ *  and how early to warn (days; null = the employer's default, see workspace.remind_days). Plain metadata, never a secret. */
+const EXPIRY = ["expires_on", "rotate_days", "remind_days"];
+export const EXPIRY_ADD = {
+  expires_on: "TEXT",
+  rotate_days: "INTEGER CHECK (rotate_days IS NULL OR rotate_days BETWEEN 1 AND 3650)",
+  remind_days: "INTEGER CHECK (remind_days IS NULL OR remind_days BETWEEN 0 AND 365)",
+};
+const EXPIRY_DDL = Object.entries(EXPIRY_ADD).map(([c, d]) => `${c} ${d}`).join(", ");
+
 export const TABLES = {
-  workspace: ["name", "status", "features", "sort", "plan_url", "jira_base"],
+  workspace: ["name", "status", "features", "sort", "plan_url", "jira_base", "remind_days"],
   party: ["workspace_id", "kind", "name", "short_name", "code", "external_id", "onboarding_date", "live_date", "status", "stage", "platform_type", "direct_map", "integration_types", "notes"],
   contact: ["party_id", "map_id", "side", "role", "full_name", "email", "phone", "address", "notes"],
   environment: ["party_id", "map_id", "env", "login_url", "api_url", "notes"],
   link_group: ["workspace_id", "name_zh", "name_en", "parent_id", "enabled", "sort"],
-  quick_link: ["workspace_id", "group_id", "group_name", "title", "url", "note", "username", "secret_enc", "login_method", "login_idp", "mfa", "mfa_note", "tags", "sort", "env", "family"],
+  quick_link: ["workspace_id", "group_id", "group_name", "title", "url", "note", "username", "secret_enc", "login_method", "login_idp", "mfa", "mfa_note", "tags", "sort", "env", "family", ...EXPIRY],
   trace: ["party_id", "jira_key", "title", "service", "repo_url", "owner", "developer", "doc_url", "status", "notes"],
-  vault_item: ["workspace_id", "kind", "label", "env", "tenant", "url", "username", "engine", "host", "port", "db_name", "secret_enc", "notes"],
+  vault_item: ["workspace_id", "kind", "label", "env", "tenant", "url", "username", "engine", "host", "port", "db_name", "secret_enc", "notes", ...EXPIRY],
   enum_option: ["workspace_id", "domain", "base", "name_zh", "name_en", "enabled", "sort"],
   tenant_map: ["party_id", "src_name", "src_id", "contact_name", "contact_email", "contact_phone", "lessen_name", "lessen_code", "lessen_id", "tenant_type", "stage_id", "notes"],
   integration: ["party_id", "map_id", "name", "established", "history_note", "notes"],
   integration_step: ["integration_id", "step", "state", "started_on", "done_on", "summary"],
   integration_item: ["integration_id", "step", "kind", "title", "url", "body", "role", "email", "phone", "link_type", "happened_on"],
-  credential: ["party_id", "environment_id", "map_id", "kind", "label", "username", "client_id", "secret_enc", "login_idp", "mfa", "mfa_note", "expires_on", "last_verified", "notes"],
+  credential: ["party_id", "environment_id", "map_id", "kind", "label", "username", "client_id", "secret_enc", "login_idp", "mfa", "mfa_note", "expires_on", "last_verified", "notes", "rotate_days", "remind_days"],
 };
 
 /** Tables that must NEVER be synced to a cloud copy (none today: personal accounts / DB connections sync as ciphertext since 019). The mechanism stays for any future table. */
@@ -62,6 +72,7 @@ export const credDdl = (name) => `CREATE TABLE IF NOT EXISTS ${name} (
   secret_enc TEXT,
   login_idp TEXT, mfa TEXT NOT NULL DEFAULT '[]', mfa_note TEXT,   -- sign-in provider (sso kind) and extra verification kinds in use (never a secret)
   expires_on TEXT, last_verified TEXT, notes TEXT,
+  rotate_days ${EXPIRY_ADD.rotate_days}, remind_days ${EXPIRY_ADD.remind_days},
   ${STAMPS}
 )`;
 
@@ -77,6 +88,7 @@ CREATE TABLE IF NOT EXISTS workspace (
   features TEXT NOT NULL DEFAULT '["links","vault","integrations"]',
   sort INTEGER NOT NULL DEFAULT 0,
   plan_url TEXT, jira_base TEXT,   -- this employer's report link (Today) and Jira base URL
+  remind_days ${EXPIRY_ADD.remind_days},   -- how many days ahead expiry dates are flagged (null = 30)
   ${STAMPS}
 );
 
@@ -129,6 +141,7 @@ CREATE TABLE IF NOT EXISTS quick_link (
   mfa TEXT NOT NULL DEFAULT '[]', mfa_note TEXT,   -- extra verification kinds in use + which app / email / key (never a secret)
   tags TEXT NOT NULL DEFAULT '[]', sort INTEGER NOT NULL DEFAULT 0,
   ${LINK_ENV_COLS},
+  ${EXPIRY_DDL},
   ${STAMPS}
 );
 
@@ -209,6 +222,7 @@ CREATE TABLE IF NOT EXISTS vault_item (
   tenant TEXT, url TEXT, username TEXT,
   engine TEXT, host TEXT, port TEXT, db_name TEXT,
   secret_enc TEXT, notes TEXT,
+  ${EXPIRY_DDL},
   ${STAMPS}
 );
 
