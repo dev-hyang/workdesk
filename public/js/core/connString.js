@@ -1,12 +1,13 @@
 // Connection strings for a saved DB connection, per programming language and driver. Pure functions (no DOM), tested in tests/connstring.test.js.
 // The password is never part of the record: the caller passes the decrypted one, or null for a placeholder the user fills in.
 
+import { baseOf, defaultPort } from "./dbEngines.js";
+
 export const LANGS = ["csharp", "python", "node", "java", "go"];
-export const PORTS = { postgres: 5432, mysql: 3306, mssql: 1433, mongodb: 27017, redis: 6379 };
 export const TIMEOUTS = [0, 5, 15, 30, 60];
 export const PW_PLACEHOLDER = "{password}";
-/** Engines we can build strings for ("other" has no known format). */
-export const canBuild = (item) => Object.hasOwn(PORTS, item?.engine || "");
+/** Engines we can build strings for: those with a wire-compatible base (Aurora, Redshift, Azure SQL…); Snowflake, BigQuery, "other"… have none. */
+export const canBuild = (item) => !!baseOf(item?.engine);
 
 // ---- escaping per syntax ----
 const uriPart = (v) => encodeURIComponent(v);
@@ -23,7 +24,7 @@ const query = (list) => { const s = list.filter(([, v]) => v !== "" && v != null
 /** The record + options flattened: host, port, db, user, pw (already escaped by the caller of userinfo). */
 function parts(item, password) {
   return {
-    h: item.host || "localhost", p: String(item.port || PORTS[item.engine]), d: item.db_name || "", u: item.username || "",
+    engine: item.engine, h: item.host || "localhost", p: String(item.port || defaultPort(item.engine)), d: item.db_name || "", u: item.username || "",
     pw: password ?? PW_PLACEHOLDER, real: password != null,
   };
 }
@@ -37,9 +38,9 @@ const userinfo = (x) => {
 // ---- builders: (x, o) -> { text, lib, skipped? } ; o = { ssl, timeout } ----
 const postgres = {
   csharp: (x, o) => ({ lib: "Npgsql", text: pairs([["Host", x.h], ["Port", x.p], ["Database", x.d], ["Username", x.u], ["Password", x.pw], ["SSL Mode", o.ssl ? "Require" : ""], ["Timeout", o.timeout || ""]], "=", ";", ado) }),
-  python: (x, o) => ({ lib: "SQLAlchemy + psycopg", text: `postgresql+psycopg://${userinfo(x)}${x.h}:${x.p}/${x.d}${query([["sslmode", o.ssl ? "require" : ""], ["connect_timeout", o.timeout || ""]])}` }),
+  python: (x, o) => ({ lib: x.engine === "redshift" ? "SQLAlchemy + sqlalchemy-redshift" : "SQLAlchemy + psycopg", text: `${x.engine === "redshift" ? "redshift+redshift_connector" : "postgresql+psycopg"}://${userinfo(x)}${x.h}:${x.p}/${x.d}${query([["sslmode", o.ssl ? "require" : ""], ["connect_timeout", o.timeout || ""]])}` }),
   node: (x, o) => ({ lib: "pg (node-postgres)", skipped: o.timeout ? ["timeout"] : [], text: `postgresql://${userinfo(x)}${x.h}:${x.p}/${x.d}${query([["sslmode", o.ssl ? "require" : ""]])}` }),
-  java: (x, o) => ({ lib: "JDBC (pgjdbc)", text: `jdbc:postgresql://${x.h}:${x.p}/${x.d}${query([["user", x.u && uriPart(x.u)], ["password", x.u && (x.real ? uriPart(x.pw) : x.pw)], ["sslmode", o.ssl ? "require" : ""], ["connectTimeout", o.timeout || ""]])}` }),
+  java: (x, o) => ({ lib: x.engine === "redshift" ? "JDBC (Amazon Redshift driver)" : "JDBC (pgjdbc)", text: `jdbc:${x.engine === "redshift" ? "redshift" : "postgresql"}://${x.h}:${x.p}/${x.d}${query([["user", x.u && uriPart(x.u)], ["password", x.u && (x.real ? uriPart(x.pw) : x.pw)], ["sslmode", o.ssl ? "require" : ""], ["connectTimeout", o.timeout || ""]])}` }),
   go: (x, o) => ({ lib: "pgx / lib/pq", text: pairs([["host", x.h], ["port", x.p], ["user", x.u], ["password", x.u ? x.pw : ""], ["dbname", x.d], ["sslmode", o.ssl ? "require" : "disable"], ["connect_timeout", o.timeout || ""]], "=", " ", kw) }),
 };
 
@@ -84,7 +85,7 @@ const BUILDERS = { postgres, mysql, mssql, redis };
  */
 export function buildConnString(item, { lang = "csharp", ssl = false, timeout = 0 } = {}, password = null) {
   if (!canBuild(item) || !LANGS.includes(lang)) return null;
-  const x = parts(item, password), o = { ssl: !!ssl, timeout: Number(timeout) || 0 };
-  const out = item.engine === "mongodb" ? { lib: MONGO_LIB[lang], text: mongoUri(x, o) } : BUILDERS[item.engine][lang](x, o);
+  const x = parts(item, password), o = { ssl: !!ssl, timeout: Number(timeout) || 0 }, base = baseOf(item.engine);
+  const out = base === "mongodb" ? { lib: MONGO_LIB[lang], text: mongoUri(x, o) } : BUILDERS[base][lang](x, o);
   return { skipped: [], ...out };
 }

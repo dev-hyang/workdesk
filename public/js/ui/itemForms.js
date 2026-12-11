@@ -9,9 +9,16 @@ import { expiryFields, expiryFormValues } from "./expiryParts.js";
 import { expiryValues } from "../core/expiry.js";
 import { familyNames } from "../core/linkFamily.js";
 import { dbCopy } from "../core/dbFamily.js";
+import { ENGINE_LIST, ENGINE_GROUPS } from "../core/dbEngines.js";
+
+/** Database type: grouped (relational, cloud, warehouse, NoSQL / cache) and searchable by name or vendor ("aws", "azure"…). */
+const engineField = () => ({
+  name: "engine", label: t("f.engine"), type: "select", search: true,
+  options: ENGINE_LIST.map((e) => ({ v: e.k, l: t(`engine.${e.k}`), group: e.group, kw: e.kw })),
+  groups: ENGINE_GROUPS.map((g) => ({ k: g, l: t(`engineGroup.${g}`) })),
+});
 import { data, refresh } from "../core/state.js";
 
-export const ENGINES = ["postgres", "mysql", "mssql", "mongodb", "redis", "other"];
 const SECRETS = { account: ["password", "token", "other"], db: ["password", "other"] };
 
 const changed = async (msg) => { await refresh(); window.dispatchEvent(new Event("data-changed")); toast(t(msg)); };
@@ -29,7 +36,7 @@ function fieldsFor(kind, editing) {
   }
   const family = { name: "family", label: t("db.family"), list: familyNames(data.vault_item.filter((i) => i.kind === "db")), hint: t("db.familyHint") };
   return [{ name: "label", label: t("f.label"), required: true, full: true }, family, env,
-    { name: "engine", label: t("f.engine"), type: "select", options: ENGINES.map((e) => ({ v: e, l: t(`engine.${e}`) })) },
+    engineField(),
     { name: "host", label: t("f.host") }, { name: "port", label: t("f.port"), inputmode: "numeric" }, { name: "db_name", label: t("f.dbname") },
     { name: "username", label: t("f.username") }, ...secrets, ...notes];
 }
