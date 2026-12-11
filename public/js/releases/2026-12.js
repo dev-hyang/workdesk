@@ -2,6 +2,11 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-11.4", title: { zh: "门户分组可以收起", en: "Portal groups fold" }, items: [
+    { k: "new", zh: "门户页每个分组的标题可以点一下收起或展开，这台设备会记住。门户多于 30 个时，从没打开过的分组默认收起（还什么都没打开过时全部展开）。", en: "Tap a portal group's heading to fold or open it; this device remembers. With more than 30 portals, groups you never opened start folded (all open until you have opened something)." },
+    { k: "better", zh: "长分组先显示 8 个，下面有「再显示 N 个」；搜索、选了分组或看已归档时全部展开、不截断。", en: "A long group shows 8 at first with Show N more below; searching, picking a group or viewing archived ones shows everything." },
+    { k: "better", zh: "手机上往下滑一个长分组时，分组标题会停在顶部。", en: "On a phone, a long group's heading stays on top while you scroll through it." },
+  ] },
   { v: "2026-12-11.3", title: { zh: "宽屏：门户页工具栏固定在顶部", en: "Wide screens: the portal toolbar stays on top" }, items: [
     { k: "better", zh: "电脑上门户页的搜索、筛选、「添加链接」和 ⋯ 合成一条工具栏，往下滑也一直固定在顶部，不用再滑回去找按钮。手机上不变（仍是右下角的 +）。", en: "On a laptop, the portal page's search, filters, Add link and ⋯ form one toolbar that stays at the top while you scroll, so you never scroll back for them. Phones are unchanged (the + button bottom right)." },
     { k: "better", zh: "点分组统计格子后，列表滚到工具栏正下方。", en: "Tapping a group tile scrolls the list to just under the toolbar." },

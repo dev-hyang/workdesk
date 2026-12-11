@@ -20,3 +20,19 @@
   .ltools-acts{display:flex;align-items:center;gap:4px;flex:none;min-height:44px}
   #archNote{scroll-margin-top:calc(var(--topbar-h) + var(--ltools-h, 60px) + 8px)}
 }
+
+/* Foldable groups (ui/linkSections.js): the heading is a button with a chevron; a folded group is just its heading. "Show N more" under a long group. */
+.grp-h{display:flex;align-items:center}
+.grp-tog{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin:-6px 0 0;padding:0 4px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.grp-tog:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.grp-tog:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.grp-chev{flex:none;width:8px;height:8px;margin:0 4px 0 2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
+.grp-tog[aria-expanded=false] .grp-chev{transform:rotate(-45deg)}
+section.grp[data-folded] .grp-h{margin:0}
+section.grp[data-folded]{padding-bottom:8px}
+.grp-more{width:100%;min-height:44px;margin-top:8px}
+@media (prefers-reduced-motion:reduce){.grp-chev{transition:none}}
+/* Phone: a long group keeps its heading under the top bar while you scroll through it. */
+@media (max-width:899px){
+  section.grp>.grp-h{position:sticky;top:var(--topbar-h);z-index:5;margin:-6px -12px 6px;padding:6px 12px 2px;background:inherit;border-radius:8px}
+}

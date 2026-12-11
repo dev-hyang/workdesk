@@ -12,4 +12,5 @@ export const zhLinks = {
   "links.archivedDone": "已归档", "links.restoredDone": "已恢复",
   "groups.archiveTitle": "同时归档组内的门户？", "groups.archiveMsg": "「{name}」已停用，组内还有 {n} 个使用中的门户（含子分组）。要一起归档吗？之后可以逐个恢复。",
   "groups.archiveOk": "归档 {n} 个",
+  "links.showMore": "再显示 {n} 个",
 };

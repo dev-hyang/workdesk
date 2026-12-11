@@ -7,7 +7,8 @@ import { linksState } from "../core/linksState.js";
 import { filterLinks, archivedMatches } from "../core/linkFilter.js";
 import { inUse, archivedOf } from "../core/linkArchive.js";
 import { NO_GROUP, filterGroupOptions, groupLabelOf, groupParentIdOf } from "../core/linkGroups.js";
-import { linksHeadHtml, linksActsHtml, linksBodyHtml, mostUsedHtml, bindLinksCard } from "./links.js";
+import { linksHeadHtml, linksActsHtml, mostUsedHtml, bindLinksCard } from "./links.js";
+import { linksBodyHtml, setFolded, showAllOf } from "./linkSections.js";
 import { filterBarHtml, syncFilterBar } from "./filterBar.js";
 import { fabHtml } from "./fab.js";
 import { linksStatsHtml } from "./linksStats.js";
@@ -50,11 +51,22 @@ function watchToolbar(page) {
   toolsObs.observe(tools);
 }
 
+/** Fold / open a group, or show the rest of it; keeps keyboard focus on the same control after repainting. */
+function onGroupClick(e, root, paint) {
+  const b = e.target.closest("[data-act=grp-fold],[data-act=grp-more]");
+  if (!b) return false;
+  const key = b.dataset.key;
+  if (b.dataset.act === "grp-fold") setFolded(key, b.getAttribute("aria-expanded") === "true"); else showAllOf(key);
+  paint();
+  root.querySelector(`[data-act=grp-fold][data-key="${CSS.escape(key)}"]`)?.focus();
+  return true;
+}
+
 export function renderLinksPage(root) {
   root.innerHTML = `<div id="lp">${linksHeadHtml()}<section class="card" id="lstats"></section><section class="card" id="lused" hidden></section><div class="ltools">${filterBarHtml({ placeholder: t("links.search"), values: state, fields: fields() })}<span class="ltools-acts">${linksActsHtml()}</span></div><div id="archNote"></div><div id="linksBody"></div>${fabHtml("add-link", t("links.add"))}</div>`;
   const page = root.querySelector("#lp"), body = root.querySelector("#linksBody");
   const paint = () => {
-    body.innerHTML = linksBodyHtml(filterLinks(data.quick_link.map((l) => ({ ...l, group_label: groupLabelOf(l, data.link_group, lang()), group_parent: groupParentIdOf(l, data.link_group) })), state));
+    body.innerHTML = linksBodyHtml(filterLinks(data.quick_link.map((l) => ({ ...l, group_label: groupLabelOf(l, data.link_group, lang()), group_parent: groupParentIdOf(l, data.link_group) })), state), !!(state.q || state.group || state.arch));
     const arch = state.arch === "archived", live = inUse(data.quick_link);
     root.querySelector("#archNote").innerHTML = noteHtml();
     const used = root.querySelector("#lused");
@@ -75,6 +87,7 @@ export function renderLinksPage(root) {
   const onLink = (e) => { const id = e.target.closest("[data-link]")?.dataset.link; if (id) track("link", id); };
   root.onclick = (e) => {
     onLink(e);
+    if (onGroupClick(e, root, paint)) return;
     const view = e.target.closest("[data-act=arch-view]");
     if (view) { state.arch = view.dataset.v; renderLinksPage(root); return; }   // the dropdown's counts change too: render the page again
     const tile = e.target.closest("[data-act=stat-group]");

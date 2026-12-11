@@ -12,4 +12,5 @@ export const enLinks = {
   "links.archivedDone": "Archived", "links.restoredDone": "Restored",
   "groups.archiveTitle": "Archive this group's portals too?", "groups.archiveMsg": "“{name}” is now disabled. It still has {n} portal(s) in use (sub-groups included). Archive them as well? You can restore any of them later.",
   "groups.archiveOk": "Archive {n}",
+  "links.showMore": "Show {n} more",
 };
