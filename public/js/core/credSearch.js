@@ -20,6 +20,6 @@ export function searchCreds(data, { q = "", kind = "", env = "", partyId = "" } 
     const s = scoreFields(q, [f(cred.label, 3, true), f(party.name, 2, true), f(party.short_name, 2, true), f(cred.username, 2), f(cred.client_id, 2), f(mapName(data, cred), 2, true), f(cred.notes, 0.5)]);
     if (s) out.push({ cred, party, s });
   }
-  out.sort((a, b) => b.s - a.s || a.party.name.localeCompare(b.party.name) || a.cred.label.localeCompare(b.cred.label));
+  out.sort((a, b) => b.s - a.s || a.party.name.localeCompare(b.party.name) || a.cred.label.localeCompare(b.cred.label, undefined, { numeric: true }));
   return out.map(({ cred, party }) => ({ cred, party }));
 }

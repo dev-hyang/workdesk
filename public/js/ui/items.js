@@ -24,9 +24,8 @@ function paint(root) {
 }
 
 export function renderItems(root) {
-  root.innerHTML = `${vaultHeadHtml()}
-    ${vaultTabsHtml("mine")}
-    <input class="q big" type="search" id="iq" value="${esc(view.q)}" placeholder="${esc(t("items.search"))}" aria-label="${esc(t("items.search"))}" autocomplete="off">
+  root.innerHTML = `<div class="vtop">${vaultHeadHtml(vaultTabsHtml("mine"))}
+    <input class="q big" type="search" id="iq" value="${esc(view.q)}" placeholder="${esc(t("items.search"))}" aria-label="${esc(t("items.search"))}" autocomplete="off"></div>
     <p class="muted local-note">🔒 ${esc(t("items.localOnly"))}</p><ul class="items vgrid" id="items"></ul>${vaultFabHtml()}`;
   paint(root);
   root.oninput = (e) => { if (e.target.id === "iq") { view.q = e.target.value; paint(root); } };

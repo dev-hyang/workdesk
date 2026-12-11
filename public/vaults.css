@@ -1,0 +1,26 @@
+/* Vaults (credentials + DB connections): header with the two tabs, sticky toolbar on wide screens, credentials grouped by client / vendor. */
+.vhead{flex-wrap:wrap}
+.vhead>h1{margin:0}
+.vhead>.vtabs{order:3;flex:1 1 100%;margin:0}
+.vhead>.vnew-wrap{margin-left:auto}
+.vtop>.q.big,.vtop>.fbar{margin-top:0}
+
+/* Credentials grouped by client / vendor (ui/vaultSections.js): heading = fold button + Open link; a folded group is only its heading. */
+.vlist{display:flex;flex-direction:column;gap:18px;margin-top:8px}
+.vgrp-h{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:16px}
+.vgrp-h .grp-tog{flex:1;min-width:0;margin:0;padding:0 6px}
+.vgrp-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.vgrp-open{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 8px;font-size:14px;font-weight:500;white-space:nowrap}
+.vgrp[data-folded] .vgrp-h{margin:0}
+.vgrp[data-folded]{padding-bottom:2px;border-bottom:1px solid var(--line)}
+
+/* Wide screens (≥900px): title, tabs, New and the search / filters stay on top while a long list scrolls under them. */
+@media (min-width:900px){
+  .vtop{position:sticky;top:var(--topbar-h);z-index:16;margin:0 0 12px;padding:8px 0;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+  .vhead{flex-wrap:nowrap;margin-bottom:10px}
+  .vhead>.vtabs{order:0;flex:0 1 auto;margin-left:12px}
+  .vhead>.vtabs .ui-btn{min-width:0;padding-inline:16px}
+  .vtop .fbar{margin-bottom:0}
+}
+/* ≥1200px the sidebar already lists both Vaults pages: the tabs would only repeat it. */
+@media (min-width:1200px){.vhead>.vtabs{display:none}}

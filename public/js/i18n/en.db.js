@@ -6,4 +6,5 @@ export const enDb = {
   "cs.realWarn": "Contains the real password. Shown for 20 seconds; never paste it into code you commit.", "cs.noPassword": "This connection has no saved password.",
   "db.family": "Project", "db.familyHint": "Connections with the same project show as one card with Dev / Stage / Prod.", "db.copy": "Copy env", "db.copyTitle": "Copy as another environment",
   "db.general": "General", "db.envCount": "{n} environments",
+  "vaults.openParty": "Open",
 };

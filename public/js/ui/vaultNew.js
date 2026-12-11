@@ -15,12 +15,12 @@ const OPTIONS = [
 ];
 const options = () => { const f = featuresOf(data); return OPTIONS.filter((o) => f.includes(o.need)); };
 
-/** Page header with the New button (and its menu); the round + for phones goes after the page content. */
-export function vaultHeadHtml() {
+/** Page header: title, the two Vaults tabs (`tabs`, from vaultTabsHtml) and the New button with its menu; the round + for phones goes after the page content. */
+export function vaultHeadHtml(tabs = "") {
   const opts = options();
   const btn = opts.length ? `<div class="vnew-wrap"><button type="button" class="ui-btn hide-phone" data-tone="primary" data-vnew="toggle" aria-haspopup="menu" aria-expanded="false">+ ${esc(t("common.new"))} ▾</button>
     <div class="vnew-pop" role="menu" hidden>${opts.map((o) => `<button type="button" role="menuitem" class="ui-opt" data-vnew="${o.k}"><span aria-hidden="true">${o.icon}</span><span class="vnew-t"><strong>${esc(t(`vnew.${o.k}`))}</strong><small>${esc(t(`vnew.${o.k}Hint`))}</small></span></button>`).join("")}<div class="qa-pick" hidden></div></div></div>` : "";
-  return `<div class="page-head"><h1>${esc(t("int.vaults"))}</h1>${btn}</div>`;
+  return `<div class="page-head vhead"><h1>${esc(t("int.vaults"))}</h1>${tabs}${btn}</div>`;
 }
 export const vaultFabHtml = () => (options().length ? fabHtml("vnew-toggle", t("common.new")) : "");
 

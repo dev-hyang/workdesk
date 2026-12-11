@@ -6,4 +6,5 @@ export const zhDb = {
   "cs.realWarn": "包含真实密码。只显示 20 秒；不要粘贴进要提交的代码。", "cs.noPassword": "这个连接没有保存密码。",
   "db.family": "所属项目", "db.familyHint": "同一个项目的连接会合成一张卡片，按 Dev / Stage / Prod 切换。", "db.copy": "复制环境", "db.copyTitle": "复制为另一个环境",
   "db.general": "通用", "db.envCount": "{n} 个环境",
+  "vaults.openParty": "打开",
 };

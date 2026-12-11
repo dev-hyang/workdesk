@@ -2,8 +2,13 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-11.9", title: { zh: "保险库：宽屏工具栏固定在顶部，凭证按客户 / 供应商分组", en: "Vaults: sticky toolbar on wide screens, credentials grouped by client / vendor" }, items: [
+    { k: "better", zh: "电脑上保险库两页的标题、「+ 新建」、搜索和筛选固定在顶部，往下滑也一直在；标题行里直接放两个页签（有侧栏时页签由侧栏代替）。手机上不变。", en: "On a laptop, both Vaults pages keep the title, + New, search and filters on top while you scroll; the two tabs sit in the title row (the sidebar replaces them where it shows). Phones are unchanged." },
+    { k: "new", zh: "客户 / 供应商凭证按客户、供应商分组，每组标题带数量和「打开」；点标题可以收起或展开，这台设备会记住。长分组先显示 8 个，下面有「再显示 N 个」；搜索或筛选时全部展开。", en: "Client / vendor credentials are grouped by client or vendor, each heading with a count and Open; tap a heading to fold or open it, and this device remembers. A long group shows 8 first with Show N more; searching or filtering opens everything." },
+    { k: "better", zh: "凭证按名称的自然顺序排列（key 2 在 key 10 前面）。", en: "Credentials sort in natural order (key 2 before key 10)." },
+  ] },
   { v: "2026-12-11.8", title: { zh: "数据库连接：同一个项目合成一张卡片", en: "DB connections: one card per project" }, items: [
-    { k: "new", zh: "「所属项目」相同的连接合成一张卡片，上面一排 Dev / Stage / Prod 切换，像门户的同类卡片一样；每个环境仍有自己的连接串、编辑和密码。这台设备记住每张卡片上次看的环境。", en: "Connections with the same Project become one card with a Dev / Stage / Prod switch on top, like portal cards; each environment keeps its own connection string, edit and password. The card remembers the environment you looked at last." },
+    { k: "new", zh: "「所属项目」相同的连接合成一张卡片，上面一排 Dev / Stage / Prod 切换，像门户的同类卡片一样；每个环境仍有自己的连接串、编辑和密码。切换后停留在你选的环境（刷新页面后回到 Dev）。", en: "Connections with the same Project become one card with a Dev / Stage / Prod switch on top, like portal cards; each environment keeps its own connection string, edit and password. It stays on the environment you picked until the page reloads (then Dev)." },
     { k: "better", zh: "「复制为另一环境」改名「复制环境」，手机上按钮排成一行；三个环境都有了就不再显示。", en: "Copy as another env is now Copy env, so the buttons fit one row on a phone; it hides once a project has all three environments." },
   ] },
   { v: "2026-12-11.7", title: { zh: "数据库连接：复制为另一个环境", en: "DB connections: copy as another environment" }, items: [
