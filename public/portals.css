@@ -1,6 +1,22 @@
-/* Portals page extras: archived portals (note bar, Archive row on the detail page). */
+﻿/* Portals page extras: archived portals (note bar, Archive row on the detail page). */
 .arch-note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);font-size:14px;line-height:1.45}
 .arch-note>span{flex:1 1 240px}
 .arch-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .arch-row small{flex:1 1 220px}
 @media (max-width:640px){.arch-note .ui-btn,.arch-row .ui-btn{min-height:44px}}
+
+/* Wide screens (≥900px): one sticky toolbar under the top bar = search + filters + Add + ⋯, so they stay in reach on a long list.
+ * The title row keeps only the title there; phones keep the floating + button and the header ⋯ (the toolbar's actions are hidden). */
+.ltools-acts{display:none}
+@media (min-width:900px){
+  #lp{display:flex;flex-direction:column}
+  #lp>*{margin-top:0}
+  #lp>.page-head{order:-2}
+  #lp>.page-head>.acts{display:none}
+  #lp>.ltools{order:-1;position:sticky;top:var(--topbar-h);z-index:16;display:flex;align-items:flex-start;gap:8px;margin:0 0 12px;padding:8px 0;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+  #lp>.ltools>.fbar{flex:1;min-width:0;margin:0}
+  #lp>.ltools>.fbar{--fc-w:164px}   /* search + group + sort + in use/archived + Add + ⋯ fit one row next to the sidebar */
+  #lp>.ltools .q{flex:1 1 200px;min-width:200px}
+  .ltools-acts{display:flex;align-items:center;gap:4px;flex:none;min-height:44px}
+  #archNote{scroll-margin-top:calc(var(--topbar-h) + var(--ltools-h, 60px) + 8px)}
+}

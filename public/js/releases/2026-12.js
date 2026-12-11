@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-11.3", title: { zh: "宽屏：门户页工具栏固定在顶部", en: "Wide screens: the portal toolbar stays on top" }, items: [
+    { k: "better", zh: "电脑上门户页的搜索、筛选、「添加链接」和 ⋯ 合成一条工具栏，往下滑也一直固定在顶部，不用再滑回去找按钮。手机上不变（仍是右下角的 +）。", en: "On a laptop, the portal page's search, filters, Add link and ⋯ form one toolbar that stays at the top while you scroll, so you never scroll back for them. Phones are unchanged (the + button bottom right)." },
+    { k: "better", zh: "点分组统计格子后，列表滚到工具栏正下方。", en: "Tapping a group tile scrolls the list to just under the toolbar." },
+  ] },
   { v: "2026-12-11.2", title: { zh: "门户可以归档", en: "Archive portals you no longer use" }, items: [
     { k: "new", zh: "门户详情页底部新增「归档」：过期不再用、或不再合作的 vendor 的链接，归档后不出现在门户列表、今日页、搜索、统计和到期提醒（含日历文件）里，但保留备查；详情页顶部有「恢复」。", en: "An Archive button at the bottom of a portal's page: a link that expired for good or belongs to a vendor you no longer work with leaves the portal list, Today, search, counts and expiry reminders (the calendar file too), but is kept; its page shows Restore at the top." },
     { k: "new", zh: "门户页筛选多了「显示：使用中 / 已归档」（有归档时才出现）；搜索也命中已归档的门户时，列表上方会提示并可一键查看。", en: "The portal filters get Show: In use / Archived (once something is archived); when a search also hits archived portals, a note above the list says so and opens them." },

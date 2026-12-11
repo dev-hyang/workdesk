@@ -45,15 +45,18 @@ function famCard(c) {
 /** A list of portals; portals of the same tool fold into one card. */
 export const cardList = (ls) => `<ul class="lrows">${foldFamilies(ls).map((c) => (c.kind === "fam" ? famCard(c) : rowCard(c.link))).join("")}</ul>`;
 
-/** Page header: title, Add (laptop) and a ⋯ menu with Import / Manage groups. */
-export function linksHeadHtml() {
+/** Add (laptop) and the ⋯ menu with Import / Manage groups / Merge. */
+export function linksActsHtml() {
   const menu = formMenu([
     { label: t("links.import"), attrs: 'data-act="import-links"' },
     { label: t("groups.manage"), attrs: 'data-act="manage-groups"' },
     { label: t("merge.menu"), attrs: 'data-act="merge-accounts"' },
   ], { label: t("common.more") });
-  return `<div class="page-head"><h1>${esc(t("links.title"))}</h1><span class="acts"><button type="button" class="ui-btn hide-phone" data-size="sm" data-act="add-link">${esc(t("links.add"))}</button>${menu}</span></div>`;
+  return `<button type="button" class="ui-btn hide-phone" data-size="sm" data-act="add-link">${esc(t("links.add"))}</button>${menu}`;
 }
+
+/** Page header: title + the actions (on a wide screen the actions live in the sticky toolbar instead, see portals.css). */
+export const linksHeadHtml = () => `<div class="page-head"><h1>${esc(t("links.title"))}</h1><span class="acts">${linksActsHtml()}</span></div>`;
 
 /** "Most used": one row of tiles under the dashboard (all links, not the filtered ones). Empty when nothing was opened yet. */
 export function mostUsedHtml(links) {

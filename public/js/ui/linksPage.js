@@ -7,7 +7,7 @@ import { linksState } from "../core/linksState.js";
 import { filterLinks, archivedMatches } from "../core/linkFilter.js";
 import { inUse, archivedOf } from "../core/linkArchive.js";
 import { NO_GROUP, filterGroupOptions, groupLabelOf, groupParentIdOf } from "../core/linkGroups.js";
-import { linksHeadHtml, linksBodyHtml, mostUsedHtml, bindLinksCard } from "./links.js";
+import { linksHeadHtml, linksActsHtml, linksBodyHtml, mostUsedHtml, bindLinksCard } from "./links.js";
 import { filterBarHtml, syncFilterBar } from "./filterBar.js";
 import { fabHtml } from "./fab.js";
 import { linksStatsHtml } from "./linksStats.js";
@@ -40,8 +40,18 @@ function noteHtml() {
   return n ? `<p class="arch-note"><span>${esc(t("links.archivedHint", { n }))}</span>${btn("archived", t("links.showArchived"))}</p>` : "";
 }
 
+const WIDE = typeof matchMedia === "function" ? matchMedia("(min-width:900px)") : { matches: false };
+let toolsObs = null;
+/** The sticky toolbar's height as --ltools-h, so group headings and scroll targets stop right under it. */
+function watchToolbar(page) {
+  toolsObs?.disconnect();
+  const tools = page.querySelector(".ltools");
+  toolsObs = new ResizeObserver(() => page.style.setProperty("--ltools-h", `${tools.offsetHeight}px`));
+  toolsObs.observe(tools);
+}
+
 export function renderLinksPage(root) {
-  root.innerHTML = `<div id="lp">${linksHeadHtml()}<section class="card" id="lstats"></section><section class="card" id="lused" hidden></section>${filterBarHtml({ placeholder: t("links.search"), values: state, fields: fields() })}<div id="archNote"></div><div id="linksBody"></div>${fabHtml("add-link", t("links.add"))}</div>`;
+  root.innerHTML = `<div id="lp">${linksHeadHtml()}<section class="card" id="lstats"></section><section class="card" id="lused" hidden></section><div class="ltools">${filterBarHtml({ placeholder: t("links.search"), values: state, fields: fields() })}<span class="ltools-acts">${linksActsHtml()}</span></div><div id="archNote"></div><div id="linksBody"></div>${fabHtml("add-link", t("links.add"))}</div>`;
   const page = root.querySelector("#lp"), body = root.querySelector("#linksBody");
   const paint = () => {
     body.innerHTML = linksBodyHtml(filterLinks(data.quick_link.map((l) => ({ ...l, group_label: groupLabelOf(l, data.link_group, lang()), group_parent: groupParentIdOf(l, data.link_group) })), state));
@@ -57,6 +67,7 @@ export function renderLinksPage(root) {
     stats.hidden = !stats.innerHTML;
   };
   paint();
+  watchToolbar(page);
   bindLinksCard(page);   // `page` is new on every render, so its listener never piles up
   // Assign (not addEventListener): `root` is reused by every page, so listeners would pile up and over-count.
   root.oninput = (e) => { if (e.target.dataset.f === "q") { state.q = e.target.value; paint(); } };
@@ -70,7 +81,7 @@ export function renderLinksPage(root) {
     if (!tile) return;
     state.group = state.group === tile.dataset.group ? "" : tile.dataset.group;   // a second tap on the same tile clears it
     paint();
-    root.querySelector(".fbar").scrollIntoView({ behavior: "smooth", block: "start" });   // jump down to the filters and the filtered list
+    root.querySelector(WIDE.matches ? "#archNote" : ".fbar").scrollIntoView({ behavior: "smooth", block: "start" });   // jump to the filtered list (wide: the filters already stick on top)
   };
   root.onauxclick = onLink;
 }
