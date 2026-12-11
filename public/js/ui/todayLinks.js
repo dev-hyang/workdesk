@@ -1,5 +1,6 @@
 // Today's quick-links card: most-used tiles first, then every group with its links as chips. A click opens the link in a new tab
 // (editing happens on the Quick Links page); a group with more links than fit shows "+n more" that opens the page filtered to it.
+import { inUse } from "../core/linkArchive.js";
 import { esc } from "../core/util.js";
 import { t, getLang } from "../core/i18n.js";
 import { data } from "../core/state.js";
@@ -33,9 +34,10 @@ function groupHtml(s, hues) {
 }
 
 export function todayLinksHtml() {
+  const links = inUse(data.quick_link);   // archived portals stay off Today
   const head = `<div class="card-head"><h3>${esc(t("links.title"))}</h3><a href="#/links">${esc(t("nav.links"))} ›</a></div>`;
-  if (!data.quick_link.length) return `${head}<p class="muted">${esc(t("links.empty"))}</p>`;
-  const used = topUsed(data.quick_link, "link", data.usage, mostUsedCap()), hues = hueMap(data.link_group);
+  if (!links.length) return `${head}<p class="muted">${esc(t("links.empty"))}</p>`;
+  const used = topUsed(links, "link", data.usage, mostUsedCap()), hues = hueMap(data.link_group);
   const tiles = used.length ? `<h4 class="t-h">★ ${esc(t("links.mostUsed"))}</h4><div class="ltiles">${used.map((l) => tile(l, hueOfLink(hues, l, data.link_group))).join("")}</div>` : "";
-  return `${head}${tiles}<div class="tgroups">${sectionsOf(data.quick_link, data.link_group, lang()).map((s) => groupHtml(s, hues)).join("")}</div>`;
+  return `${head}${tiles}<div class="tgroups">${sectionsOf(links, data.link_group, lang()).map((s) => groupHtml(s, hues)).join("")}</div>`;
 }

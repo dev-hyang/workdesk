@@ -1,4 +1,5 @@
 // Building blocks of the Today overview: reminder banner, main-entry tiles, integration highlights.
+import { inUse } from "../core/linkArchive.js";
 import { esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { data } from "../core/state.js";
@@ -30,5 +31,5 @@ export function overviewHtml(features = ["links", "vault", "integrations"]) {
   return `<section class="card"><div class="card-head"><h3>${esc(t("today.overview"))}</h3></div>
     ${has("integrations") && data.party.length ? `<div class="ov-nums">${["live", "building", "initiated"].map(num).join("")}</div>` : ""}
     ${has("integrations") ? row("#/int/clients", "🏢", t("int.clients"), kind("client")) + row("#/int/vendors", "🔌", t("int.vendors"), kind("vendor")) : ""}
-    ${has("vault") ? row(has("integrations") ? "#/int/vaults" : "#/accounts", "🔐", t("int.vaults"), (has("integrations") ? data.credential.length : 0) + data.vault_item.length) : ""}${has("links") ? row("#/links", "🔗", t("nav.links"), data.quick_link.length) : ""}</section>`;
+    ${has("vault") ? row(has("integrations") ? "#/int/vaults" : "#/accounts", "🔐", t("int.vaults"), (has("integrations") ? data.credential.length : 0) + data.vault_item.length) : ""}${has("links") ? row("#/links", "🔗", t("nav.links"), inUse(data.quick_link).length) : ""}</section>`;
 }

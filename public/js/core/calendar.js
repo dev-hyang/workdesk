@@ -26,8 +26,8 @@ export function fold(line) {
   return out.join("\r\n ");
 }
 
-/** A credential of a deactivated client / vendor is history: no reminder. */
-const active = (data, table, rec) => table !== "credential" || (data.party || []).find((p) => p.id === rec.party_id)?.status === "activated";
+/** A credential of a deactivated client / vendor is history, and so is an archived portal: no reminder. */
+const active = (data, table, rec) => (table === "quick_link" ? !rec.archived_on : table !== "credential" || (data.party || []).find((p) => p.id === rec.party_id)?.status === "activated");
 
 const ymd = (iso) => iso.slice(0, 10).replace(/-/g, "");
 const stamp = (now) => now.toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");

@@ -1,0 +1,6 @@
+/* Portals page extras: archived portals (note bar, Archive row on the detail page). */
+.arch-note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);font-size:14px;line-height:1.45}
+.arch-note>span{flex:1 1 240px}
+.arch-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.arch-row small{flex:1 1 220px}
+@media (max-width:640px){.arch-note .ui-btn,.arch-row .ui-btn{min-height:44px}}

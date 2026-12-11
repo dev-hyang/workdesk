@@ -2,6 +2,11 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-11.2", title: { zh: "门户可以归档", en: "Archive portals you no longer use" }, items: [
+    { k: "new", zh: "门户详情页底部新增「归档」：过期不再用、或不再合作的 vendor 的链接，归档后不出现在门户列表、今日页、搜索、统计和到期提醒（含日历文件）里，但保留备查；详情页顶部有「恢复」。", en: "An Archive button at the bottom of a portal's page: a link that expired for good or belongs to a vendor you no longer work with leaves the portal list, Today, search, counts and expiry reminders (the calendar file too), but is kept; its page shows Restore at the top." },
+    { k: "new", zh: "门户页筛选多了「显示：使用中 / 已归档」（有归档时才出现）；搜索也命中已归档的门户时，列表上方会提示并可一键查看。", en: "The portal filters get Show: In use / Archived (once something is archived); when a search also hits archived portals, a note above the list says so and opens them." },
+    { k: "new", zh: "管理分组里停用一个分组时，如果组内还有使用中的门户，会问是否一起归档。", en: "Disabling a link group that still has portals in use asks whether to archive them too." },
+  ] },
   { v: "2026-12-11.1", title: { zh: "门户可以归档（准备）", en: "Portals can be archived (groundwork)" }, items: [
     { k: "new", zh: "数据库为门户加了「归档日期」：过期不再用、或不再合作的 vendor 的链接，下一版起可以归档隐藏，但保留备查。现有链接都不受影响。", en: "Portals get an archive date in the database: links that expired for good or belong to a vendor you no longer work with can be hidden from the next version on, but kept for reference. Existing links are unchanged." },
   ] },

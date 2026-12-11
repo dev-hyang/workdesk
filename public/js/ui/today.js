@@ -1,4 +1,5 @@
 // Today homepage: report link, search across clients + links, quick links, frequently opened clients.
+import { inUse } from "../core/linkArchive.js";
 import { esc, safeHref } from "../core/util.js";
 import { t, getLang } from "../core/i18n.js";
 import { data } from "../core/state.js";
@@ -17,7 +18,7 @@ const RESULTS_MAX = 6;
 const partyRow = (p) => `<li class="ui-row"><a class="party-link" href="#/p/${encodeURIComponent(p.id)}"><span class="pr-main"><strong>${esc(p.name)}</strong><small>${[p.short_name, p.code].filter(Boolean).map(esc).join(" · ") || "&nbsp;"}</small></span><span class="ui-chev" aria-hidden="true">›</span></a></li>`;
 
 function searchLinks(q) {
-  return data.quick_link
+  return inUse(data.quick_link)
     .map((l) => ({ l, s: scoreFields(q, [{ text: norm(l.title), w: 3, fuzzy: true }, { text: norm(l.group_name), w: 1 }, { text: norm(l.url), w: 1 }]) }))
     .filter((x) => x.s).sort((a, b) => b.s - a.s).slice(0, RESULTS_MAX).map((x) => x.l);
 }

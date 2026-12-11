@@ -29,8 +29,9 @@ export const tagBadges = (l) => (l.tags || []).map((k) => `<span class="ui-badge
 
 /** One link as a row card: title, badges, what it is for; the whole card opens the detail page. */
 function rowCard(l) {
+  const arch = l.archived_on ? ` <span class="ui-badge" data-size="sm" title="${esc(l.archived_on)}">${esc(t("links.archived"))}</span>` : "";
   const note = l.note ? `<small class="lnote">${esc(l.note)}</small>` : "";
-  return `<li><a class="ui-row lrow" data-variant="card" href="#/links/${esc(l.id)}"><span class="lmain"><strong>${esc(l.title)}${tagBadges(l)}${loginBadge(l)}</strong>${note}</span><span class="lgo" aria-hidden="true">›</span></a></li>`;
+  return `<li><a class="ui-row lrow" data-variant="card" href="#/links/${esc(l.id)}"><span class="lmain"><strong>${esc(l.title)}${tagBadges(l)}${loginBadge(l)}${arch}</strong>${note}</span><span class="lgo" aria-hidden="true">›</span></a></li>`;
 }
 
 /** One tool in several environments: the name (opens the first one's detail page, never the site) and an Open button per environment. */

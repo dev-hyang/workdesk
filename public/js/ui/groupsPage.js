@@ -7,6 +7,8 @@ import { groupName, countByGroup, orderedGroups, parentOf, groupDeletable } from
 import { openForm } from "./formKit.js";
 import { changed } from "./linkForms.js";
 import { fabHtml } from "./fab.js";
+import { openConfirm } from "./confirmDialog.js";
+import { archiveBody, groupLinksInUse } from "../core/linkArchive.js";
 
 const lang = () => (getLang() === "zh" ? "zh" : "en");
 const hasSubs = (g) => data.link_group.some((x) => parentOf(x, data.link_group)?.id === g.id);
@@ -56,6 +58,19 @@ export function renderGroupsPage(root) {
     if (b.dataset.act === "new-group") groupForm();
     if (b.dataset.act === "new-sub" && g) groupForm(null, g.id);
     if (b.dataset.act === "edit-group" && g) groupForm(g);
-    if (b.dataset.act === "toggle-group" && g) await saveRow("link_group", g.id, body(g, { enabled: b.checked ? 1 : 0 })).then(() => changed("common.saved"));
+    if (b.dataset.act === "toggle-group" && g) await toggleGroup(g, b.checked);
   };
+}
+
+/** Enable / disable; disabling a group that still has portals in use (sub-groups included) offers to archive them too (a vendor no longer worked with). */
+async function toggleGroup(g, on) {
+  await saveRow("link_group", g.id, body(g, { enabled: on ? 1 : 0 }));
+  await changed("common.saved");
+  const subs = data.link_group.filter((x) => x.parent_id === g.id).map((x) => x.id);
+  const links = on ? [] : groupLinksInUse(data.quick_link, g.id, subs);
+  if (!links.length) return;
+  openConfirm({
+    title: t("groups.archiveTitle"), message: t("groups.archiveMsg", { name: groupName(g, lang()), n: links.length }), okLabel: t("groups.archiveOk", { n: links.length }), tone: "primary",
+    onOk: async () => { for (const l of links) await saveRow("quick_link", l.id, archiveBody(l, true)); await changed("links.archivedDone"); },
+  });
 }

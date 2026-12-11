@@ -14,6 +14,9 @@ import { methodOf } from "../core/loginModel.js";
 import { signInRowsHtml } from "./loginView.js";
 import { revealInto, hideBox, copySecret, secretBoxHtml } from "./credView.js";
 import { expiryKv, onRenewClick } from "./expiryParts.js";
+import { saveRow } from "../core/api.js";
+import { archiveBody, isArchived } from "../core/linkArchive.js";
+import { changed } from "./linkForms.js";
 
 const lang = () => (getLang() === "zh" ? "zh" : "en");
 const tagName = (k) => (KNOWN_TAGS.includes(k) ? t(`tag.${k}`) : k);
@@ -41,14 +44,18 @@ function rows(l) {
     .filter(Boolean).map(([k, v, cls]) => `<dt>${esc(k)}</dt><dd${cls ? ` class="${cls}"` : ""}>${v}</dd>`).join("") + login(l) + expiryKv("quick_link", l);
 }
 
+/** Archived: a note on top with Restore. In use: a quiet Archive row under the card (expired for good / vendor no longer used). */
+const archTop = (l) => (isArchived(l) ? `<p class="arch-note" role="status"><span>${esc(t("links.archivedOn", { date: l.archived_on.slice(0, 10) }))}</span><button type="button" class="ui-btn" data-size="sm" data-tone="primary" data-act="restore">${esc(t("links.restore"))}</button></p>` : "");
+const archFoot = (l) => (isArchived(l) ? "" : `<div class="arch-row"><button type="button" class="ui-btn" data-tone="ghost" data-act="archive">${esc(t("links.archive"))}</button><small class="muted">${esc(t("links.archiveHint"))}</small></div>`);
+
 export function renderLinkPage(root, id) {
   const l = data.quick_link.find((x) => x.id === id);
   if (!l) { location.hash = "#/links"; return; }   // deleted (or a stale link): back to the list
   const back = `<a class="ui-btn" data-tone="ghost" href="#/links" aria-label="${esc(t("common.back"))}">‹ <span>${esc(t("common.back"))}</span></a>`;
   const seq = seqPair("link", id, (x) => data.quick_link.some((q) => q.id === x));
   root.innerHTML = `<div class="page-head"><div class="back-title">${back}<h1>${esc(l.title)}</h1></div></div>
-    ${envSwitchHtml(l, siblingsOf(l, data.quick_link))}${seq.bar}<section class="card"><div class="card-head"><h3>${esc(t("links.section"))}</h3>
-      <span class="acts"><button type="button" class="ui-btn" data-tone="soft" data-act="copy-env">${esc(t("lenv.copy"))}</button><button type="button" class="ui-btn" data-tone="primary" data-act="edit-link">${esc(t("common.edit"))}</button></span></div><dl class="kv">${rows(l)}</dl></section>${seq.row}`;
+    ${archTop(l)}${envSwitchHtml(l, siblingsOf(l, data.quick_link.filter((x) => x.id === l.id || !isArchived(x))))}${seq.bar}<section class="card"><div class="card-head"><h3>${esc(t("links.section"))}</h3>
+      <span class="acts"><button type="button" class="ui-btn" data-tone="soft" data-act="copy-env">${esc(t("lenv.copy"))}</button><button type="button" class="ui-btn" data-tone="primary" data-act="edit-link">${esc(t("common.edit"))}</button></span></div><dl class="kv">${rows(l)}</dl>${archFoot(l)}</section>${seq.row}`;
   const onLink = (e) => { if (e.target.closest("[data-link]")) track("link", id); };
   root.onclick = (e) => { onLink(e); if (!onRenewClick(e)) onAct(e, l); };
   root.onauxclick = onLink;
@@ -60,6 +67,7 @@ async function onAct(e, l) {
   const { act, val, k } = b.dataset, box = b.closest(".secret-box");
   if (act === "edit-link") return linkForm(l);
   if (act === "copy-env") return envCopyForm(l);
+  if (act === "archive" || act === "restore") { await saveRow("quick_link", l.id, archiveBody(l, act === "archive")); return changed(act === "archive" ? "links.archivedDone" : "links.restoredDone"); }
   if (act === "copy") return toast((await copyText(val)) ? t("common.copied") : t("err.generic", { msg: "clipboard" }));
   if (act === "reveal") { track("link", l.id); return revealInto(box, l, { copy: true }); }
   if (act === "hide") return hideBox(box);

@@ -1,10 +1,10 @@
-// Today-page reminders derived from the data (no extra tables): credentials, portals and DB connections that expire soon or already expired.
+// Today-page reminders (archived portals never remind) derived from the data (no extra tables): credentials, portals and DB connections that expire soon or already expired.
 import { daysLeft, windowOf } from "./expiry.js";
 
 /** Where each kind of record lives, and how it is named in a reminder. */
 const SOURCES = [
   { table: "credential", rows: (d) => d.credential || [], name: (r) => r.label, href: (r) => `#/p/${encodeURIComponent(r.party_id)}/envs` },
-  { table: "quick_link", rows: (d) => d.quick_link || [], name: (r) => r.title, href: (r) => `#/links/${encodeURIComponent(r.id)}` },
+  { table: "quick_link", rows: (d) => (d.quick_link || []).filter((r) => !r.archived_on), name: (r) => r.title, href: (r) => `#/links/${encodeURIComponent(r.id)}` },
   { table: "vault_item", rows: (d) => d.vault_item || [], name: (r) => r.label, href: () => "#/accounts" },
 ];
 

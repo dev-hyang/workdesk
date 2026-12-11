@@ -1,5 +1,6 @@
 // Wide-screen sidebar (≥1200px, CSS only shows it there): the main menus, the sub-pages of Integrations (Clients · Vendors · Settings),
 // and a collapse button (state remembered). Phone keeps the bottom tabs, 900–1199px keeps the top bar.
+import { inUse } from "../core/linkArchive.js";
 import { esc } from "../core/util.js";
 import { t, getLang } from "../core/i18n.js";
 import { data } from "../core/state.js";
@@ -27,8 +28,9 @@ function integrationsTree(route, party) {
 function linksTree() {
   const on = linksState.group, lang = getLang() === "zh" ? "zh" : "en", hues = hueMap(data.link_group);
   const row = (key, label, n) => `<li><a class="side-b" href="#/links" data-side-group="${esc(key)}"${hueAttr(hues, key)}${cur(on === key)}><span class="side-lbl">${esc(label)}</span><span class="side-n">${n}</span></a></li>`;
-  const secs = sectionsOf(data.quick_link, data.link_group, lang).map((s) => row(s.key || NO_GROUP, s.label || t("links.other"), sectionCount(s)));
-  return data.quick_link.length ? row("", t("links.dashAll"), data.quick_link.length) + secs.join("") : "";
+  const links = inUse(data.quick_link);   // archived portals are counted nowhere
+  const secs = sectionsOf(links, data.link_group, lang).map((s) => row(s.key || NO_GROUP, s.label || t("links.other"), sectionCount(s)));
+  return links.length ? row("", t("links.dashAll"), links.length) + secs.join("") : "";
 }
 
 /** Vaults: client / vendor credentials and my DB connections (only when both modules exist). */
@@ -71,7 +73,7 @@ export function initSide() {
     const g = e.target.closest("[data-side-group]");
     if (!g || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
-    linksState.group = g.dataset.sideGroup; linksState.q = "";
+    linksState.group = g.dataset.sideGroup; linksState.q = ""; linksState.arch = "";
     if (location.hash === "#/links") window.dispatchEvent(new Event("data-changed")); else location.hash = "#/links";
   });
 }
