@@ -5,6 +5,7 @@ import { familyKey, nextFreeEnv, ENV_SHORT } from "../core/linkFamily.js";
 import { canBuild } from "../core/connString.js";
 import { secretBoxHtml } from "./credView.js";
 import { badge, btn, kvLine, urlLine } from "./detailParts.js";
+import { formMenu } from "../../shared/ui-form.js";
 import { ENV_TONE } from "./enums.js";
 import { expiryKv } from "./expiryParts.js";
 
@@ -15,14 +16,16 @@ export const pickMember = (famKey, id) => picked.set(famKey, id);
 const envBadge = (it) => (it.env ? badge(ENV_TONE[it.env], t(`env.${it.env}`), 'data-size="sm"') : "");
 const engineBadge = (it) => (it.engine ? badge("neutral", t(`engine.${it.engine}`), 'data-size="sm" data-outline') : "");
 
-/** Edit, pinned top-right of the card head. */
-const editHtml = (it) => btn("edit-item", t("common.edit"), `data-id="${it.id}"`, "ghost");
-
-/** The row under the head: Connection string / Copy env (only while an environment is free). Empty when there is neither. */
-function actsHtml(it, siblings) {
-  const canCopy = !siblings || nextFreeEnv(siblings);
-  const inner = `${canBuild(it) ? btn("connstr", t("cs.open"), `data-id="${it.id}"`, "ghost") : ""}${canCopy ? btn("copy-env", t("db.copy"), `data-id="${it.id}"`, "ghost") : ""}`;
-  return inner ? `<div class="db-acts">${inner}</div>` : "";
+/** Top-right of the card head: Edit, then ⋯ with Connection string / Copy env (only while an environment is free).
+ * The menu also starts with Edit for phones, where the Edit button is hidden and a tap on the card edits (CSS: [data-phone-only]). */
+function headActs(it, siblings) {
+  const id = `data-id="${it.id}"`;
+  const menu = formMenu([
+    { label: t("common.edit"), attrs: `data-act="edit-item" ${id} data-phone-only` },
+    canBuild(it) && { label: t("cs.open"), attrs: `data-act="connstr" ${id}` },
+    (!siblings || nextFreeEnv(siblings)) && { label: t("db.copy"), attrs: `data-act="copy-env" ${id}` },
+  ], { label: t("common.more") });
+  return `<span class="db-head-acts">${btn("edit-item", t("common.edit"), id, "ghost")}${menu}</span>`;
 }
 
 function rowsHtml(it) {
@@ -32,8 +35,8 @@ function rowsHtml(it) {
 }
 
 function oneCard(it) {
-  return `<li class="card item" data-item="${it.id}"><div class="cred-head"><span class="item-title"><strong>${esc(it.label)}</strong> ${envBadge(it)}${engineBadge(it)}</span>${editHtml(it)}</div>
-    ${actsHtml(it)}${rowsHtml(it)}</li>`;
+  return `<li class="card item" data-item="${it.id}"><div class="cred-head"><span class="item-title"><strong>${esc(it.label)}</strong> ${envBadge(it)}${engineBadge(it)}</span>${headActs(it)}</div>
+    ${rowsHtml(it)}</li>`;
 }
 
 const tabLabel = (it) => ENV_SHORT[it.env] || t("db.general");
@@ -44,7 +47,7 @@ function famCard({ name, items }) {
   const engines = [...new Set(items.map((x) => x.engine).filter(Boolean))];
   const tabs = items.map((it) => `<button type="button" data-dbenv="${it.id}" aria-pressed="${it === cur}" title="${esc(it.label)}">${esc(tabLabel(it))}</button>`).join("");
   const bodies = items.map((it) => `<div class="dbfam-body" data-item="${it.id}"${it === cur ? "" : " hidden"}>
-    <div class="cred-head"><span class="item-title">${esc(it.label)} ${envBadge(it)}</span>${editHtml(it)}</div>${actsHtml(it, items)}${rowsHtml(it)}</div>`).join("");
+    <div class="cred-head"><span class="item-title">${esc(it.label)} ${envBadge(it)}</span>${headActs(it, items)}</div>${rowsHtml(it)}</div>`).join("");
   return `<li class="card item dbfam" data-fam="${esc(key)}"><div class="cred-head"><span class="item-title"><strong>${esc(name)}</strong> ${engines.map((e) => engineBadge({ engine: e })).join("")}<small class="muted">${esc(t("db.envCount", { n: items.length }))}</small></span></div>
     <div class="ui-seg dbenv" role="group" aria-label="${esc(t("f.env"))}" data-fill>${tabs}</div>${bodies}</li>`;
 }

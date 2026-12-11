@@ -5,7 +5,7 @@ import { t } from "../core/i18n.js";
 import { data } from "../core/state.js";
 import { buildSections, accountOf, SORTS } from "../core/envView.js";
 import { toneOf } from "../core/expiry.js";
-import { badge, btn, urlLine } from "./detailParts.js";
+import { badge, btn, urlLine, copyAttrs } from "./detailParts.js";
 import { secretBoxHtml } from "./credView.js";
 import { ENVS, ENV_TONE, CRED_KINDS, opts } from "./enums.js";
 import { freeTypeMap } from "./envChoices.js";
@@ -22,7 +22,7 @@ function rowHtml(c) {
   const acct = accountOf(c), tone = toneOf(c, data);   // inside its own warning window (or the employer default)
   const note = c.notes ? `<small class="muted c-note" title="${esc(c.notes)}">${esc(c.notes)}</small>` : "";
   return `<div class="cred-row" role="row"><div class="c-name"><strong>${esc(c.label)}</strong> ${badge("neutral", t(`ckind.${c.kind}`), 'data-size="sm"')}${note}</div>
-    <div class="c-acct${acct ? "" : " c-empty"}" data-label="${esc(t("col.account"))}">${acct ? `<span class="c-val">${esc(acct)}</span>${btn("copy", t("common.copy"), `data-val="${esc(acct)}"`, "ghost")}` : '<span class="muted">—</span>'}</div>
+    <div class="c-acct${acct ? "" : " c-empty"}" data-label="${esc(t("col.account"))}">${acct ? `<span class="c-val">${esc(acct)}</span>${btn("copy", t("common.copy"), copyAttrs(acct, t("col.account")), "ghost")}` : '<span class="muted">—</span>'}</div>
     <div class="c-secret" data-label="${esc(t("col.secret"))}">${secretBoxHtml(c, true)}</div>
     <div class="c-exp${c.expires_on ? "" : " c-empty"}" data-label="${esc(t("col.expires"))}">${c.expires_on ? (tone ? badge(tone, c.expires_on, 'data-size="sm"') : esc(c.expires_on)) : '<span class="muted">—</span>'}</div>
     <div class="c-act">${btn("edit-cred", t("common.edit"), `data-id="${c.id}"`, "ghost")}</div></div>`;

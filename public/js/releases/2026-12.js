@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-11.11", title: { zh: "数据库卡片的 ⋯ 菜单；复制按钮统一成图标", en: "A ⋯ menu on DB cards; every Copy button is the icon" }, items: [
+    { k: "better", zh: "数据库连接卡片右上角是「编辑」和 ⋯，「连接串」「复制环境」收进 ⋯ 里，卡片上不再多出一行按钮。手机上 ⋯ 里第一项也是「编辑」（点卡片同样是编辑）。", en: "DB connection cards show Edit and ⋯ top right, with Connection string and Copy env inside ⋯, so no extra row of buttons. On a phone ⋯ starts with Edit too (tapping the card still edits)." },
+    { k: "better", zh: "所有复制按钮在电脑和手机上都是 ⧉ 图标（鼠标停上去显示「复制」，读屏会读出复制的是哪一项）：保险库、门户、环境与凭证、显示后的密码。", en: "Every Copy button is the ⧉ icon on laptops and phones (hover says Copy; screen readers hear which field): Vaults, portals, environments and credentials, revealed secrets." },
+  ] },
   { v: "2026-12-11.10", title: { zh: "保险库卡片：编辑固定在右上角，手机上点卡片就能编辑", en: "Vault cards: Edit stays top-right; tap a card to edit on a phone" }, items: [
     { k: "better", zh: "电脑上凭证和数据库连接卡片的「编辑」固定在右上角，名称再长也不会被挤到下一行；「连接串」「复制环境」移到名称下面单独一行。", en: "On a laptop, Edit stays in the top-right corner of credential and DB connection cards however long the name; Connection string and Copy env move to their own row under the name." },
     { k: "new", zh: "手机上点卡片的空白处或文字就打开编辑（右上角的 › 表示可以点）；复制、显示密码、连接串等按钮照旧。长按仍是选中复制文字。", en: "On a phone, tap a card's plain area or text to edit it (the › top right says so); Copy, Show, Connection string and the other buttons work as before. Long-press still selects text to copy." },

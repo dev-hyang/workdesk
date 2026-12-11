@@ -43,12 +43,15 @@ export function contactsHtml(p) {
 /** Which tenant mapping a credential belongs to; nothing for a platform-wide one. */
 export const scopeBadge = (c) => { const m = credMap(data, c); return m ? badge("accent", mapLabel(m), 'data-size="sm"') : ""; };
 
+/** A Copy button shows only the ⧉ icon (CSS): the tooltip says Copy, a screen reader hears "Copy <field>". */
+export const copyAttrs = (value, label) => `data-val="${esc(value)}" title="${esc(t("common.copy"))}" aria-label="${esc(`${t("common.copy")} ${label}`)}"`;
+
 export function kvLine(label, value, copy = "") {
   if (!value) return "";
-  const c = copy ? ` ${btn("copy", t("common.copy"), `data-val="${esc(value)}"`, "ghost")}` : "";
+  const c = copy ? ` ${btn("copy", t("common.copy"), copyAttrs(value, label), "ghost")}` : "";
   return `<dt>${esc(label)}</dt><dd>${esc(value)}${c}</dd>`;
 }
 
 export function urlLine(label, url) {
-  return url ? `<div class="url-line"><small>${esc(label)}</small> ${link(url)} ${btn("copy", t("common.copy"), `data-val="${esc(url)}"`, "ghost")}</div>` : "";
+  return url ? `<div class="url-line"><small>${esc(label)}</small> ${link(url)} ${btn("copy", t("common.copy"), copyAttrs(url, label), "ghost")}</div>` : "";
 }

@@ -53,3 +53,8 @@ dl.kv:has(>.secret-box)>dt:last-of-type,dl.kv:has(>.secret-box)>dd:last-of-type{
 dl.kv>.secret-box>dt:last-of-type,dl.kv>.secret-box>dd:last-of-type{border-bottom:0}
 /* Form header context: which client / vendor and tenant this record belongs to. */
 .form-ctx{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:-4px 0 12px}
+
+/* Every Copy button is the ⧉ icon on every width (its text stays for screen readers, the tooltip says Copy); a page may size it smaller. */
+.ui-btn[data-act=copy],.ui-btn[data-act=copy-secret]{flex:none;width:36px;min-width:36px;min-height:36px;padding:0;font-size:0}
+.ui-btn[data-act=copy]::before,.ui-btn[data-act=copy-secret]::before{content:"⧉";font-size:17px;line-height:1}
+@media (max-width:640px){.ui-btn[data-act=copy],.ui-btn[data-act=copy-secret]{width:44px;min-width:44px;min-height:44px}}

@@ -57,7 +57,7 @@ export async function revealInto(box, cred, { copy = false } = {}) {
     return;
   }
   const rows = SECRET_FIELDS.filter((k) => obj[k]).map((k) =>
-    `<dt>${esc(t(`s.${k}`))}</dt><dd><code>${esc(obj[k])}</code><button type="button" class="ui-btn" data-size="sm" data-act="copy-secret" data-k="${k}">${esc(t("common.copy"))}</button></dd>`);
+    `<dt>${esc(t(`s.${k}`))}</dt><dd><code>${esc(obj[k])}</code><button type="button" class="ui-btn" data-size="sm" data-act="copy-secret" data-k="${k}" title="${esc(t("common.copy"))}" aria-label="${esc(t("common.copy"))} ${esc(t(`s.${k}`))}">${esc(t("common.copy"))}</button></dd>`);
   box.innerHTML = `${rows.join("") || `<dt>${esc(t("s.password"))}</dt><dd><small>${esc(t("secret.empty"))}</small></dd>`}
     <dt><small>${esc(t("secret.autoHide"))}</small></dt><dd><button type="button" class="ui-btn" data-size="sm" data-act="hide">${esc(t("common.hide"))}</button></dd>`;
   timers.set(box, setTimeout(() => hideBox(box), AUTO_HIDE_MS));
