@@ -8,9 +8,11 @@ import { zhLinks } from "../i18n/zh.links.js";
 import { enLinks } from "../i18n/en.links.js";
 import { zhExpiry } from "../i18n/zh.expiry.js";
 import { enExpiry } from "../i18n/en.expiry.js";
+import { zhDb } from "../i18n/zh.db.js";
+import { enDb } from "../i18n/en.db.js";
 
-const en = { ...enBase, ...enInt, ...enLogin, ...enLinks, ...enExpiry };
-const DICTS = { zh: { ...zh, ...zhInt, ...zhLogin, ...zhLinks, ...zhExpiry }, en };
+const en = { ...enBase, ...enInt, ...enLogin, ...enLinks, ...enExpiry, ...enDb };
+const DICTS = { zh: { ...zh, ...zhInt, ...zhLogin, ...zhLinks, ...zhExpiry, ...zhDb }, en };
 const KEY = "workdesk.lang";
 let lang = "en";
 

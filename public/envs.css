@@ -82,3 +82,15 @@
   .sec-item .ui-btn[data-act=copy-secret]{width:44px;min-height:44px}
   .sec-foot .ui-btn{min-height:44px}
 }
+
+/* Connection-string dialog (ui/connStringDialog.js) */
+.cs-form{min-width:0}
+.cs-form>*{min-width:0;max-width:100%}
+.cs-opts{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 20px}
+.cs-timeout{flex:0 1 200px}
+.cs-pw>div{display:flex;flex-wrap:wrap}
+.cs-out{margin:0;padding:12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-2);white-space:pre-wrap;word-break:break-all}
+.cs-out code{padding:0;background:none;font-size:13px;line-height:1.5;user-select:all}
+.cs-skip,.cs-real{margin:0;font-size:14px}
+.cs-bar{display:flex;justify-content:flex-end;gap:8px}
+.cs-bar .ui-btn{min-height:44px;min-width:96px}

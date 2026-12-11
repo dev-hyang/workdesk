@@ -21,3 +21,10 @@ export const notifyOn = () => read(NOTIFY) === "1";
 export const setNotifyOn = (on) => write(NOTIFY, on ? "1" : "");
 export const notifiedOn = () => read(NOTIFIED);
 export const setNotifiedOn = (day) => write(NOTIFIED, day);
+
+// Connection-string dialog: last language / SSL / timeout on this device (never the password mode).
+const CONNSTR = "wd.connStr";
+export function connStrPrefs() {
+  try { const o = JSON.parse(read(CONNSTR) || "{}"); return { lang: o.lang || "csharp", ssl: o.ssl !== false, timeout: Number(o.timeout) || 0 }; } catch { return { lang: "csharp", ssl: true, timeout: 0 }; }
+}
+export const setConnStrPrefs = ({ lang, ssl, timeout }) => write(CONNSTR, JSON.stringify({ lang, ssl, timeout }));

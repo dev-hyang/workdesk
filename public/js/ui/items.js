@@ -7,6 +7,8 @@ import { searchItems } from "../core/search.js";
 import { revealInto, hideBox, copySecret, secretBoxHtml } from "./credView.js";
 import { badge, btn, kvLine, urlLine } from "./detailParts.js";
 import { itemForm } from "./itemForms.js";
+import { openConnString } from "./connStringDialog.js";
+import { canBuild } from "../core/connString.js";
 import { ENV_TONE } from "./enums.js";
 import { fabHtml } from "./fab.js";
 import { vaultTabsHtml } from "./vaultTabs.js";
@@ -20,7 +22,7 @@ function cardHtml(it) {
   const hostPort = [it.host, it.port].filter(Boolean).join(":");
   const meta = [kvLine(t("f.tenant"), it.tenant), kvLine(t("f.username"), it.username, "copy"), kvLine(t("f.host"), hostPort, "copy"), kvLine(t("f.dbname"), it.db_name, "copy"), kvLine(t("f.notes"), it.notes), expiryKv("vault_item", it)].join("");
   const tags = `${it.env ? badge(ENV_TONE[it.env], t(`env.${it.env}`), 'data-size="sm"') : ""}${it.engine ? badge("neutral", t(`engine.${it.engine}`), 'data-size="sm" data-outline') : ""}`;
-  return `<li class="card item" data-item="${it.id}"><div class="cred-head"><span class="item-title"><strong>${esc(it.label)}</strong> ${tags}</span>${btn("edit-item", t("common.edit"), `data-id="${it.id}"`, "ghost")}</div>
+  return `<li class="card item" data-item="${it.id}"><div class="cred-head"><span class="item-title"><strong>${esc(it.label)}</strong> ${tags}</span><span class="acts">${canBuild(it) ? btn("connstr", t("cs.open"), `data-id="${it.id}"`, "ghost") : ""}${btn("edit-item", t("common.edit"), `data-id="${it.id}"`, "ghost")}</span></div>
     ${urlLine(t("f.login_url"), it.url)}<dl class="kv">${meta}${secretBoxHtml(it)}</dl></li>`;
 }
 
@@ -54,6 +56,7 @@ async function onClick(e, root) {
   const box = b.closest(".secret-box");
   switch (act) {
     case "edit-item": return itemForm(item.kind, item);
+    case "connstr": track("item", item.id); return openConnString(item);
     case "copy": track("item", item.id); return toast((await copyText(val)) ? t("common.copied") : t("err.generic", { msg: "clipboard" }));
     case "reveal": track("item", item.id); return revealInto(box, item, { copy: true });
     case "hide": return hideBox(box);

@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-11.6", title: { zh: "数据库连接：按编程语言生成连接串", en: "DB connections: connection strings per language" }, items: [
+    { k: "new", zh: "每个数据库连接卡片多了「连接串」：选 C#、Python、Node.js、Java 或 Go，按 PostgreSQL / MySQL / SQL Server / MongoDB / Redis 生成对应驱动的连接串，一键复制。", en: "Each DB connection card gets Connection string: pick C#, Python, Node.js, Java or Go for a ready string in that driver's format (PostgreSQL, MySQL, SQL Server, MongoDB, Redis), one click to copy." },
+    { k: "new", zh: "可以设置 SSL、连接超时；密码默认是占位符 {password}，也可以选「已保存的密码」（要先解锁保险库，20 秒后自动换回占位符）。语言和选项这台设备会记住。", en: "Set SSL and the connect timeout; the password is a {password} placeholder unless you pick Saved password (unlocks the vault, back to the placeholder after 20 seconds). This device remembers the language and options." },
+  ] },
   { v: "2026-12-11.5", title: { zh: "宽屏：分组计数只留在侧栏，侧栏多了「已归档」", en: "Wide screens: group counts live in the sidebar, plus Archived" }, items: [
     { k: "better", zh: "有侧栏的宽屏上不再显示「按分组」统计格子（侧栏已有同样的分组和计数），列表直接接在工具栏下面。中等宽度和手机上照旧。", en: "Where the sidebar shows (wide screens), the Links by group tiles are gone: the sidebar already lists the same groups and counts, so the list starts right under the toolbar. Medium widths and phones are unchanged." },
     { k: "new", zh: "侧栏门户下方多了「已归档 (N)」，点一下看已归档的门户；点侧栏的分组会回到页面顶部，不再被工具栏挡住。", en: "The sidebar gets Archived (N) under the portal groups; clicking a sidebar group now goes back to the top of the page instead of hiding under the toolbar." },

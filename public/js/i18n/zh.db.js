@@ -1,0 +1,7 @@
+// 数据库连接：连接串对话框。
+export const zhDb = {
+  "cs.open": "连接串", "cs.title": "连接串", "cs.lang": "编程语言", "cs.ssl": "SSL / TLS", "cs.timeout": "连接超时",
+  "cs.timeoutNone": "驱动默认", "cs.seconds": "{n} 秒", "cs.password": "密码", "cs.pwPlaceholder": "占位符 {ph}", "cs.pwReal": "已保存的密码",
+  "cs.lib": "适用于 {lib}", "cs.skipped": "{what}：这个驱动要在代码里设置，不能写进连接串。", "cs.close": "关闭",
+  "cs.realWarn": "包含真实密码。只显示 20 秒；不要粘贴进要提交的代码。", "cs.noPassword": "这个连接没有保存密码。",
+};
