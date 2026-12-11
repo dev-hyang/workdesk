@@ -17,7 +17,7 @@ export const TABLES = {
   contact: ["party_id", "map_id", "side", "role", "full_name", "email", "phone", "address", "notes"],
   environment: ["party_id", "map_id", "env", "login_url", "api_url", "notes"],
   link_group: ["workspace_id", "name_zh", "name_en", "parent_id", "enabled", "sort"],
-  quick_link: ["workspace_id", "group_id", "group_name", "title", "url", "note", "username", "secret_enc", "login_method", "login_idp", "mfa", "mfa_note", "tags", "sort", "env", "family", ...EXPIRY],
+  quick_link: ["workspace_id", "group_id", "group_name", "title", "url", "note", "username", "secret_enc", "login_method", "login_idp", "mfa", "mfa_note", "tags", "sort", "env", "family", ...EXPIRY, "archived_on"],
   trace: ["party_id", "jira_key", "title", "service", "repo_url", "owner", "developer", "doc_url", "status", "notes"],
   vault_item: ["workspace_id", "kind", "label", "env", "tenant", "url", "username", "engine", "host", "port", "db_name", "secret_enc", "notes", ...EXPIRY],
   enum_option: ["workspace_id", "domain", "base", "name_zh", "name_en", "enabled", "sort"],
@@ -142,6 +142,7 @@ CREATE TABLE IF NOT EXISTS quick_link (
   tags TEXT NOT NULL DEFAULT '[]', sort INTEGER NOT NULL DEFAULT 0,
   ${LINK_ENV_COLS},
   ${EXPIRY_DDL},
+  archived_on TEXT,   -- retired (expired for good / vendor no longer used): hidden from lists, reminders and Today; null = in use
   ${STAMPS}
 );
 

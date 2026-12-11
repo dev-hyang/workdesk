@@ -44,6 +44,7 @@ test("an old quick_link table gains the sign-in columns; a bad login method is r
   assert.deepEqual({ ...db.prepare("SELECT env, family FROM quick_link WHERE id = 'l1'").get() }, { env: null, family: null });   // environments: older rows untouched
   db.prepare("UPDATE quick_link SET env = 'live', family = 'Grafana' WHERE id = 'l1'").run();
   assert.throws(() => db.prepare("UPDATE quick_link SET env = 'qa' WHERE id = 'l1'").run(), /CHECK/);
+  assert.equal(db.prepare("SELECT archived_on FROM quick_link WHERE id = 'l1'").get().archived_on, null);   // archive: older rows stay in use
   db.close();
   rmSync(dir, { recursive: true, force: true });
 });

@@ -2,6 +2,9 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-11.1", title: { zh: "门户可以归档（准备）", en: "Portals can be archived (groundwork)" }, items: [
+    { k: "new", zh: "数据库为门户加了「归档日期」：过期不再用、或不再合作的 vendor 的链接，下一版起可以归档隐藏，但保留备查。现有链接都不受影响。", en: "Portals get an archive date in the database: links that expired for good or belong to a vendor you no longer work with can be hidden from the next version on, but kept for reference. Existing links are unchanged." },
+  ] },
   { v: "2026-12-10.6", title: { zh: "到期提醒：系统通知和日历", en: "Expiry reminders: notifications and your calendar" }, items: [
     { k: "new", zh: "我的 › 设置 › 到期提醒 › 「在这台设备上通知我」：浏览器开着 Workdesk 时，每天一条系统通知列出快到期和已过期的项目；点通知回到今日页。只在勾选的设备上生效。", en: "Me › Settings › Expiry reminders › Notify me on this device: while Workdesk is open in the browser, one system notification a day lists what is due or overdue; clicking it opens Today. Only on the devices where you tick it." },
     { k: "new", zh: "「加入我的日历（.ics）」：下载后导入 Outlook、Google 或 Apple 日历，每个到期日一个全天事件，按提前天数提醒，Workdesk 没打开也会提醒。再次导入只会更新，不会重复。文件里只有名称和日期。", en: "Add to my calendar (.ics): import it into Outlook, Google or Apple Calendar for an all-day event per expiry date with an alert at its warning window, even when Workdesk is closed. Importing again updates instead of doubling. Names and dates only." },
