@@ -36,3 +36,9 @@ section.grp[data-folded]{padding-bottom:8px}
 @media (max-width:899px){
   section.grp>.grp-h{position:sticky;top:var(--topbar-h);z-index:5;margin:-6px -12px 6px;padding:6px 12px 2px;background:inherit;border-radius:8px}
 }
+
+/* ≥1200px the sidebar lists every group with its count (and Archived): the "Links by group" tiles would only repeat it. */
+@media (min-width:1200px){
+  #lp>#lstats{display:none}
+  .side-arch{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+}

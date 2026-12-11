@@ -1,6 +1,6 @@
 // Wide-screen sidebar (≥1200px, CSS only shows it there): the main menus, the sub-pages of Integrations (Clients · Vendors · Settings),
 // and a collapse button (state remembered). Phone keeps the bottom tabs, 900–1199px keeps the top bar.
-import { inUse } from "../core/linkArchive.js";
+import { inUse, archivedOf } from "../core/linkArchive.js";
 import { esc } from "../core/util.js";
 import { t, getLang } from "../core/i18n.js";
 import { data } from "../core/state.js";
@@ -24,13 +24,15 @@ function integrationsTree(route, party) {
   return INT_TABS.map((k) => item(SUB_HREF[k], t(`int.${k}`), on === k)).join("");
 }
 
-/** Portals: All + each top-level group with its count (the same choices as the dashboard tiles; a click filters the page). */
+/** Portals: All + each top-level group with its count (a click filters the page; this replaces the dashboard tiles on wide screens),
+ *  then Archived (N) once something is archived (opens the archived view). */
 function linksTree() {
-  const on = linksState.group, lang = getLang() === "zh" ? "zh" : "en", hues = hueMap(data.link_group);
+  const arch = linksState.arch === "archived", on = arch ? null : linksState.group, lang = getLang() === "zh" ? "zh" : "en", hues = hueMap(data.link_group);
   const row = (key, label, n) => `<li><a class="side-b" href="#/links" data-side-group="${esc(key)}"${hueAttr(hues, key)}${cur(on === key)}><span class="side-lbl">${esc(label)}</span><span class="side-n">${n}</span></a></li>`;
-  const links = inUse(data.quick_link);   // archived portals are counted nowhere
+  const links = inUse(data.quick_link), nArch = archivedOf(data.quick_link).length;   // archived portals count only in their own row
   const secs = sectionsOf(links, data.link_group, lang).map((s) => row(s.key || NO_GROUP, s.label || t("links.other"), sectionCount(s)));
-  return links.length ? row("", t("links.dashAll"), links.length) + secs.join("") : "";
+  const archRow = nArch ? `<li class="side-arch"><a class="side-b" href="#/links" data-side-arch="1"${cur(arch)}><span class="side-lbl">${esc(t("links.archived"))}</span><span class="side-n">${nArch}</span></a></li>` : "";
+  return links.length || nArch ? row("", t("links.dashAll"), links.length) + secs.join("") + archRow : "";
 }
 
 /** Vaults: client / vendor credentials and my DB connections (only when both modules exist). */
@@ -70,10 +72,12 @@ export function initSide() {
       document.querySelector("[data-act=side-toggle]")?.focus();
       return;
     }
-    const g = e.target.closest("[data-side-group]");
+    const g = e.target.closest("[data-side-group],[data-side-arch]");
     if (!g || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
-    linksState.group = g.dataset.sideGroup; linksState.q = ""; linksState.arch = "";
+    linksState.q = "";
+    if (g.dataset.sideArch) { linksState.group = ""; linksState.arch = "archived"; } else { linksState.group = g.dataset.sideGroup; linksState.arch = ""; }
+    scrollTo({ top: 0 });   // the list starts right under the toolbar
     if (location.hash === "#/links") window.dispatchEvent(new Event("data-changed")); else location.hash = "#/links";
   });
 }

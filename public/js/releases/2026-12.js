@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-11.5", title: { zh: "宽屏：分组计数只留在侧栏，侧栏多了「已归档」", en: "Wide screens: group counts live in the sidebar, plus Archived" }, items: [
+    { k: "better", zh: "有侧栏的宽屏上不再显示「按分组」统计格子（侧栏已有同样的分组和计数），列表直接接在工具栏下面。中等宽度和手机上照旧。", en: "Where the sidebar shows (wide screens), the Links by group tiles are gone: the sidebar already lists the same groups and counts, so the list starts right under the toolbar. Medium widths and phones are unchanged." },
+    { k: "new", zh: "侧栏门户下方多了「已归档 (N)」，点一下看已归档的门户；点侧栏的分组会回到页面顶部，不再被工具栏挡住。", en: "The sidebar gets Archived (N) under the portal groups; clicking a sidebar group now goes back to the top of the page instead of hiding under the toolbar." },
+  ] },
   { v: "2026-12-11.4", title: { zh: "门户分组可以收起", en: "Portal groups fold" }, items: [
     { k: "new", zh: "门户页每个分组的标题可以点一下收起或展开，这台设备会记住。门户多于 30 个时，从没打开过的分组默认收起（还什么都没打开过时全部展开）。", en: "Tap a portal group's heading to fold or open it; this device remembers. With more than 30 portals, groups you never opened start folded (all open until you have opened something)." },
     { k: "better", zh: "长分组先显示 8 个，下面有「再显示 N 个」；搜索、选了分组或看已归档时全部展开、不截断。", en: "A long group shows 8 at first with Show N more below; searching, picking a group or viewing archived ones shows everything." },
