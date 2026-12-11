@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-11.10", title: { zh: "保险库卡片：编辑固定在右上角，手机上点卡片就能编辑", en: "Vault cards: Edit stays top-right; tap a card to edit on a phone" }, items: [
+    { k: "better", zh: "电脑上凭证和数据库连接卡片的「编辑」固定在右上角，名称再长也不会被挤到下一行；「连接串」「复制环境」移到名称下面单独一行。", en: "On a laptop, Edit stays in the top-right corner of credential and DB connection cards however long the name; Connection string and Copy env move to their own row under the name." },
+    { k: "new", zh: "手机上点卡片的空白处或文字就打开编辑（右上角的 › 表示可以点）；复制、显示密码、连接串等按钮照旧。长按仍是选中复制文字。", en: "On a phone, tap a card's plain area or text to edit it (the › top right says so); Copy, Show, Connection string and the other buttons work as before. Long-press still selects text to copy." },
+  ] },
   { v: "2026-12-11.9", title: { zh: "保险库：宽屏工具栏固定在顶部，凭证按客户 / 供应商分组", en: "Vaults: sticky toolbar on wide screens, credentials grouped by client / vendor" }, items: [
     { k: "better", zh: "电脑上保险库两页的标题、「+ 新建」、搜索和筛选固定在顶部，往下滑也一直在；标题行里直接放两个页签（有侧栏时页签由侧栏代替）。手机上不变。", en: "On a laptop, both Vaults pages keep the title, + New, search and filters on top while you scroll; the two tabs sit in the title row (the sidebar replaces them where it shows). Phones are unchanged." },
     { k: "new", zh: "客户 / 供应商凭证按客户、供应商分组，每组标题带数量和「打开」；点标题可以收起或展开，这台设备会记住。长分组先显示 8 个，下面有「再显示 N 个」；搜索或筛选时全部展开。", en: "Client / vendor credentials are grouped by client or vendor, each heading with a count and Open; tap a heading to fold or open it, and this device remembers. A long group shows 8 first with Show N more; searching or filtering opens everything." },

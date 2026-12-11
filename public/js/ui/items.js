@@ -12,6 +12,7 @@ import { openConnString } from "./connStringDialog.js";
 import { vaultTabsHtml } from "./vaultTabs.js";
 import { vaultHeadHtml, vaultFabHtml, onVaultNew } from "./vaultNew.js";
 import { onRenewClick } from "./expiryParts.js";
+import { tappedCard } from "./cardTap.js";
 
 // Module-level so tab + search survive re-renders (e.g. after saving).
 const view = { kind: "db", q: "" };
@@ -35,6 +36,8 @@ export function renderItems(root) {
 
 async function onClick(e, root) {
   if (onVaultNew(e, root) || onRenewClick(e) || onDbEnvClick(e)) return;
+  const tap = tappedCard(e, "[data-item]");
+  if (tap) { const it = data.vault_item.find((x) => x.id === tap.dataset.item); return it && itemForm(it.kind, it); }
   const a = e.target.closest("a[href^=http]");
   const card = e.target.closest("[data-item]");
   if (a && card) track("item", card.dataset.item);

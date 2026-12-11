@@ -13,6 +13,7 @@ import { ENVS } from "./enums.js";
 import { vaultTabsHtml } from "./vaultTabs.js";
 import { vaultHeadHtml, vaultFabHtml, onVaultNew } from "./vaultNew.js";
 import { onRenewClick } from "./expiryParts.js";
+import { tappedCard } from "./cardTap.js";
 
 // Module-level so search + filters survive re-renders; `eye` resets when the vault locks.
 const view = { q: "", kind: "", env: "", eye: false };
@@ -50,6 +51,8 @@ export function renderVaults(root, partyId = "") {
 
 async function onClick(e, root) {
   if (onVaultNew(e, root) || onRenewClick(e)) return;
+  const tap = tappedCard(e, "[data-cred]");
+  if (tap) { const c = data.credential.find((x) => x.id === tap.dataset.cred); return c && credForm(c.party_id, null, c); }
   const b = e.target.closest("[data-act]");
   if (!b) return;
   const { act, id, val, k } = b.dataset;
