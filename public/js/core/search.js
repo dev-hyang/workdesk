@@ -76,7 +76,7 @@ export function searchItems(data, { q = "", kind = "" } = {}) {
   const out = [];
   for (const it of data.vault_item) {
     if (kind && it.kind !== kind) continue;
-    const s = scoreFields(q, [f(it.label, 3, true), f(it.tenant, 2, true), f(it.host, 2), f(it.db_name, 2), f(it.url, 1), f(it.username, 1.5), f(it.engine, 1), f(it.env, 1), f(it.notes, 0.5)]);
+    const s = scoreFields(q, [f(it.label, 3, true), f(it.family, 2.5, true), f(it.tenant, 2, true), f(it.host, 2), f(it.db_name, 2), f(it.url, 1), f(it.username, 1.5), f(it.engine, 1), f(it.env, 1), f(it.notes, 0.5)]);
     if (s) out.push({ it, s, u: scoreOf(used, "item", it.id) });
   }
   out.sort((a, b) => b.s - a.s || b.u - a.u || a.it.label.localeCompare(b.it.label));

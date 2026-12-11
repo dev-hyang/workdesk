@@ -14,4 +14,6 @@ export function migrateExpiry(db) {
     const have = db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
     for (const col of cols) if (!have.includes(col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${EXPIRY_ADD[col]}`);
   }
+  const vcols = db.prepare("PRAGMA table_info(vault_item)").all().map((c) => c.name);
+  if (!vcols.includes("family")) db.exec("ALTER TABLE vault_item ADD COLUMN family TEXT");   // DB connections of one project: one card per family
 }

@@ -2,12 +2,14 @@
 import { t } from "../core/i18n.js";
 import { uuid, toast } from "../core/util.js";
 import { saveRow, deleteRow } from "../core/api.js";
-import { refresh } from "../core/state.js";
 import { openForm } from "./formKit.js";
 import { packSecrets } from "./forms.js";
 import { ENVS, opts } from "./enums.js";
 import { expiryFields, expiryFormValues } from "./expiryParts.js";
 import { expiryValues } from "../core/expiry.js";
+import { familyNames } from "../core/linkFamily.js";
+import { dbCopy } from "../core/dbFamily.js";
+import { data, refresh } from "../core/state.js";
 
 export const ENGINES = ["postgres", "mysql", "mssql", "mongodb", "redis", "other"];
 const SECRETS = { account: ["password", "token", "other"], db: ["password", "other"] };
@@ -25,23 +27,29 @@ function fieldsFor(kind, editing) {
     return [{ name: "label", label: t("f.label"), required: true, full: true }, { name: "tenant", label: t("f.tenant") }, env,
       { name: "url", label: t("f.login_url"), type: "url", full: true, placeholder: "https://" }, { name: "username", label: t("f.username") }, ...secrets, ...notes];
   }
-  return [{ name: "label", label: t("f.label"), required: true, full: true }, env,
+  const family = { name: "family", label: t("db.family"), list: familyNames(data.vault_item.filter((i) => i.kind === "db")), hint: t("db.familyHint") };
+  return [{ name: "label", label: t("f.label"), required: true, full: true }, family, env,
     { name: "engine", label: t("f.engine"), type: "select", options: ENGINES.map((e) => ({ v: e, l: t(`engine.${e}`) })) },
     { name: "host", label: t("f.host") }, { name: "port", label: t("f.port"), inputmode: "numeric" }, { name: "db_name", label: t("f.dbname") },
     { name: "username", label: t("f.username") }, ...secrets, ...notes];
 }
 
-/** item = existing row to edit, or null to create a new one of `kind`. */
-export function itemForm(kind, item = null) {
+/** item = existing row to edit, or null to create a new one of `kind`; copy = { draft, source } adds `source` as another environment. */
+export function itemForm(kind, item = null, copy = null) {
   const fields = fieldsFor(kind, !!item);
   const keep = fields.filter((f) => f.name && !f.name.startsWith("s_")).map((f) => f.name);
   openForm({
-    title: t(kind === "db" ? "title.db" : "title.account"), fields, values: item ? { ...item, ...expiryFormValues(item) } : { env: "", engine: "postgres" }, deleteName: item?.label, rebuild: () => itemForm(kind, item),
+    title: t(copy ? "db.copyTitle" : kind === "db" ? "title.db" : "title.account"), fields, values: item ? { ...item, ...expiryFormValues(item) } : copy ? copy.draft : { env: "", engine: "postgres" }, deleteName: item?.label, rebuild: () => itemForm(kind, item, copy),
     onSave: async (v) => {
       const row = Object.fromEntries(keep.map((k) => [k, v[k]]));
+      if ("family" in row) row.family = (row.family || "").trim() || null;
       await saveRow("vault_item", item?.id || uuid(), { ...row, kind, ...expiryValues(v), ...(await packSecrets(v, item)) });
+      if (copy && row.family && !copy.source.family) await saveRow("vault_item", copy.source.id, { ...copy.source, family: row.family });   // the original joins the same card
       await changed("common.saved");
     },
     onDelete: item && (async () => { await deleteRow("vault_item", item.id); await changed("common.deleted"); }),
   });
 }
+
+/** Add a copy of DB connection `src` as another environment of the same project (no host, no password). */
+export const dbCopyForm = (src) => itemForm("db", null, { draft: dbCopy(src, data.vault_item), source: src });

@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-11.7", title: { zh: "数据库连接：复制为另一个环境", en: "DB connections: copy as another environment" }, items: [
+    { k: "new", zh: "每个数据库连接多了「复制为另一环境」：类型、端口、库名、用户名照搬，主机和密码留空（另一个环境有自己的服务器和密码），环境自动选还没有的那个。", en: "Each DB connection gets Copy as another env: engine, port, database and user are kept, host and password are left empty (another environment has its own server and secret), and the environment it does not have yet is picked." },
+    { k: "new", zh: "连接多了「所属项目」：同一个项目的 Dev / Stage / Prod 连接用同一个名字（复制时自动带上，原连接也会一起归入），可以按项目名搜索。", en: "Connections get a Project: the Dev / Stage / Prod connections of one project share the name (a copy fills it in and the original joins too), and search finds them by it." },
+  ] },
   { v: "2026-12-11.6", title: { zh: "数据库连接：按编程语言生成连接串", en: "DB connections: connection strings per language" }, items: [
     { k: "new", zh: "每个数据库连接卡片多了「连接串」：选 C#、Python、Node.js、Java 或 Go，按 PostgreSQL / MySQL / SQL Server / MongoDB / Redis 生成对应驱动的连接串，一键复制。", en: "Each DB connection card gets Connection string: pick C#, Python, Node.js, Java or Go for a ready string in that driver's format (PostgreSQL, MySQL, SQL Server, MongoDB, Redis), one click to copy." },
     { k: "new", zh: "可以设置 SSL、连接超时；密码默认是占位符 {password}，也可以选「已保存的密码」（要先解锁保险库，20 秒后自动换回占位符）。语言和选项这台设备会记住。", en: "Set SSL and the connect timeout; the password is a {password} placeholder unless you pick Saved password (unlocks the vault, back to the placeholder after 20 seconds). This device remembers the language and options." },

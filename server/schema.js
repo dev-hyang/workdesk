@@ -19,7 +19,7 @@ export const TABLES = {
   link_group: ["workspace_id", "name_zh", "name_en", "parent_id", "enabled", "sort"],
   quick_link: ["workspace_id", "group_id", "group_name", "title", "url", "note", "username", "secret_enc", "login_method", "login_idp", "mfa", "mfa_note", "tags", "sort", "env", "family", ...EXPIRY, "archived_on"],
   trace: ["party_id", "jira_key", "title", "service", "repo_url", "owner", "developer", "doc_url", "status", "notes"],
-  vault_item: ["workspace_id", "kind", "label", "env", "tenant", "url", "username", "engine", "host", "port", "db_name", "secret_enc", "notes", ...EXPIRY],
+  vault_item: ["workspace_id", "kind", "label", "env", "tenant", "url", "username", "engine", "host", "port", "db_name", "secret_enc", "notes", ...EXPIRY, "family"],
   enum_option: ["workspace_id", "domain", "base", "name_zh", "name_en", "enabled", "sort"],
   tenant_map: ["party_id", "src_name", "src_id", "contact_name", "contact_email", "contact_phone", "lessen_name", "lessen_code", "lessen_id", "tenant_type", "stage_id", "notes"],
   integration: ["party_id", "map_id", "name", "established", "history_note", "notes"],
@@ -224,6 +224,7 @@ CREATE TABLE IF NOT EXISTS vault_item (
   engine TEXT, host TEXT, port TEXT, db_name TEXT,
   secret_enc TEXT, notes TEXT,
   ${EXPIRY_DDL},
+  family TEXT,   -- the project its environments share (one card with Dev / Stage / Prod)
   ${STAMPS}
 );
 
