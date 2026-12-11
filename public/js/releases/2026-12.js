@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-11.8", title: { zh: "数据库连接：同一个项目合成一张卡片", en: "DB connections: one card per project" }, items: [
+    { k: "new", zh: "「所属项目」相同的连接合成一张卡片，上面一排 Dev / Stage / Prod 切换，像门户的同类卡片一样；每个环境仍有自己的连接串、编辑和密码。这台设备记住每张卡片上次看的环境。", en: "Connections with the same Project become one card with a Dev / Stage / Prod switch on top, like portal cards; each environment keeps its own connection string, edit and password. The card remembers the environment you looked at last." },
+    { k: "better", zh: "「复制为另一环境」改名「复制环境」，手机上按钮排成一行；三个环境都有了就不再显示。", en: "Copy as another env is now Copy env, so the buttons fit one row on a phone; it hides once a project has all three environments." },
+  ] },
   { v: "2026-12-11.7", title: { zh: "数据库连接：复制为另一个环境", en: "DB connections: copy as another environment" }, items: [
     { k: "new", zh: "每个数据库连接多了「复制为另一环境」：类型、端口、库名、用户名照搬，主机和密码留空（另一个环境有自己的服务器和密码），环境自动选还没有的那个。", en: "Each DB connection gets Copy as another env: engine, port, database and user are kept, host and password are left empty (another environment has its own server and secret), and the environment it does not have yet is picked." },
     { k: "new", zh: "连接多了「所属项目」：同一个项目的 Dev / Stage / Prod 连接用同一个名字（复制时自动带上，原连接也会一起归入），可以按项目名搜索。", en: "Connections get a Project: the Dev / Stage / Prod connections of one project share the name (a copy fills it in and the original joins too), and search finds them by it." },

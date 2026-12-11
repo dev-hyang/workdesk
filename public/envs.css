@@ -94,3 +94,10 @@
 .cs-skip,.cs-real{margin:0;font-size:14px}
 .cs-bar{display:flex;justify-content:flex-end;gap:8px}
 .cs-bar .ui-btn{min-height:44px;min-width:96px}
+
+/* DB connections of one project: one card, Dev / Stage / Prod switch (ui/dbCards.js) */
+.dbfam .dbenv{margin:4px 0 0}
+.dbfam .item-title small{margin-left:4px}
+.dbfam-body{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.dbfam-body[hidden]{display:none}
+.dbfam-body>.cred-head .item-title{font-weight:600}
