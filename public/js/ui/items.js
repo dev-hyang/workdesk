@@ -1,4 +1,4 @@
-// "DB connections" page (#/accounts): personal database connections, searchable, with encrypted secrets. Logins of websites live on the portals now (Portals › Merge accounts moves the old ones over).
+// "DB connections" (#/accounts) and "Machines & systems" (#/hosts) pages: my own entries, searchable, with encrypted secrets. Logins of websites live on the portals now (Portals › Merge accounts moves the old ones over).
 import { esc, toast, copyText } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { data } from "../core/state.js";
@@ -6,6 +6,7 @@ import { track } from "../core/track.js";
 import { searchItems } from "../core/search.js";
 import { revealInto, hideBox, copySecret } from "./credView.js";
 import { dbCardsHtml, onDbEnvClick } from "./dbCards.js";
+import { hostCardsHtml } from "./hostCards.js";
 import { foldDb } from "../core/dbFamily.js";
 import { itemForm, dbCopyForm } from "./itemForms.js";
 import { openConnString } from "./connStringDialog.js";
@@ -14,22 +15,30 @@ import { vaultHeadHtml, vaultFabHtml, onVaultNew } from "./vaultNew.js";
 import { onRenewClick } from "./expiryParts.js";
 import { tappedCard } from "./cardTap.js";
 
-// Module-level so tab + search survive re-renders (e.g. after saving).
-const view = { kind: "db", q: "" };
+// One page per kind: DB connections (#/accounts) and machines & systems (#/hosts). Texts and cards differ, the rest is shared.
+const PAGES = {
+  db: { tab: "mine", search: "items.search", empty: "items.empty", emptyHint: "items.emptyHint", cards: (found) => dbCardsHtml(foldDb(found)) },
+  host: { tab: "hosts", search: "hosts.search", empty: "hosts.empty", emptyHint: "hosts.emptyHint", cards: hostCardsHtml },
+};
+// Module-level so each page's search survives re-renders (e.g. after saving).
+const queries = { db: "", host: "" };
+let kind = "db";
 
 function paint(root) {
-  const found = searchItems(data, view);
-  const none = !data.vault_item.some((i) => i.kind === view.kind);
-  root.querySelector("#items").innerHTML = dbCardsHtml(foldDb(found))
-    || `<li class="empty"><strong>${esc(t(none ? "items.empty" : "list.empty"))}</strong>${esc(t(none ? "items.emptyHint" : "list.emptyHint"))}</li>`;
+  const page = PAGES[kind], found = searchItems(data, { kind, q: queries[kind] });
+  const none = !data.vault_item.some((i) => i.kind === kind);
+  root.querySelector("#items").innerHTML = page.cards(found)
+    || `<li class="empty"><strong>${esc(t(none ? page.empty : "list.empty"))}</strong>${esc(t(none ? page.emptyHint : "list.emptyHint"))}</li>`;
 }
 
-export function renderItems(root) {
-  root.innerHTML = `<div class="vtop">${vaultHeadHtml(vaultTabsHtml("mine"))}
-    <input class="q big" type="search" id="iq" value="${esc(view.q)}" placeholder="${esc(t("items.search"))}" aria-label="${esc(t("items.search"))}" autocomplete="off"></div>
+export function renderItems(root, pageKind = "db") {
+  kind = PAGES[pageKind] ? pageKind : "db";
+  const page = PAGES[kind];
+  root.innerHTML = `<div class="vtop">${vaultHeadHtml(vaultTabsHtml(page.tab))}
+    <input class="q big" type="search" id="iq" value="${esc(queries[kind])}" placeholder="${esc(t(page.search))}" aria-label="${esc(t(page.search))}" autocomplete="off"></div>
     <p class="muted local-note">🔒 ${esc(t("items.localOnly"))}</p><ul class="items vgrid" id="items"></ul>${vaultFabHtml()}`;
   paint(root);
-  root.oninput = (e) => { if (e.target.id === "iq") { view.q = e.target.value; paint(root); } };
+  root.oninput = (e) => { if (e.target.id === "iq") { queries[kind] = e.target.value; paint(root); } };
   root.onauxclick = null;
   root.onclick = (e) => onClick(e, root);
 }

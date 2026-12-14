@@ -1,5 +1,5 @@
-// Vaults › New: one menu on both Vaults tabs to add any kind of entry: an account (a URL, a login, a password: any of them),
-// a database connection, or a credential of a client / vendor. Same on this computer and on the web. A "+ New" button on a laptop, the round + on a phone.
+// Vaults › New: one menu on every Vaults tab to add any kind of entry: a portal (a URL, a login, a password: any of them),
+// a database connection, a machine or system without a web address, or a credential of a client / vendor. Same on this computer and on the web. A "+ New" button on a laptop, the round + on a phone.
 import { esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { data } from "../core/state.js";
@@ -11,7 +11,7 @@ import { fabHtml } from "./fab.js";
 import { showPartyPicker, pickedParty } from "./partyPick.js";
 
 const OPTIONS = [
-  { k: "portal", icon: "🔗", need: "links" }, { k: "db", icon: "🗄️", need: "vault" }, { k: "cred", icon: "🔑", need: "integrations" },
+  { k: "portal", icon: "🔗", need: "links" }, { k: "db", icon: "🗄️", need: "vault" }, { k: "host", icon: "🖥️", need: "vault" }, { k: "cred", icon: "🔑", need: "integrations" },
 ];
 const options = () => { const f = featuresOf(data); return OPTIONS.filter((o) => f.includes(o.need)); };
 

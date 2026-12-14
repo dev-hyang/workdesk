@@ -27,3 +27,27 @@ test("an older vault_item table is rebuilt with its rows; a second run changes n
   db.prepare("INSERT INTO vault_item (id, kind, label) VALUES ('h1', 'host', 'My laptop')").run();
   assert.equal(db.prepare("SELECT COUNT(*) n FROM vault_item").get().n, 2);
 });
+
+test("the form's vault kinds equal the database's list", async () => {
+  const { VAULT_SECRETS } = await import("../public/js/core/vaultKinds.js");
+  assert.deepEqual(Object.keys(VAULT_SECRETS), VAULT_KINDS);
+});
+
+test("#/hosts is a Vaults page on this computer and the web, gone when the vault module is off", async () => {
+  const { parseRoute } = await import("../public/js/core/route.js");
+  const { tablesFor } = await import("../public/js/core/pageTables.js");
+  assert.deepEqual(parseRoute("#/hosts"), { name: "hosts", section: "vault" });
+  assert.deepEqual(parseRoute("#/hosts", "web"), { name: "hosts", section: "vault" });
+  assert.equal(parseRoute("#/hosts", "local", ["links", "integrations"]).name, "today");
+  assert.deepEqual(tablesFor("hosts"), ["vault_item", "usage"]);
+});
+
+test("a machine's reminder is named and linked as a machine", async () => {
+  const { remKey, dueItems } = await import("../public/js/core/reminders.js");
+  assert.equal(remKey("vault_item", { kind: "host" }), "rem.host");
+  assert.equal(remKey("vault_item", { kind: "db" }), "rem.vault_item");
+  assert.equal(remKey("quick_link", {}), "rem.quick_link");
+  const data = { vault_item: [{ id: "h1", kind: "host", label: "Laptop", expires_on: "2026-12-20" }, { id: "d1", kind: "db", label: "Orders", expires_on: "2026-12-20" }] };
+  const hrefs = Object.fromEntries(dueItems(data, new Date("2026-12-14T12:00:00")).map((x) => [x.rec.id, x.href]));
+  assert.deepEqual(hrefs, { h1: "#/hosts", d1: "#/accounts" });
+});

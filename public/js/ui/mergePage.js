@@ -24,7 +24,8 @@ function rowHtml(r, i) {
 }
 
 const leftHtml = (it) => `<li class="card merge-row"><span class="merge-main"><strong>${esc(it.label)}</strong><small class="muted">${esc(it.username || "")}</small></span>
-  <span class="merge-to">${badge("warn", t("merge.leftNoUrl"), 'data-size="sm"')} <button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-act="merge-edit" data-id="${esc(it.id)}">${esc(t("merge.edit"))}</button></span></li>`;
+  <span class="merge-to">${badge("warn", t("merge.leftNoUrl"), 'data-size="sm"')} <button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-act="merge-edit" data-id="${esc(it.id)}">${esc(t("merge.edit"))}</button>
+  <button type="button" class="ui-btn" data-size="sm" data-act="merge-host" data-id="${esc(it.id)}">${esc(t("merge.toHost"))}</button></span></li>`;
 
 function deleteBox(done) {
   if (!done.length) return "";
@@ -48,6 +49,11 @@ export function renderMergePage(root) {
 async function onClick(e, root, rows, done) {
   const act = e.target.closest("[data-act]")?.dataset.act;
   if (act === "merge-edit") return itemForm("account", data.vault_item.find((x) => x.id === e.target.closest("[data-id]").dataset.id));
+  if (act === "merge-host") {   // an account without a web address is a machine / system: same row, same encrypted secret, new kind
+    const it = data.vault_item.find((x) => x.id === e.target.closest("[data-id]").dataset.id);
+    if (it) { await saveRow("vault_item", it.id, { ...it, kind: "host" }); await changed("merge.toHostDone"); }
+    return;
+  }
   if (act === "merge-delete") {
     return openConfirm({ title: t("merge.delTitle"), message: `${t("merge.delHint")}\n${done.map((r) => r.item.label).join(", ")}`, okLabel: t("merge.delBtn"),
       onOk: async () => { for (const r of done) await deleteRow("vault_item", r.item.id); await changed("merge.delDone"); } });

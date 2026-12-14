@@ -43,10 +43,10 @@ export function upcoming(data, now = new Date(), keep = () => true) {
   return out.sort((a, b) => a.rec.expires_on.localeCompare(b.rec.expires_on));
 }
 
-/** labels = { summary(name, kind), kind(table), alarm(name) }: the texts in the user's language. */
+/** labels = { summary(name, kind), kind(table, rec), alarm(name) }: the texts in the user's language. */
 export function buildIcs(data, labels, now = new Date(), keep = () => true) {
   const events = upcoming(data, now, keep).map(({ table, rec, name }) => {
-    const warn = windowOf(rec, data), kind = labels.kind(table);
+    const warn = windowOf(rec, data), kind = labels.kind(table, rec);
     return ["BEGIN:VEVENT", `UID:${table}-${rec.id}@workdesk`, `DTSTAMP:${stamp(now)}`,
       `DTSTART;VALUE=DATE:${ymd(rec.expires_on)}`, `DTEND;VALUE=DATE:${nextDay(rec.expires_on)}`,
       `SUMMARY:${icsText(labels.summary(name, kind))}`, `DESCRIPTION:${icsText(`Workdesk · ${kind}`)}`, "TRANSP:TRANSPARENT",

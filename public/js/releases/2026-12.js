@@ -2,6 +2,11 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-14.2", title: { zh: "保险库新页面：主机与系统账号", en: "New Vaults page: Machines & systems" }, items: [
+    { k: "new", zh: "保险库菜单下多了「主机与系统账号」，用来存没有网址的登录信息，比如本机电脑、跳板机、VPN、Wi-Fi：名称、主机名或 IP（可不填）、用户名，还有加密保存的密码、私钥和到期日。可以从「+ 新建」里添加。", en: "Vaults gets a Machines & systems page for sign-ins that have no web address, such as this laptop, a jump server, a VPN or Wi-Fi: a name, an optional host name or IP, the user name, plus an encrypted password, private key and expiry date. Add one from + New." },
+    { k: "better", zh: "旧账号里没有网址、没法并进门户的，在「把账号并进门户」页上可以一键「转为主机账号」，密码保持加密。", en: "Old accounts without a web address that could not be merged into a portal now have Make it a machine on the merge page. The password stays encrypted." },
+    { k: "better", zh: "手机上保险库的三个标签用短名称（凭证 · 数据库 · 主机），排在一行。到期提醒会标明是「主机」，点开直接到这个页面。", en: "On a phone the three Vaults tabs use short names (Credentials · Databases · Machines) so they fit on one line. Expiry reminders say Machine and open this page." },
+  ] },
   { v: "2026-12-14.1", title: { zh: "保险库可以存「主机与系统账号」了（准备）", en: "Vaults can now hold machines & systems (groundwork)" }, items: [
     { k: "new", zh: "保险库多了一种条目：没有网址的主机或系统，比如本机电脑、跳板机、VPN。只记名称、用户名、加密的密码和到期日。这一版先让本机和云端都能存，下一版加上页面。", en: "Vaults get a new kind of entry: a machine or system without a web address, such as this laptop, a jump server or a VPN, with a name, user name, encrypted password and expiry date. This release lets this computer and the cloud store it; the page comes next." },
   ] },

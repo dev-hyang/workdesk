@@ -3,14 +3,14 @@ import { inUse } from "../core/linkArchive.js";
 import { esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { data } from "../core/state.js";
-import { dueItems } from "../core/reminders.js";
+import { dueItems, remKey } from "../core/reminders.js";
 import { leftText, renewBtn } from "./expiryParts.js";
 
 const REM_MAX = 6;
 const NEEDS = { credential: "integrations", quick_link: "links", vault_item: "vault" };   // only what this employer uses
 
 /** One reminder: what it is (portal / DB connection / credential of a client), the days left, and Renewed when it has a renew-every. */
-const remRow = ({ table, rec, name, where, href, daysLeft }) => `<li><a href="${href}"><small class="muted">${esc(t(`rem.${table}`))}</small> <strong>${esc(name)}</strong>${where ? ` · ${esc(where)}` : ""}</a>
+const remRow = ({ table, rec, name, where, href, daysLeft }) => `<li><a href="${href}"><small class="muted">${esc(t(remKey(table, rec)))}</small> <strong>${esc(name)}</strong>${where ? ` · ${esc(where)}` : ""}</a>
     <span class="rem-act"><span class="ui-badge" data-tone="${daysLeft < 0 ? "danger" : "warn"}" data-size="sm">${esc(leftText(daysLeft))}</span>${renewBtn(table, rec)}</span></li>`;
 
 /** Banner listing portals, DB connections and credentials inside their warning window (or past). Empty string when all is calm. */

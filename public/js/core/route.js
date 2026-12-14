@@ -8,12 +8,12 @@
 //   #/links/merge           fold "My accounts" logins into the portals
 //   #/i/<id>[/procedure|profile|links]   one integration (lifecycle)
 //   #/form                  create / edit page (content set by ui/formKit.js openForm)
-//   #/accounts (personal accounts & DBs): this computer and the web;  local mode only: #/cloud (sync)
+//   #/accounts (my DB connections), #/hosts (my machines & systems): this computer and the web;  local mode only: #/cloud (sync)
 export const INT_TABS = ["clients", "vendors", "settings"];   // sub-tabs of Integrations; Vaults is a main menu of its own
 const INT_PATHS = [...INT_TABS, "vaults"];
-const NEEDS = { links: "links", link: "links", "link-groups": "links", "links-merge": "links", list: "integrations", party: "integrations", integration: "integrations", settings: "integrations", "enum-names": "integrations", accounts: "vault", vaults: "vault" };
+const NEEDS = { links: "links", link: "links", "link-groups": "links", "links-merge": "links", list: "integrations", party: "integrations", integration: "integrations", settings: "integrations", "enum-names": "integrations", accounts: "vault", hosts: "vault", vaults: "vault" };
 const LOCAL_ONLY = { "/cloud": { name: "cloud", section: "integrations" } };
-const SHARED = { "/accounts": { name: "accounts", section: "vault" } };   // my accounts: this computer and the web
+const SHARED = { "/accounts": { name: "accounts", section: "vault" }, "/hosts": { name: "hosts", section: "vault" } };   // my DB connections / machines: this computer and the web
 
 /** features = the employer's modules (core/features.js); a page of a switched-off module opens Today instead. */
 export function parseRoute(hash, mode = "local", features = ["links", "vault", "integrations"]) {

@@ -5,6 +5,7 @@ import { data, ensure } from "../core/state.js";
 import { WARN_CHOICES, DEFAULT_WINDOW, defaultWindow } from "../core/expiry.js";
 import { saveRemindDays } from "../core/employerMeta.js";
 import { buildIcs, upcoming } from "../core/calendar.js";
+import { remKey } from "../core/reminders.js";
 import { featuresOf } from "../core/features.js";
 import { notifyOn, setNotifyOn } from "../core/prefs.js";
 import { askPermission, canNotify, startNotifier } from "./notifier.js";
@@ -41,7 +42,7 @@ async function downloadIcs() {
   const f = featuresOf(data), keep = (table) => f.includes(NEEDS[table]);
   const n = upcoming(data, new Date(), keep).length;
   if (!n) { toast(t("pref.icsNone")); return; }
-  const labels = { kind: (table) => t(`rem.${table}`), summary: (name, kind) => t("cal.summary", { name, kind }), alarm: (name) => t("cal.alarm", { name }) };
+  const labels = { kind: (table, rec) => t(remKey(table, rec)), summary: (name, kind) => t("cal.summary", { name, kind }), alarm: (name) => t("cal.alarm", { name }) };
   const url = URL.createObjectURL(new Blob([buildIcs(data, labels, new Date(), keep)], { type: "text/calendar;charset=utf-8" }));
   const a = Object.assign(document.createElement("a"), { href: url, download: "workdesk-expiry.ics" });
   document.body.append(a); a.click(); a.remove();

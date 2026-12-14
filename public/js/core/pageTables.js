@@ -16,7 +16,7 @@ export const PAGE_TABLES = {
   settings: ["party", "enum_option", "tenant_map"],
   "enum-names": ["party", "enum_option", "tenant_map"],
   "me-profile": [], "me-settings": [], "me-releases": [], "me-employers": [],
-  accounts: ["vault_item", "usage"], cloud: [],
+  accounts: ["vault_item", "usage"], hosts: ["vault_item", "usage"], cloud: [],
   form: PARTY_SET,   // only when a form page is reloaded directly (no remembered origin); normally the page it was opened from decides
 };
 

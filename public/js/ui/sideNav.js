@@ -12,6 +12,7 @@ import { linksState } from "../core/linksState.js";
 import { sectionsOf, NO_GROUP } from "../core/linkGroups.js";
 import { hueMap, hueAttr } from "../core/groupHue.js";
 import { sectionCount } from "./linksStats.js";
+import { vaultPages, vaultPageOf } from "./vaultTabs.js";
 
 const KEY = "wd.side";
 let last = null;   // [route, party] of the latest render, for the repaint after collapsing
@@ -35,11 +36,10 @@ function linksTree() {
   return links.length || nArch ? row("", t("links.dashAll"), links.length) + secs.join("") + archRow : "";
 }
 
-/** Vaults: client / vendor credentials and my DB connections (only when both modules exist). */
+/** Vaults: client / vendor credentials, my DB connections, my machines & systems (whichever this employer has; one alone needs no tree). */
 function vaultTree(route) {
-  const f = featuresOf(data);
-  if (!f.includes("integrations") || !f.includes("vault")) return "";
-  return item("#/int/vaults", t("vtab.creds"), route.name === "vaults") + item("#/accounts", t("vtab.mine"), route.name === "accounts");
+  const pages = vaultPages(featuresOf(data)), on = vaultPageOf(route);
+  return pages.length < 2 ? "" : pages.map(([k, href, key]) => item(href, t(key), on === k)).join("");
 }
 
 export function sideHtml(route, party) {

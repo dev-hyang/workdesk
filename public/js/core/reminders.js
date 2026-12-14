@@ -5,8 +5,11 @@ import { daysLeft, windowOf } from "./expiry.js";
 const SOURCES = [
   { table: "credential", rows: (d) => d.credential || [], name: (r) => r.label, href: (r) => `#/p/${encodeURIComponent(r.party_id)}/envs` },
   { table: "quick_link", rows: (d) => (d.quick_link || []).filter((r) => !r.archived_on), name: (r) => r.title, href: (r) => `#/links/${encodeURIComponent(r.id)}` },
-  { table: "vault_item", rows: (d) => d.vault_item || [], name: (r) => r.label, href: () => "#/accounts" },
+  { table: "vault_item", rows: (d) => d.vault_item || [], name: (r) => r.label, href: (r) => (r.kind === "host" ? "#/hosts" : "#/accounts") },
 ];
+
+/** i18n key naming a record's kind in a reminder ("DB connection", "Machine"...). */
+export const remKey = (table, rec) => (table === "vault_item" && rec?.kind === "host" ? "rem.host" : `rem.${table}`);
 
 /** Credentials only count while their client / vendor is active (a deactivated one is history). */
 const partyOf = (data, rec) => (data.party || []).find((p) => p.id === rec.party_id);
