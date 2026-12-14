@@ -15,6 +15,7 @@ const MIGRATION24 = join(DIR, "024_expiry.sql");
 const MIGRATION25 = join(DIR, "025_link_archive.sql");
 const MIGRATION26 = join(DIR, "026_db_family.sql");
 const MIGRATION27 = join(DIR, "027_vault_host.sql");
+const MIGRATION28 = join(DIR, "028_remind_off.sql");
 const MIGRATION = join(DIR, "001_workdesk_cloud.sql"), MIGRATION2 = join(DIR, "002_party_stage_platform.sql"), MIGRATION3 = join(DIR, "003_signin_log.sql"), MIGRATION4 = join(DIR, "004_link_groups.sql"), MIGRATION5 = join(DIR, "005_tenant_mapping.sql"), MIGRATION6 = join(DIR, "006_integrations.sql"), MIGRATION7 = join(DIR, "007_integration_items.sql"), MIGRATION8 = join(DIR, "008_link_note.sql"), MIGRATION9 = join(DIR, "009_link_subgroups.sql"), MIGRATION10 = join(DIR, "010_contact_address_notes.sql"), MIGRATION11 = join(DIR, "011_contact_map.sql"), MIGRATION15 = join(DIR, "015_tenant_type.sql"), MIGRATION16 = join(DIR, "016_credential_map.sql"), MIGRATION17 = join(DIR, "017_environment_map.sql"), MIGRATION18 = join(DIR, "018_workspaces.sql"), MIGRATION19 = join(DIR, "019_vault_item.sql");
 const skip = !existsSync(MIGRATION) && "supabase/migrations/001_workdesk_cloud.sql not present (git-ignored, local only)";
 const OWNER = "11111111-1111-1111-1111-111111111111", OTHER = "22222222-2222-2222-2222-222222222222";
@@ -50,7 +51,7 @@ before(async () => {
   if (existsSync(MIGRATION18)) { await db.exec(readFileSync(MIGRATION18, "utf8")); await db.exec(readFileSync(MIGRATION18, "utf8")); }   // and 018 (employers)
   if (existsSync(MIGRATION19)) { await db.exec(readFileSync(MIGRATION19, "utf8")); await db.exec(readFileSync(MIGRATION19, "utf8")); }   // and 019 (personal accounts / DB connections)
   if (existsSync(MIGRATION20)) { await db.exec(readFileSync(MIGRATION20, "utf8")); await db.exec(readFileSync(MIGRATION20, "utf8")); }   // and 020 (a portal's saved login), re-runnable
-  for (const m of [MIGRATION21, MIGRATION22, MIGRATION23, MIGRATION24, MIGRATION25, MIGRATION26, MIGRATION27]) if (existsSync(m)) { await db.exec(readFileSync(m, "utf8")); await db.exec(readFileSync(m, "utf8")); }   // and 021 / 022 (sign-in methods, credential kinds)
+  for (const m of [MIGRATION21, MIGRATION22, MIGRATION23, MIGRATION24, MIGRATION25, MIGRATION26, MIGRATION27, MIGRATION28]) if (existsSync(m)) { await db.exec(readFileSync(m, "utf8")); await db.exec(readFileSync(m, "utf8")); }   // and 021 / 022 (sign-in methods, credential kinds)
 });
 after(async () => { await db?.close(); });
 
@@ -344,5 +345,15 @@ test("027: My vault accepts kind host (a machine without a web address); unknown
     await assert.rejects(() => db.query("insert into public.ws_vault_item (id, kind, label) values ('v27b','server','x')"), /check constraint/);
     await assert.rejects(() => db.query("insert into public.ws_vault_item (id, kind, label, secret_enc) values ('v27c','host','x','hunter2')"), /check constraint/);
     await db.query("delete from public.ws_vault_item where id = 'v27'");
+  });
+});
+test("028: portals, vault entries and credentials can remember an ignored expiry date (null by default)", { skip: skip || !existsSync(MIGRATION28) }, async () => {
+  await as("authenticated", OWNER, "aal2", async () => {
+    await db.query("insert into public.ws_vault_item (id, kind, label, expires_on) values ('v28','host','Laptop','2026-12-20')");
+    assert.equal((await db.query("select remind_off from public.ws_vault_item where id = 'v28'")).rows[0].remind_off, null);
+    await db.query("update public.ws_vault_item set remind_off = '2026-12-20' where id = 'v28'");
+    assert.equal((await db.query("select remind_off from public.ws_vault_item where id = 'v28'")).rows[0].remind_off, "2026-12-20");
+    for (const t of ["ws_quick_link", "ws_credential"]) assert.equal((await db.query(`select count(*)::int n from information_schema.columns where table_name = '${t}' and column_name = 'remind_off'`)).rows[0].n, 1);
+    await db.query("delete from public.ws_vault_item where id = 'v28'");
   });
 });

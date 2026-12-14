@@ -2,6 +2,9 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-14.3", title: { zh: "「需要关注」可以忽略某一项（准备）", en: "Needs attention can ignore an item (groundwork)" }, items: [
+    { k: "new", zh: "门户、保险库条目和凭证可以记住「这次到期我不管了」。本机和云端都能存，下一版在今日页加上忽略按钮。", en: "Portals, vault entries and credentials can remember that you chose to ignore their current expiry date, on this computer and in the cloud. The Ignore button on Today comes next." },
+  ] },
   { v: "2026-12-14.2", title: { zh: "保险库新页面：主机与系统账号", en: "New Vaults page: Machines & systems" }, items: [
     { k: "new", zh: "保险库菜单下多了「主机与系统账号」，用来存没有网址的登录信息，比如本机电脑、跳板机、VPN、Wi-Fi：名称、主机名或 IP（可不填）、用户名，还有加密保存的密码、私钥和到期日。可以从「+ 新建」里添加。", en: "Vaults gets a Machines & systems page for sign-ins that have no web address, such as this laptop, a jump server, a VPN or Wi-Fi: a name, an optional host name or IP, the user name, plus an encrypted password, private key and expiry date. Add one from + New." },
     { k: "better", zh: "旧账号里没有网址、没法并进门户的，在「把账号并进门户」页上可以一键「转为主机账号」，密码保持加密。", en: "Old accounts without a web address that could not be merged into a portal now have Make it a machine on the merge page. The password stays encrypted." },

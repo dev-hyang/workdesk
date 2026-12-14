@@ -3,11 +3,12 @@
 
 /** When a portal / DB connection / credential stops working: the date, how often it is renewed (days: "Renewed" moves the date on by this much)
  *  and how early to warn (days; null = the employer's default, see workspace.remind_days). Plain metadata, never a secret. */
-const EXPIRY = ["expires_on", "rotate_days", "remind_days"];
+const EXPIRY = ["expires_on", "rotate_days", "remind_days", "remind_off"];
 export const EXPIRY_ADD = {
   expires_on: "TEXT",
   rotate_days: "INTEGER CHECK (rotate_days IS NULL OR rotate_days BETWEEN 1 AND 3650)",
   remind_days: "INTEGER CHECK (remind_days IS NULL OR remind_days BETWEEN 0 AND 365)",
+  remind_off: "TEXT",   // the expiry date the user chose to ignore on Today (reminders stay quiet while expires_on equals it; a new date reminds again)
 };
 const EXPIRY_DDL = Object.entries(EXPIRY_ADD).map(([c, d]) => `${c} ${d}`).join(", ");
 
@@ -25,7 +26,7 @@ export const TABLES = {
   integration: ["party_id", "map_id", "name", "established", "history_note", "notes"],
   integration_step: ["integration_id", "step", "state", "started_on", "done_on", "summary"],
   integration_item: ["integration_id", "step", "kind", "title", "url", "body", "role", "email", "phone", "link_type", "happened_on"],
-  credential: ["party_id", "environment_id", "map_id", "kind", "label", "username", "client_id", "secret_enc", "login_idp", "mfa", "mfa_note", "expires_on", "last_verified", "notes", "rotate_days", "remind_days"],
+  credential: ["party_id", "environment_id", "map_id", "kind", "label", "username", "client_id", "secret_enc", "login_idp", "mfa", "mfa_note", "expires_on", "last_verified", "notes", "rotate_days", "remind_days", "remind_off"],
 };
 
 /** Tables that must NEVER be synced to a cloud copy (none today: personal accounts / DB connections sync as ciphertext since 019). The mechanism stays for any future table. */
@@ -72,7 +73,7 @@ export const credDdl = (name) => `CREATE TABLE IF NOT EXISTS ${name} (
   secret_enc TEXT,
   login_idp TEXT, mfa TEXT NOT NULL DEFAULT '[]', mfa_note TEXT,   -- sign-in provider (sso kind) and extra verification kinds in use (never a secret)
   expires_on TEXT, last_verified TEXT, notes TEXT,
-  rotate_days ${EXPIRY_ADD.rotate_days}, remind_days ${EXPIRY_ADD.remind_days},
+  rotate_days ${EXPIRY_ADD.rotate_days}, remind_days ${EXPIRY_ADD.remind_days}, remind_off ${EXPIRY_ADD.remind_off},
   ${STAMPS}
 )`;
 

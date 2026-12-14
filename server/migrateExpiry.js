@@ -3,9 +3,9 @@
 import { EXPIRY_ADD } from "./schema.js";
 
 const PLAN = {
-  quick_link: ["expires_on", "rotate_days", "remind_days"],
-  vault_item: ["expires_on", "rotate_days", "remind_days"],
-  credential: ["rotate_days", "remind_days"],
+  quick_link: ["expires_on", "rotate_days", "remind_days", "remind_off"],
+  vault_item: ["expires_on", "rotate_days", "remind_days", "remind_off"],
+  credential: ["rotate_days", "remind_days", "remind_off"],
   workspace: ["remind_days"],
 };
 

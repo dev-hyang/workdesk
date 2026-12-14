@@ -51,3 +51,8 @@ test("a machine's reminder is named and linked as a machine", async () => {
   const hrefs = Object.fromEntries(dueItems(data, new Date("2026-12-14T12:00:00")).map((x) => [x.rec.id, x.href]));
   assert.deepEqual(hrefs, { h1: "#/hosts", d1: "#/accounts" });
 });
+
+test("portals, vault entries and credentials have remind_off (the ignored expiry date)", () => {
+  const db = openDb(":memory:");
+  for (const t of ["quick_link", "vault_item", "credential"]) assert.ok(db.prepare(`PRAGMA table_info(${t})`).all().some((c) => c.name === "remind_off"), t);
+});
