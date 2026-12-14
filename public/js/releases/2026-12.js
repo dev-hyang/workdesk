@@ -2,6 +2,11 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-14.4", title: { zh: "今日页「需要关注」：可以忽略某一项", en: "Today's Needs attention: ignore an item" }, items: [
+    { k: "new", zh: "「需要关注」每一行右边多了 ⊘ 按钮。不再关心或已经不用的门户、数据库、主机、凭证，点一下就不再提醒，也不会进日历文件和桌面通知。", en: "Each row of Needs attention has a ⊘ button. Tap it for a portal, database, machine or credential you no longer care about or use: it stops reminding, and leaves the calendar file and desktop notifications too." },
+    { k: "better", zh: "忽略的只是这一次到期：到期日改了，或者点了「已续期」，会重新提醒。", en: "Only the current expiry date is ignored: changing the date or pressing Renewed reminds again." },
+    { k: "better", zh: "忽略的条目收在下面的「已忽略（n）」里，展开后可以「恢复」。", en: "Ignored items fold into Ignored (n) below the list; open it to restore one." },
+  ] },
   { v: "2026-12-14.3", title: { zh: "「需要关注」可以忽略某一项（准备）", en: "Needs attention can ignore an item (groundwork)" }, items: [
     { k: "new", zh: "门户、保险库条目和凭证可以记住「这次到期我不管了」。本机和云端都能存，下一版在今日页加上忽略按钮。", en: "Portals, vault entries and credentials can remember that you chose to ignore their current expiry date, on this computer and in the cloud. The Ignore button on Today comes next." },
   ] },

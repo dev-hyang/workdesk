@@ -364,3 +364,11 @@ ul.ilinks{background:none;border:0;border-radius:0;overflow:visible;display:grid
 .hint-edit > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
 .hint-edit[open] > summary { margin-bottom: 4px; }
 .exp-set .fld>.ui-btn{align-self:flex-start;justify-self:start;width:auto;margin-top:6px}
+/* Needs attention: the ⊘ ignore button (44px target) and the folded Ignored list. */
+.rem .rem-off{min-width:44px;min-height:44px;padding:0;font-size:1.15rem;line-height:1}
+.rem-ignored{margin-top:10px;border-top:1px solid var(--line, rgba(0,0,0,.08));padding-top:8px}
+.rem-ignored>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--muted, #667);font-size:.9rem}
+.rem-ignored .rem a span{color:var(--muted, #667)}
+.rem-calm>p{margin:0 0 4px}
+.rem-ignored>summary{list-style:none}.rem-ignored>summary::-webkit-details-marker{display:none}.rem-ignored>summary::before{content:"▸";margin-right:6px}.rem-ignored[open]>summary::before{content:"▾"}
+.rem-calm{margin:12px 0 0}

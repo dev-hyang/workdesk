@@ -2,6 +2,7 @@
 // N days before (its warning window), so Outlook / Google / Apple Calendar remind you even when Workdesk is closed.
 // Names and dates only: never a username, a URL or a secret.
 import { daysLeft, windowOf } from "./expiry.js";
+import { isMuted } from "./reminders.js";
 
 const SOURCES = [
   ["credential", (r) => r.label],
@@ -38,7 +39,7 @@ export function upcoming(data, now = new Date(), keep = () => true) {
   const out = [];
   for (const [table, name] of SOURCES) {
     if (!keep(table)) continue;
-    for (const rec of data[table] || []) if ((daysLeft(rec.expires_on, now) ?? -1) >= 0 && active(data, table, rec)) out.push({ table, rec, name: name(rec) });
+    for (const rec of data[table] || []) if ((daysLeft(rec.expires_on, now) ?? -1) >= 0 && active(data, table, rec) && !isMuted(rec)) out.push({ table, rec, name: name(rec) });
   }
   return out.sort((a, b) => a.rec.expires_on.localeCompare(b.rec.expires_on));
 }

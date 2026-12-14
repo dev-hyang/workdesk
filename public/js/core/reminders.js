@@ -8,6 +8,9 @@ const SOURCES = [
   { table: "vault_item", rows: (d) => d.vault_item || [], name: (r) => r.label, href: (r) => (r.kind === "host" ? "#/hosts" : "#/accounts") },
 ];
 
+/** The user ignored this expiry on Today: quiet while the date is the one they ignored (a new date, by editing or Renewed, reminds again). */
+export const isMuted = (rec) => !!rec?.remind_off && rec.remind_off === rec.expires_on;
+
 /** i18n key naming a record's kind in a reminder ("DB connection", "Machine"...). */
 export const remKey = (table, rec) => (table === "vault_item" && rec?.kind === "host" ? "rem.host" : `rem.${table}`);
 
@@ -17,14 +20,14 @@ const live = (data, table, rec) => table !== "credential" || partyOf(data, rec)?
 
 /**
  * Everything inside its warning window (or past), soonest first:
- * [{ table, rec, name, where, href, daysLeft }]; where = the client / vendor name for a credential.
+ * [{ table, rec, name, where, href, daysLeft }]; where = the client / vendor name for a credential. muted: true = only the ignored ones instead.
  */
-export function dueItems(data, now = new Date()) {
+export function dueItems(data, now = new Date(), { muted = false } = {}) {
   const out = [];
   for (const src of SOURCES) {
     for (const rec of src.rows(data)) {
       const left = daysLeft(rec.expires_on, now);
-      if (left === null || left > windowOf(rec, data) || !live(data, src.table, rec)) continue;
+      if (left === null || left > windowOf(rec, data) || !live(data, src.table, rec) || isMuted(rec) !== muted) continue;
       out.push({ table: src.table, rec, name: src.name(rec), where: src.table === "credential" ? partyOf(data, rec)?.name || "" : "", href: src.href(rec), daysLeft: left });
     }
   }

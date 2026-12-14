@@ -12,6 +12,7 @@ import { remindersHtml, overviewHtml } from "./todayParts.js";
 import { quickAddHtml, onQuickAdd } from "./quickAdd.js";
 import { featuresOf } from "../core/features.js";
 import { onRenewClick } from "./expiryParts.js";
+import { onRemIgnoreClick } from "./remIgnore.js";
 
 const RESULTS_MAX = 6;
 
@@ -53,6 +54,6 @@ export function renderToday(root) {
 
   const onLink = (e) => { const id = e.target.closest("[data-link]")?.dataset.link; if (id) track("link", id); };
   // Assign (not addEventListener): `root` is reused by every page, so listeners would pile up and over-count.
-  root.onclick = (e) => { if (!onRenewClick(e) && !onQuickAdd(e, root)) onLink(e); };
+  root.onclick = (e) => { if (!onRenewClick(e) && !onRemIgnoreClick(e) && !onQuickAdd(e, root)) onLink(e); };
   root.onauxclick = onLink;   // middle-click opens in a new tab too
 }
