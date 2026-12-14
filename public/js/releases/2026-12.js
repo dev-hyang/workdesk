@@ -2,6 +2,9 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-14.1", title: { zh: "保险库可以存「主机与系统账号」了（准备）", en: "Vaults can now hold machines & systems (groundwork)" }, items: [
+    { k: "new", zh: "保险库多了一种条目：没有网址的主机或系统，比如本机电脑、跳板机、VPN。只记名称、用户名、加密的密码和到期日。这一版先让本机和云端都能存，下一版加上页面。", en: "Vaults get a new kind of entry: a machine or system without a web address, such as this laptop, a jump server or a VPN, with a name, user name, encrypted password and expiry date. This release lets this computer and the cloud store it; the page comes next." },
+  ] },
   { v: "2026-12-11.12", title: { zh: "数据库类型：数据仓库、云数据库，可分组搜索", en: "DB types: warehouses and cloud databases, grouped and searchable" }, items: [
     { k: "new", zh: "数据库连接的「类型」从 6 种扩到 26 种，分成关系型、云托管（Aurora、Azure SQL、AlloyDB…）、数据仓库 / 分析（Redshift、Snowflake、BigQuery、Databricks、Synapse…）、NoSQL / 缓存 / 搜索（DocumentDB、DynamoDB、Cosmos DB、ElastiCache…）几组。", en: "A DB connection's Type grows from 6 to 26, grouped as relational, cloud managed (Aurora, Azure SQL, AlloyDB…), data warehouse / analytics (Redshift, Snowflake, BigQuery, Databricks, Synapse…) and NoSQL / cache / search (DocumentDB, DynamoDB, Cosmos DB, ElastiCache…)." },
     { k: "better", zh: "类型下拉可以直接打字筛选，也认厂商名：输入 aws 就列出 Aurora、Redshift、DocumentDB、DynamoDB、ElastiCache。手机上从底部弹出带搜索框的列表。", en: "Type to filter the Type dropdown, vendor names included: aws lists Aurora, Redshift, DocumentDB, DynamoDB and ElastiCache. On a phone it opens as a sheet with a search box." },

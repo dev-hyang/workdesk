@@ -76,6 +76,26 @@ export const credDdl = (name) => `CREATE TABLE IF NOT EXISTS ${name} (
   ${STAMPS}
 )`;
 
+/** vault_item kinds: account (old website logins, being moved to the portals), db (database connections),
+ *  host (a machine or system without a web address: this laptop, a jump server, VPN, Wi-Fi). Shared list with public/js/ui/itemForms.js (a test checks it). */
+export const VAULT_KINDS = ["account", "db", "host"];
+export const VAULT_KINDS_SQL = VAULT_KINDS.map((k) => `'${k}'`).join(",");
+
+/** Personal entries of "My vault". Plain columns are searchable metadata; passwords / tokens / connection strings / keys live only in secret_enc (ciphertext). */
+export const vaultDdl = (name) => `CREATE TABLE IF NOT EXISTS ${name} (
+  id TEXT PRIMARY KEY,
+  workspace_id TEXT REFERENCES workspace(id),
+  kind TEXT NOT NULL CHECK (kind IN (${VAULT_KINDS_SQL})),
+  label TEXT NOT NULL,
+  env TEXT CHECK (env IS NULL OR env IN ('dev','sandbox','live')),
+  tenant TEXT, url TEXT, username TEXT,
+  engine TEXT, host TEXT, port TEXT, db_name TEXT,
+  secret_enc TEXT, notes TEXT,
+  ${EXPIRY_DDL},
+  family TEXT,   -- the project its environments share (one card with Dev / Stage / Prod)
+  ${STAMPS}
+)`;
+
 export const SCHEMA = `
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 
@@ -212,21 +232,7 @@ CREATE INDEX IF NOT EXISTS idx_istep_integration ON integration_step(integration
 -- Click / open counters used to rank frequently used links and clients (see public/js/core/rank.js).
 CREATE TABLE IF NOT EXISTS usage (${USAGE_COLS});
 
--- Personal test accounts (kind=account) and DB connections (kind=db). Local-only tier: see LOCAL_ONLY_TABLES.
--- Plain columns are searchable metadata; password / tokens / connection strings live only in secret_enc (ciphertext).
-CREATE TABLE IF NOT EXISTS vault_item (
-  id TEXT PRIMARY KEY,
-  workspace_id TEXT REFERENCES workspace(id),
-  kind TEXT NOT NULL CHECK (kind IN ('account','db')),
-  label TEXT NOT NULL,
-  env TEXT CHECK (env IS NULL OR env IN ('dev','sandbox','live')),
-  tenant TEXT, url TEXT, username TEXT,
-  engine TEXT, host TEXT, port TEXT, db_name TEXT,
-  secret_enc TEXT, notes TEXT,
-  ${EXPIRY_DDL},
-  family TEXT,   -- the project its environments share (one card with Dev / Stage / Prod)
-  ${STAMPS}
-);
+${vaultDdl("vault_item")};
 
 -- Development trace: which Jira ticket / service / repo / owner / developer / doc belongs to a client, vendor or internal system.
 CREATE TABLE IF NOT EXISTS trace (
