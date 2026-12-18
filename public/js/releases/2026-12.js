@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-17.1", title: { zh: "保存凭证后不再跳到别的页面", en: "Saving a credential no longer jumps to another page" }, items: [
+    { k: "fix", zh: "先编辑过客户 / 供应商（比如 Yardi），再在里面保存凭证或其他表单时，会多后退一步，跳回首页甚至离开工作台（比如 LessenPro）。现在保存后一定回到打开表单的那一页。", en: "After editing a client or vendor (e.g. Yardi), saving a credential or another form inside it went back one page too many: to Today, or out of Workdesk entirely (e.g. to LessenPro). Saving now always returns to the page the form was opened from." },
+    { k: "fix", zh: "同一情况下，之前编辑的客户资料不会再被悄悄地重新保存一遍。", en: "In the same case, the client you edited before is no longer silently saved a second time." },
+  ] },
   { v: "2026-12-14.4", title: { zh: "今日页「需要关注」：可以忽略某一项", en: "Today's Needs attention: ignore an item" }, items: [
     { k: "new", zh: "「需要关注」每一行右边多了 ⊘ 按钮。不再关心或已经不用的门户、数据库、主机、凭证，点一下就不再提醒，也不会进日历文件和桌面通知。", en: "Each row of Needs attention has a ⊘ button. Tap it for a portal, database, machine or credential you no longer care about or use: it stops reminding, and leaves the calendar file and desktop notifications too." },
     { k: "better", zh: "忽略的只是这一次到期：到期日改了，或者点了「已续期」，会重新提醒。", en: "Only the current expiry date is ignored: changing the date or pressing Renewed reminds again." },

@@ -8,7 +8,9 @@ import { field, readForm } from "./formFields.js";
 import { openConfirm } from "./confirmDialog.js";
 import { rebuildForm } from "./formKit.js";
 
-const leave = () => { window.onbeforeunload = null; if (location.hash === FORM_HASH) history.back(); };
+// Once per opened form: history.back() is async, so a second call before the hash changes would go back one page too many.
+let left = false;
+const leave = () => { window.onbeforeunload = null; if (left || location.hash !== FORM_HASH) return; left = true; history.back(); };
 
 function html(spec) {
   const menu = spec.onDelete ? formMenu([{ label: t("common.delete"), attrs: 'data-act="del"', tone: "danger" }], { label: t("common.more") }) : "";
@@ -28,6 +30,7 @@ const hostCtx = { leave, guard: (dirty) => { window.onbeforeunload = (e) => { if
 export function renderFormPage(root, rebuilt = false) {
   const cur = getForm();
   if (!cur) { location.replace(lastReturnHash()); return; }   // refreshed / opened directly: nothing to edit any more
+  left = false;
   const { spec } = cur;
   if (spec.render) return spec.render(root, hostCtx);
   root.innerHTML = html(spec);

@@ -79,6 +79,9 @@ async function render(navigated = false) {
   const r = route();   // after the data: the employer's modules decide whether this page exists
   if (r.name === "today" && location.hash && location.hash !== "#/") history.replaceState(null, "", "#/");
   chrome();
+  // Each page sets its own handlers on #main; drop the last page's first. A stale one (the party wizard's onsubmit) used to
+  // catch later forms' submits, re-save the old party and step back a second time: out of the app.
+  main.onclick = main.onsubmit = main.oninput = main.onchange = null;
   PAGES[r.name](r, navigated);
   if (navigated && ["list", "links", "vaults", "party"].includes(r.name)) restoreRow(main);   // back from a detail page: land on the row that was open
 }
