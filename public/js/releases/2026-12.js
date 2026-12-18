@@ -2,6 +2,10 @@
  * Every release: bump js/core/version.js (node scripts/bump-version.mjs) and add one entry with the SAME version at the top of the current month's file.
  * One-line title + 1–4 short points. k = new | better | fix. Plain words, no tech jargon. */
 export const RELEASES = [
+  { v: "2026-12-18.1", title: { zh: "手机上表单底部的按钮文字不再被截断", en: "Form buttons on a phone no longer cut their text" }, items: [
+    { k: "fix", zh: "手机上「保存并继续添加」按钮的文字放不下时会换成两行，不再显示成半截。", en: "On a phone, Save & add more wraps to two lines when it does not fit, instead of being cut off." },
+    { k: "better", zh: "手机上表单底部的按钮一样高，也更好点。", en: "On a phone the buttons at the bottom of a form are all the same height and easier to tap." },
+  ] },
   { v: "2026-12-17.1", title: { zh: "保存凭证后不再跳到别的页面", en: "Saving a credential no longer jumps to another page" }, items: [
     { k: "fix", zh: "先编辑过客户 / 供应商（比如 Yardi），再在里面保存凭证或其他表单时，会多后退一步，跳回首页甚至离开工作台（比如 LessenPro）。现在保存后一定回到打开表单的那一页。", en: "After editing a client or vendor (e.g. Yardi), saving a credential or another form inside it went back one page too many: to Today, or out of Workdesk entirely (e.g. to LessenPro). Saving now always returns to the page the form was opened from." },
     { k: "fix", zh: "同一情况下，之前编辑的客户资料不会再被悄悄地重新保存一遍。", en: "In the same case, the client you edited before is no longer silently saved a second time." },

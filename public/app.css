@@ -241,6 +241,8 @@ ul.rel{list-style:none;margin:0;padding:0;display:grid;gap:8px}
   .formpage .ui-formbar{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));margin:0;z-index:24}
 }
 @media (max-width:640px){.back-title>.ui-btn span{display:none}.back-title>.ui-btn{padding-inline:12px;font-size:20px;flex:none}}
+/* Phone: a third button ("Save & add more") gets ~100px; let its label wrap to two lines instead of being cut off. */
+@media (max-width:640px){.formpage .ui-formbar{align-items:stretch}.formpage .ui-formbar>.ui-btn{min-height:44px}.formpage .ui-formbar>.ui-btn[data-role="extra"]{flex-grow:1.3;white-space:normal;text-overflow:clip;line-height:1.15;font-size:14px;padding-inline:8px;text-align:center}}
 
 .back-title>.ui-btn{min-height:44px}
 
